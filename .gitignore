@@ -1,0 +1,6 @@
+*.class
+.classpath
+.project
+.metadata
+.DS_Store
+/bin/
