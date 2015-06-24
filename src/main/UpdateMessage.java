@@ -1,0 +1,102 @@
+package main;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import peersim.core.Node;
+
+public class UpdateMessage{
+	public static final int TAG_NONE = 0;
+	public static final int TAG_TO_FREQUENT = 1;
+	public static final int TAG_TO_OCCASIONAL = 2;
+
+	private List<Node> path;
+	private int messageId;
+	private int content;
+	private int tag;
+	private int hop;
+
+	public UpdateMessage(Node src, int content) {
+		this.path = factoryPath(Collections.<Node> emptyList());
+		this.path.add(src);
+		//		this.messageId = messageId;
+		this.content = content;
+		this.hop = TAG_NONE;
+	}
+
+	public UpdateMessage(Node src, int content, int tag) {
+		this(src, content);
+		this.tag = tag;
+	}
+
+	// Constructor by copy
+	public UpdateMessage(UpdateMessage dolly) {
+		this.path = factoryPath(dolly.path);
+		// TODO: needs to be changed manually?
+		this.messageId = dolly.messageId;
+		this.content = dolly.content;
+		this.tag = dolly.tag;
+		this.hop = dolly.hop;
+	}
+
+	// Redefine clone() to have proper collection cloning and no exception
+	@Override
+	public Object clone() {
+		return new UpdateMessage(this);
+	}
+
+	@Override
+	public String toString() {
+		String out = String.format("(%d, %d, %d, %d)",
+				getSource().getID(), getLastSender().getID(),
+				getMessageId(), getHop());
+
+		return out;
+	}
+
+	/*
+	 * Getters & setters
+	 */
+
+	public List<Node> getPath() {
+		return path;
+	}
+
+	public Node getSource() {
+		return path.get(0);
+	}
+
+	public Node getLastSender() {
+		return path.get(path.size()-1);
+	}
+
+	public void addToPath(Node node) {
+		path.add(node);
+	}
+
+	public int getMessageId() {
+		return messageId;
+	}
+
+	public void setMessageId(int messageId) {
+		this.messageId = messageId;
+	}
+
+	public int getHop() {
+		return hop;
+	}
+
+	public void incrementHop() {
+		this.hop++;
+	}
+
+
+	/*
+	 * Private methods
+	 */
+
+	private List<Node> factoryPath(List<Node> dolly) {
+		return new ArrayList<>(dolly);
+	}
+}
