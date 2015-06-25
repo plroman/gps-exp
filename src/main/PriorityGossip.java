@@ -97,7 +97,9 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 			}
 
 			if (node.getID() == 0) {
-				gossip(new UpdateMessage(self, -2));
+				UpdateMessage msg = new UpdateMessage(self, -2);
+				msg.setMessageId(sentMessagesCounter);
+				gossip(msg);
 			}
 		}
 	}
@@ -126,7 +128,6 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 		for (Node node: neighbours) {
 			sentMessagesCounter++;
 			msg = new UpdateMessage(msg);
-			msg.setMessageId(sentMessagesCounter);
 			transport.send(self, node, msg, pid);
 			messageCounter++;
 			if (messageCounter > 10E5) {
