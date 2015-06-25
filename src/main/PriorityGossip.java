@@ -14,8 +14,6 @@ import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
 
 public class PriorityGossip implements CDProtocol, EDProtocol {	
-	private static int messageCounter = 0;
-
 	// Parameters from config file
 	private static final String PAR_FANOUT = "fanout";
 	private int fanout;
@@ -129,11 +127,6 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 			sentMessagesCounter++;
 			msg = new UpdateMessage(msg);
 			transport.send(self, node, msg, pid);
-			messageCounter++;
-			if (messageCounter > 10E5) {
-				throw new RuntimeException("Too many messages");
-			}
-			//			System.out.println(msg + " -> " + node.getID());
 		}
 	}
 

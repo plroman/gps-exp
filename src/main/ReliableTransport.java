@@ -7,11 +7,11 @@ import peersim.transport.Transport;
 
 // TODO: can be replaced with UniformRandomTransport and the good parameters
 public class ReliableTransport implements Transport {
-	private static int msgCounter = 0;
-
 	// Parameters from the config file
 	private static final String PAR_LATENCY = "latency";
 	private int latency;
+
+	private int messageCounter = 0;
 
 	public ReliableTransport(String prefix) {
 		latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
@@ -30,14 +30,17 @@ public class ReliableTransport implements Transport {
 	}
 
 	@Override
+	public void send(Node src, Node dest, Object msg, int pid) {
+		messageCounter++;
+		EDSimulator.add(latency, msg, dest, pid);
+	}
+
+	@Override
 	public long getLatency(Node src, Node dest) {
 		return latency;
 	}
 
-	@Override
-	public void send(Node src, Node dest, Object msg, int pid) {
-		msgCounter++;
-		EDSimulator.add(latency, msg, dest, pid);
+	public int getMessageCounter() {
+		return messageCounter;
 	}
-
 }
