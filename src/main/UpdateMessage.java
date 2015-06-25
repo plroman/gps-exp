@@ -48,7 +48,7 @@ public class UpdateMessage{
 
 	@Override
 	public String toString() {
-		String out = String.format("(%d, %d, %d, %d)",
+		String out = String.format("(source: %d,\tsender: %d,\tid: %d,\thop:%d)",
 				getSource().getID(), getLastSender().getID(),
 				getMessageId(), getHop());
 

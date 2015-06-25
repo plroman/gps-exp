@@ -67,6 +67,14 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 		return new PriorityGossip(this);
 	}
 
+	private Collection<Node> factoryNeighbours(Collection<Node> dolly) {
+		return new HashSet<>(dolly);
+	}
+
+	private Collection<Integer> factoryReceivedMessages(Collection<Integer> dolly) {
+		return new HashSet<>(dolly);
+	}
+
 	@Override
 	public void nextCycle(Node node, int pid) {
 		// TODO: put init in a proper initializer
@@ -102,7 +110,7 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 		int hash = msg.getSource().hashCode() + msg.getMessageId();
 
 		if (!receivedMessages.contains(hash)) {
-			System.out.println("\t" + self.getID() + " <- " + msg);
+			System.out.println("\t" + self.getID() + "\t<- " + msg);
 			receivedMessages.add(hash);
 			msg.addToPath(self);
 			gossip(msg);
@@ -126,14 +134,6 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 			}
 			//			System.out.println(msg + " -> " + node.getID());
 		}
-	}
-
-	private Collection<Node> factoryNeighbours(Collection<Node> dolly) {
-		return new HashSet<>(dolly);
-	}
-
-	private Collection<Integer> factoryReceivedMessages(Collection<Integer> dolly) {
-		return new HashSet<>(dolly);
 	}
 
 }
