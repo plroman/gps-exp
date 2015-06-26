@@ -1,0 +1,80 @@
+package main;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import peersim.core.Linkable;
+import peersim.core.Node;
+import peersim.core.Protocol;
+
+public class NeighboursLinkable implements Protocol, Linkable {
+	private List<Node> neighbours;
+
+
+	public NeighboursLinkable(String prefix) {
+		this.neighbours = factoryNeighboursEmpty();
+	}
+
+	// Constructor by copy
+	public NeighboursLinkable(NeighboursLinkable dolly) {
+		this.neighbours = factoryNeighbours(dolly.neighbours);
+	}
+
+	// Redefine clone() to have proper collection cloning and no exception
+	@Override
+	public Object clone() {
+		return new NeighboursLinkable(this);
+	}
+
+	/*
+	 * Factories
+	 */
+
+	private List<Node> factoryNeighbours(List<Node> dolly) {
+		return new ArrayList<>(dolly);
+	}
+
+	private List<Node> factoryNeighboursEmpty() {
+		return new ArrayList<>(Collections.<Node> emptyList());
+	}
+
+	public void resetNeighbours() {
+		neighbours = factoryNeighboursEmpty();
+	}
+
+	/*
+	 * Implementation of interfaces
+	 */
+
+	@Override
+	public void onKill() {
+		neighbours = null;
+	}
+
+	@Override
+	public boolean addNeighbor(Node neighbour) {
+		return neighbours.add(neighbour);
+	}
+
+	@Override
+	public boolean contains(Node neighbour) {
+		return neighbours.contains(neighbour);
+	}
+
+	@Override
+	public int degree() {
+		return neighbours.size();
+	}
+
+	@Override
+	public Node getNeighbor(int i) {
+		return neighbours.get(i);
+	}
+
+	@Override
+	public void pack() {
+		System.out.println(this.getClass() + " was called. Why?");
+	}
+
+}

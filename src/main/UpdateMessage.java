@@ -11,11 +11,13 @@ public class UpdateMessage{
 	public static final int TAG_TO_FREQUENT = 1;
 	public static final int TAG_TO_OCCASIONAL = 2;
 
+	// Path contains the list of senders, the source is at index 0
 	private List<Node> path;
 	private int messageId;
 	private int content;
 	private int tag;
 	private int hop;
+
 
 	public UpdateMessage(Node src, int content) {
 		this.path = factoryPath(Collections.<Node> emptyList());
@@ -91,7 +93,6 @@ public class UpdateMessage{
 		this.hop++;
 	}
 
-
 	/*
 	 * Private methods
 	 */
@@ -99,4 +100,5 @@ public class UpdateMessage{
 	private List<Node> factoryPath(List<Node> dolly) {
 		return new ArrayList<>(dolly);
 	}
+
 }

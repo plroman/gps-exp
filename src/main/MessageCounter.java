@@ -1,0 +1,77 @@
+package main;
+
+import peersim.config.Configuration;
+import peersim.core.CommonState;
+import peersim.core.Control;
+import peersim.core.Network;
+
+public class MessageCounter implements Control {
+	// Parameters from config file
+	private static final String PAR_MAXMSG = "maxmsg";
+	private static final String PAR_PID = "pid";
+	private final int maxMessages;
+	private final int pid;
+
+	private int messagesThisRound;
+	private int messagesThisRun;
+
+
+	public MessageCounter(String prefix) {
+		// If a negative value is used in the config file for maxMessages,
+		// then the mechanism is desactivated
+		int tmpMax = Configuration.getInt(prefix + "." + PAR_MAXMSG);
+		if (tmpMax < 0) {
+			tmpMax = Integer.MAX_VALUE;
+		}
+		this.maxMessages = tmpMax;
+		this.pid = Configuration.getPid(prefix + "." + PAR_PID);
+		this.messagesThisRound = 0;
+	}
+
+	/*
+	 * Implementation of interfaces
+	 */
+
+	@Override
+	public boolean execute() {
+		int messagesThisRun = 0;
+
+		for (int i = 0; i < Network.size(); i++) {
+			ReliableTransport rt = (ReliableTransport) Network.get(i).
+					getProtocol(pid);
+
+			// Each node keeps the total number of messages sent
+			messagesThisRun += rt.getMessageCounter();
+		}
+
+		// Current round = total - previous round
+		this.messagesThisRound = messagesThisRun - this.messagesThisRound;
+		this.messagesThisRun = messagesThisRun;
+
+		// Stop the execution if too many messages
+		if (messagesThisRun > maxMessages) {
+			System.out.println("Simulation aborted, too many messages: "
+					+ messagesThisRun + " / " + maxMessages);
+			return true;
+		}
+
+		// Print some end stats
+		theEndIsNear();
+
+		return false;
+	}
+
+	/*
+	 * Private methods
+	 */
+
+	private void theEndIsNear() {
+		// Need to find a better way of knowing the end (THE END IS NEAR)
+		if (CommonState.getTime() == CommonState.getEndTime() - 1) {
+			System.out.println("Simulation ended:");
+			System.out.println("    - network size: " + Network.size());
+			System.out.println("    - number of messages: " + messagesThisRun);
+		}
+	}
+
+}

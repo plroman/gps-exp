@@ -7,7 +7,6 @@ import java.util.HashSet;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.config.FastConfig;
-import peersim.core.CommonState;
 import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
@@ -16,43 +15,43 @@ import peersim.transport.Transport;
 public class PriorityGossip implements CDProtocol, EDProtocol {	
 	// Parameters from config file
 	private static final String PAR_FANOUT = "fanout";
-	private int fanout;
+	private final int fanout;
 
 	// Variables for the algorithm
 	private boolean init;
-	private Collection<Node> neighbours;
 	private Collection<Integer> receivedMessages;
-	private int sentMessagesCounter;
+	private int sentOriginalMessagesCounter;
 
 	// Peersim own internal stuff
+	private int pid;
 	private Node self;
-	private int pid;	
 	private Transport transport;
+	private Linkable linkable;
 
 
 	// Default constructor, used to create the first instance of this class, the
 	// other instances are created by cloning
 	public PriorityGossip(String prefix) {
 		this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
-
 		this.init = true;
-		this.neighbours = factoryNeighbours(Collections.<Node> emptySet());
-		this.receivedMessages = factoryReceivedMessages(Collections.<Integer> emptySet());
-		this.sentMessagesCounter = 0;
+		this.receivedMessages = factoryReceivedMessagesEmpty();
+		this.sentOriginalMessagesCounter = 0;
 
-		this.self = null;
+		// These variables will be set later
 		this.pid = -1;
+		this.self = null;
 		this.transport = null;
+		this.linkable = null;
 	}
 
 	// Constructor by copy
 	public PriorityGossip(PriorityGossip dolly) {
 		this.fanout = dolly.fanout;
+		this.linkable = dolly.linkable;
 
 		this.init = dolly.init;
-		this.neighbours = factoryNeighbours(dolly.neighbours);
 		this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
-		this.sentMessagesCounter= dolly.sentMessagesCounter;
+		this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
 
 		this.self = dolly.self;
 		this.pid = dolly.pid;
@@ -65,41 +64,25 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 		return new PriorityGossip(this);
 	}
 
-	private Collection<Node> factoryNeighbours(Collection<Node> dolly) {
-		return new HashSet<>(dolly);
-	}
+	/*
+	 * Factories
+	 */
 
 	private Collection<Integer> factoryReceivedMessages(Collection<Integer> dolly) {
 		return new HashSet<>(dolly);
 	}
 
+	private Collection<Integer> factoryReceivedMessagesEmpty() {
+		return new HashSet<>(Collections.<Integer> emptySet());
+	}
+
+	/*
+	 * Implementation of interfaces
+	 */
+
 	@Override
 	public void nextCycle(Node node, int pid) {
-		// TODO: put init in a proper initializer
-		if (init) {
-			init = false;
-
-			this.self = node;
-			this.pid = pid;	
-			Linkable linkable = (Linkable) node.getProtocol(
-					FastConfig.getLinkable(pid));
-			this.transport = (Transport) node.getProtocol(
-					FastConfig.getTransport(pid));
-
-			// Fill the neighbours set
-			// TODO: links need to be bidirectional
-			for (int i = 0; i < fanout; i++) {
-				int randomInt = CommonState.r.nextInt(linkable.degree());
-				Node peer = linkable.getNeighbor(randomInt);
-				neighbours.add(peer);
-			}
-
-			if (node.getID() == 0) {
-				UpdateMessage msg = new UpdateMessage(self, -2);
-				msg.setMessageId(sentMessagesCounter);
-				gossip(msg);
-			}
-		}
+		init(node, pid);
 	}
 
 	@Override
@@ -121,10 +104,36 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 	 * Private methods
 	 */
 
+	private void init(Node node, int pid) {
+		if (init) {
+			this.init = false;
+
+			this.self = node;
+			this.pid = pid;
+			this.transport = (Transport) node.getProtocol(FastConfig.getTransport(pid));
+			this.linkable = (Linkable) node.getProtocol(FastConfig.getLinkable(pid));
+
+			// Node 0 sends a message
+			if (node.getID() == 0) {
+				sendNewMessage(-2);
+			}
+		}
+	}
+
+	// Create a message from the given content, and gossip it
+	private void sendNewMessage(int content) {
+		UpdateMessage msg = new UpdateMessage(self, -2);
+		msg.setMessageId(sentOriginalMessagesCounter);
+		sentOriginalMessagesCounter++;
+		gossip(msg);
+	}
+
 	// Send the given message to all the neighbours
 	private void gossip(UpdateMessage msg) {
-		for (Node node: neighbours) {
-			sentMessagesCounter++;
+		for (int i = 0; i < linkable.degree(); i++) {
+			Node node = linkable.getNeighbor(i);
+			// Duplicate the message so that different nodes have different
+			// instances of the same message
 			msg = new UpdateMessage(msg);
 			transport.send(self, node, msg, pid);
 		}

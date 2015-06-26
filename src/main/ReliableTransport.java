@@ -9,25 +9,39 @@ import peersim.transport.Transport;
 public class ReliableTransport implements Transport {
 	// Parameters from the config file
 	private static final String PAR_LATENCY = "latency";
-	private int latency;
+	private final int latency;
 
-	private int messageCounter = 0;
+	private int messageCounter;
+
 
 	public ReliableTransport(String prefix) {
-		latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
+		this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
+		this.messageCounter = 0;
 	}
 
-	// Redefine clone() so it can't throw exceptions
+	// Constructor by copy
+	public ReliableTransport(ReliableTransport dolly) {
+		this.latency = dolly.latency;
+		this.messageCounter = dolly.messageCounter;
+	}
+
+	// Redefine clone() to have proper collection cloning and no exception
 	@Override
 	public Object clone() {
-		Object dolly = null;
-		try {
-			dolly = super.clone();
-		} catch (CloneNotSupportedException e) {
-			throw new RuntimeException(e);
-		}
-		return dolly;
+		return new ReliableTransport(this);
 	}
+
+	/*
+	 * Getters & setters
+	 */
+
+	public int getMessageCounter() {
+		return messageCounter;
+	}
+
+	/*
+	 * Implementation of interfaces
+	 */
 
 	@Override
 	public void send(Node src, Node dest, Object msg, int pid) {
@@ -40,7 +54,4 @@ public class ReliableTransport implements Transport {
 		return latency;
 	}
 
-	public int getMessageCounter() {
-		return messageCounter;
-	}
 }
