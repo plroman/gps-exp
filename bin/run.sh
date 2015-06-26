@@ -1,7 +1,5 @@
 #! /bin/bash
 
-# ./compile.sh
-
 # Add the simulator directory to the classpath
 export CLASSPATH="${CLASSPATH}:$PWD/src"
 
