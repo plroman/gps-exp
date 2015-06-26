@@ -12,7 +12,7 @@ import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
 
-public class PriorityGossip implements CDProtocol, EDProtocol {	
+public class NormalGossip implements CDProtocol, EDProtocol {	
 	// Parameters from config file
 	private static final String PAR_FANOUT = "fanout";
 	private final int fanout;
@@ -31,7 +31,7 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 
 	// Default constructor, used to create the first instance of this class, the
 	// other instances are created by cloning
-	public PriorityGossip(String prefix) {
+	public NormalGossip(String prefix) {
 		this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
 		this.init = true;
 		this.receivedMessages = factoryReceivedMessagesEmpty();
@@ -45,7 +45,7 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 	}
 
 	// Constructor by copy
-	public PriorityGossip(PriorityGossip dolly) {
+	public NormalGossip(NormalGossip dolly) {
 		this.fanout = dolly.fanout;
 		this.linkable = dolly.linkable;
 
@@ -61,7 +61,7 @@ public class PriorityGossip implements CDProtocol, EDProtocol {
 	// Redefine clone() to have proper collection cloning and no exception
 	@Override
 	public Object clone() {
-		return new PriorityGossip(this);
+		return new NormalGossip(this);
 	}
 
 	/*
