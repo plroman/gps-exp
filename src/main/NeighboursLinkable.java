@@ -74,7 +74,8 @@ public class NeighboursLinkable implements Protocol, Linkable {
 
 	@Override
 	public void pack() {
-		System.out.println(this.getClass() + " was called. Why?");
+		System.out.println("Warning: " + this.getClass().getName() + ".clone()"
+				+ " called, should not happen.");
 	}
 
 }

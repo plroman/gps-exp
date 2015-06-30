@@ -12,10 +12,12 @@ import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
 
-public class NormalGossip implements CDProtocol, EDProtocol {	
+public class NormalGossip implements CDProtocol, EDProtocol {
 	// Parameters from config file
-	private static final String PAR_FANOUT = "fanout";
-	private final int fanout;
+	private static final String PAR_TRANSPORTID = "transport";
+	private static final String PAR_LINKABLEID = "linkable";
+	private final int transportId;
+	private final int linkableId;
 
 	// Variables for the algorithm
 	private boolean init;
@@ -23,7 +25,7 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 	private int sentOriginalMessagesCounter;
 
 	// Peersim own internal stuff
-	private int pid;
+	private int protocolId;
 	private Node self;
 	private Transport transport;
 	private Linkable linkable;
@@ -32,13 +34,15 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 	// Default constructor, used to create the first instance of this class, the
 	// other instances are created by cloning
 	public NormalGossip(String prefix) {
-		this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
+		this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORTID);
+		this.linkableId = Configuration.getPid(prefix + "." + PAR_LINKABLEID);
+
 		this.init = true;
 		this.receivedMessages = factoryReceivedMessagesEmpty();
 		this.sentOriginalMessagesCounter = 0;
 
 		// These variables will be set later
-		this.pid = -1;
+		this.protocolId = -1;
 		this.self = null;
 		this.transport = null;
 		this.linkable = null;
@@ -46,16 +50,17 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 
 	// Constructor by copy
 	public NormalGossip(NormalGossip dolly) {
-		this.fanout = dolly.fanout;
-		this.linkable = dolly.linkable;
+		this.transportId = dolly.transportId;
+		this.linkableId = dolly.linkableId;
 
 		this.init = dolly.init;
 		this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
 		this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
 
 		this.self = dolly.self;
-		this.pid = dolly.pid;
+		this.protocolId = dolly.protocolId;
 		this.transport = dolly.transport;
+		this.linkable = dolly.linkable;
 	}
 
 	// Redefine clone() to have proper collection cloning and no exception
@@ -81,17 +86,19 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 	 */
 
 	@Override
-	public void nextCycle(Node node, int pid) {
-		init(node, pid);
+	public void nextCycle(Node node, int protocolId) {
+		init(node, protocolId);
 	}
 
+	// On receive
 	@Override
-	public void processEvent(Node node, int pid, Object event) {
+	public void processEvent(Node node, int protocolId, Object event) {
 		UpdateMessage msg = (UpdateMessage) event;
 
 		msg.incrementHop();
 		int hash = msg.getSource().hashCode() + msg.getMessageId();
 
+		// If first receipt, retransmit it
 		if (!receivedMessages.contains(hash)) {
 			System.out.println("\t" + self.getID() + "\t<- " + msg);
 			receivedMessages.add(hash);
@@ -104,14 +111,14 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 	 * Private methods
 	 */
 
-	private void init(Node node, int pid) {
+	private void init(Node node, int protocolId) {
 		if (init) {
 			this.init = false;
 
 			this.self = node;
-			this.pid = pid;
-			this.transport = (Transport) node.getProtocol(FastConfig.getTransport(pid));
-			this.linkable = (Linkable) node.getProtocol(FastConfig.getLinkable(pid));
+			this.protocolId = protocolId;
+			this.transport = (Transport) node.getProtocol(transportId);
+			this.linkable = (Linkable) node.getProtocol(linkableId);
 
 			// Node 0 sends a message
 			if (node.getID() == 0) {
@@ -135,7 +142,7 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 			// Duplicate the message so that different nodes have different
 			// instances of the same message
 			msg = new UpdateMessage(msg);
-			transport.send(self, node, msg, pid);
+			transport.send(self, node, msg, protocolId);
 		}
 	}
 

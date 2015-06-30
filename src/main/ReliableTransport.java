@@ -5,7 +5,6 @@ import peersim.core.Node;
 import peersim.edsim.EDSimulator;
 import peersim.transport.Transport;
 
-// TODO: can be replaced with UniformRandomTransport and the good parameters
 public class ReliableTransport implements Transport {
 	// Parameters from the config file
 	private static final String PAR_LATENCY = "latency";
