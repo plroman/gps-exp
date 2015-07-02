@@ -1,9 +1,10 @@
-package main;
+package priority;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 
+import others.UpdateMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.CommonState;

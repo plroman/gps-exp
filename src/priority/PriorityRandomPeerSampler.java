@@ -1,8 +1,9 @@
-package main;
+package priority;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;

@@ -1,5 +1,6 @@
-package main;
+package priority;
 
+import others.UpdateMessage;
 import peersim.config.Configuration;
 import peersim.core.Node;
 
