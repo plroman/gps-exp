@@ -9,73 +9,73 @@ import peersim.core.Node;
 import peersim.core.Protocol;
 
 public class NeighboursLinkable implements Protocol, Linkable {
-	private List<Node> neighbours;
+    private List<Node> neighbours;
 
 
-	public NeighboursLinkable(String prefix) {
-		this.neighbours = factoryNeighboursEmpty();
-	}
+    public NeighboursLinkable(String prefix) {
+        this.neighbours = factoryNeighboursEmpty();
+    }
 
-	// Constructor by copy
-	public NeighboursLinkable(NeighboursLinkable dolly) {
-		this.neighbours = factoryNeighbours(dolly.neighbours);
-	}
+    // Constructor by copy
+    public NeighboursLinkable(NeighboursLinkable dolly) {
+        this.neighbours = factoryNeighbours(dolly.neighbours);
+    }
 
-	// Redefine clone() to have proper collection cloning and no exception
-	@Override
-	public Object clone() {
-		return new NeighboursLinkable(this);
-	}
+    // Redefine clone() to have proper collection cloning and no exception
+    @Override
+    public Object clone() {
+        return new NeighboursLinkable(this);
+    }
 
-	/*
-	 * Factories
-	 */
+    /*
+     * Factories
+     */
 
-	private List<Node> factoryNeighbours(List<Node> dolly) {
-		return new ArrayList<>(dolly);
-	}
+    private List<Node> factoryNeighbours(List<Node> dolly) {
+        return new ArrayList<>(dolly);
+    }
 
-	private List<Node> factoryNeighboursEmpty() {
-		return new ArrayList<>(Collections.<Node> emptyList());
-	}
+    private List<Node> factoryNeighboursEmpty() {
+        return new ArrayList<>(Collections.<Node> emptyList());
+    }
 
-	public void resetNeighbours() {
-		neighbours = factoryNeighboursEmpty();
-	}
+    public void resetNeighbours() {
+        neighbours = factoryNeighboursEmpty();
+    }
 
-	/*
-	 * Implementation of interfaces
-	 */
+    /*
+     * Implementation of interfaces
+     */
 
-	@Override
-	public void onKill() {
-		neighbours = null;
-	}
+    @Override
+    public void onKill() {
+        neighbours = null;
+    }
 
-	@Override
-	public boolean addNeighbor(Node neighbour) {
-		return neighbours.add(neighbour);
-	}
+    @Override
+    public boolean addNeighbor(Node neighbour) {
+        return neighbours.add(neighbour);
+    }
 
-	@Override
-	public boolean contains(Node neighbour) {
-		return neighbours.contains(neighbour);
-	}
+    @Override
+    public boolean contains(Node neighbour) {
+        return neighbours.contains(neighbour);
+    }
 
-	@Override
-	public int degree() {
-		return neighbours.size();
-	}
+    @Override
+    public int degree() {
+        return neighbours.size();
+    }
 
-	@Override
-	public Node getNeighbor(int i) {
-		return neighbours.get(i);
-	}
+    @Override
+    public Node getNeighbor(int i) {
+        return neighbours.get(i);
+    }
 
-	@Override
-	public void pack() {
-		System.out.println("Warning: " + this.getClass().getName() + ".clone()"
-				+ " called, should not happen.");
-	}
+    @Override
+    public void pack() {
+        System.out.println("Warning: " + this.getClass().getName() + ".clone()"
+                + " called, should not happen.");
+    }
 
 }

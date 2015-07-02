@@ -6,51 +6,51 @@ import peersim.edsim.EDSimulator;
 import peersim.transport.Transport;
 
 public class ReliableTransport implements Transport {
-	// Parameters from the config file
-	private static final String PAR_LATENCY = "latency";
-	private final int latency;
+    // Parameters from the config file
+    private static final String PAR_LATENCY = "latency";
+    private final int latency;
 
-	private int messageCounter;
+    private int messageCounter;
 
 
-	public ReliableTransport(String prefix) {
-		this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
-		this.messageCounter = 0;
-	}
+    public ReliableTransport(String prefix) {
+        this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
+        this.messageCounter = 0;
+    }
 
-	// Constructor by copy
-	public ReliableTransport(ReliableTransport dolly) {
-		this.latency = dolly.latency;
-		this.messageCounter = dolly.messageCounter;
-	}
+    // Constructor by copy
+    public ReliableTransport(ReliableTransport dolly) {
+        this.latency = dolly.latency;
+        this.messageCounter = dolly.messageCounter;
+    }
 
-	// Redefine clone() to have proper collection cloning and no exception
-	@Override
-	public Object clone() {
-		return new ReliableTransport(this);
-	}
+    // Redefine clone() to have proper collection cloning and no exception
+    @Override
+    public Object clone() {
+        return new ReliableTransport(this);
+    }
 
-	/*
-	 * Getters & setters
-	 */
+    /*
+     * Getters & setters
+     */
 
-	public int getMessageCounter() {
-		return messageCounter;
-	}
+    public int getMessageCounter() {
+        return messageCounter;
+    }
 
-	/*
-	 * Implementation of interfaces
-	 */
+    /*
+     * Implementation of interfaces
+     */
 
-	@Override
-	public void send(Node src, Node dest, Object msg, int pid) {
-		messageCounter++;
-		EDSimulator.add(latency, msg, dest, pid);
-	}
+    @Override
+    public void send(Node src, Node dest, Object msg, int pid) {
+        messageCounter++;
+        EDSimulator.add(latency, msg, dest, pid);
+    }
 
-	@Override
-	public long getLatency(Node src, Node dest) {
-		return latency;
-	}
+    @Override
+    public long getLatency(Node src, Node dest) {
+        return latency;
+    }
 
 }
