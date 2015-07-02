@@ -7,10 +7,10 @@ import peersim.core.Network;
 
 public class MessageCounter implements Control {
 	// Parameters from config file
-	private static final String PAR_MAXMSG = "maxmsg";
-	private static final String PAR_PID = "pid";
+	private static final String PAR_MAX_MSG = "maxMsg";
+	private static final String PAR_PROTOCOL_ID = "protocolId";
 	private final int maxMessages;
-	private final int pid;
+	private final int protocolId;
 
 	private int messagesThisRound;
 	private int messagesThisRun;
@@ -19,12 +19,12 @@ public class MessageCounter implements Control {
 	public MessageCounter(String prefix) {
 		// If a negative value is used in the config file for maxMessages,
 		// then the mechanism is desactivated
-		int tmpMax = Configuration.getInt(prefix + "." + PAR_MAXMSG);
+		int tmpMax = Configuration.getInt(prefix + "." + PAR_MAX_MSG);
 		if (tmpMax < 0) {
 			tmpMax = Integer.MAX_VALUE;
 		}
 		this.maxMessages = tmpMax;
-		this.pid = Configuration.getPid(prefix + "." + PAR_PID);
+		this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
 		this.messagesThisRound = 0;
 	}
 
@@ -38,7 +38,7 @@ public class MessageCounter implements Control {
 
 		for (int i = 0; i < Network.size(); i++) {
 			ReliableTransport rt = (ReliableTransport) Network.get(i).
-					getProtocol(pid);
+					getProtocol(protocolId);
 
 			// Each node keeps the total number of messages sent
 			messagesThisRun += rt.getMessageCounter();

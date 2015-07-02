@@ -6,7 +6,6 @@ import java.util.HashSet;
 
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
-import peersim.config.FastConfig;
 import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
@@ -14,8 +13,8 @@ import peersim.transport.Transport;
 
 public class NormalGossip implements CDProtocol, EDProtocol {
 	// Parameters from config file
-	private static final String PAR_TRANSPORTID = "transport";
-	private static final String PAR_LINKABLEID = "linkable";
+	private static final String PAR_TRANSPORT_ID = "transport";
+	private static final String PAR_LINKABLE_ID = "linkable";
 	private final int transportId;
 	private final int linkableId;
 
@@ -34,8 +33,8 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 	// Default constructor, used to create the first instance of this class, the
 	// other instances are created by cloning
 	public NormalGossip(String prefix) {
-		this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORTID);
-		this.linkableId = Configuration.getPid(prefix + "." + PAR_LINKABLEID);
+		this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
+		this.linkableId = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID);
 
 		this.init = true;
 		this.receivedMessages = factoryReceivedMessagesEmpty();
@@ -57,6 +56,7 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 		this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
 		this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
 
+		// These variables will be set later anyway
 		this.self = dolly.self;
 		this.protocolId = dolly.protocolId;
 		this.transport = dolly.transport;
@@ -113,12 +113,12 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 
 	private void init(Node node, int protocolId) {
 		if (init) {
-			this.init = false;
+			init = !init;
 
-			this.self = node;
+			self = node;
 			this.protocolId = protocolId;
-			this.transport = (Transport) node.getProtocol(transportId);
-			this.linkable = (Linkable) node.getProtocol(linkableId);
+			transport = (Transport) node.getProtocol(transportId);
+			linkable = (Linkable) node.getProtocol(linkableId);
 
 			// Node 0 sends a message
 			if (node.getID() == 0) {
