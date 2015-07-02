@@ -1,9 +1,5 @@
 package priority;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-
 import others.UpdateMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -29,7 +25,6 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 
 	// Variables for the algorithm
 	private boolean init;
-	protected Collection<Integer> receivedMessages;
 	private int sentOriginalMessagesCounter;
 	private boolean primary;
 
@@ -52,7 +47,6 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 		this.randomPrecision = (long) (1 / precisionRead);
 
 		this.init = true;
-		this.receivedMessages = factoryReceivedMessagesEmpty();
 		this.sentOriginalMessagesCounter = 0;
 		this.primary = computeNodeRank();
 
@@ -75,7 +69,6 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 		this.randomPrecision = dolly.randomPrecision;
 
 		this.init = dolly.init;
-		this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
 		this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
 		// Don't copy the rank, recompute it
 		this.primary = computeNodeRank();
@@ -97,18 +90,6 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 				+ "children classes?");
 		return null;
 		// return new PriorityGossipAbstract(this);
-	}
-
-	/*
-	 * Factories
-	 */
-
-	private Collection<Integer> factoryReceivedMessages(Collection<Integer> dolly) {
-		return new HashSet<>(dolly);
-	}
-
-	private Collection<Integer> factoryReceivedMessagesEmpty() {
-		return new HashSet<>(Collections.<Integer> emptySet());
 	}
 
 	/*
@@ -165,6 +146,12 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 				sendNewMessage(-2);
 			}
 		}
+	}
+
+	// Deliver the message to the application (simply print for now)
+	protected void deliver(UpdateMessage msg) {
+        System.out.println("\t" + self.getID() + "\t<- " + msg
+                + "\t" + ((isPrimary())? "primary":"secondary"));
 	}
 
 	// Create a message from the given content, and gossip it
