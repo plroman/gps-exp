@@ -54,6 +54,10 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         return false;
     }
 
+    /*
+     * Private/Protected methods
+     */
+
     // Fill the primary/secondary nodes collections
     private void fillNodesCollections() {
         for (int i = 0; i < Network.size(); i++) {

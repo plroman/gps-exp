@@ -27,7 +27,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
     // Default constructor, used to create the first instance of this class, the
     // other instances are created by cloning
-    public PriorityGossipAbstract(String prefix) {
+    protected PriorityGossipAbstract(String prefix) {
         super(prefix);
 
         this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
@@ -44,7 +44,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     }
 
     // Constructor by copy
-    public PriorityGossipAbstract(PriorityGossipAbstract dolly) {
+    protected PriorityGossipAbstract(PriorityGossipAbstract dolly) {
         super(dolly);
 
         this.linkableIdS = dolly.linkableIdS;

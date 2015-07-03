@@ -34,7 +34,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Default constructor, used to create the first instance of this class, the
     // other instances are created by cloning
-    public GossipAbstract(String prefix) {
+    protected GossipAbstract(String prefix) {
         this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
 
@@ -50,7 +50,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     // Constructor by copy
-    public GossipAbstract(GossipAbstract dolly) {
+    protected GossipAbstract(GossipAbstract dolly) {
         this.transportId = dolly.transportId;
         this.linkableIdP = dolly.linkableIdP;
 
@@ -65,7 +65,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         this.neighboursP = dolly.neighboursP;
     }
 
-    // Redefine clone() to have proper collection cloning and no exception
+    // Redefine clone() to have no exception
     @Override
     public Object clone() {
         System.out.println("Warning: " + this.getClass().getName() + ".clone()"
@@ -129,6 +129,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Update the number of times a message has been received
     protected long updateReceivedMessages(UpdateMessage msg) {
+        // TODO: need a better hash
         long hash = msg.getSource().hashCode() + msg.getMessageId();
 
         long receivedCounter = 0;
