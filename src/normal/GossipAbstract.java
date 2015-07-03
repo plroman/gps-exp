@@ -22,7 +22,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Variables for the algorithm
     protected boolean init;
-    private long sentOriginalMessagesCounter;
+    private long messagesSentAsSourceCounter;
     private Map<Long, Long> receivedMessages;
 
     // Peersim own internal stuff
@@ -39,7 +39,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
 
         this.init = true;
-        this.sentOriginalMessagesCounter = 0;
+        this.messagesSentAsSourceCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
 
         // These variables will be set later
@@ -55,7 +55,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         this.linkableIdP = dolly.linkableIdP;
 
         this.init = dolly.init;
-        this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
+        this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
 
         // Bad cloning but not important, these variables will be set later
@@ -88,6 +88,26 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     /*
+     * Getters & setters
+     */
+
+    public int getSizeOfReceivedMessagesMap() {
+        return receivedMessages.size();
+    }
+
+    public long getNumberOfReceivedMessages() {
+        long out = 0;
+        for (Long l: receivedMessages.values()) {
+            out += l;
+        }
+        return out;
+    }
+
+    public long getNumberOfMessagesSentAsSource() {
+        return messagesSentAsSourceCounter;
+    }
+
+    /*
      * Private/Protected methods
      */
 
@@ -106,8 +126,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Create a message from the given content, and gossip it
     private void sendNewMessage(MessageContent content) {
         UpdateMessage msg = new UpdateMessage(self, content);
-        msg.setMessageId(sentOriginalMessagesCounter);
-        sentOriginalMessagesCounter++;
+        msg.setMessageId(messagesSentAsSourceCounter);
+        messagesSentAsSourceCounter++;
         gossip(msg, neighboursP);
     }
 
