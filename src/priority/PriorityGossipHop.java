@@ -41,7 +41,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         UpdateMessage msg = (UpdateMessage) event;
 
         // Update the number of times the message has been received
-        int receivedCounter = updateReceivedMessages(msg);
+        long receivedCounter = updateReceivedMessages(msg);
         msg.incrementHop();
 
         // Ignore if already received

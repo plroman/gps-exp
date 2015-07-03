@@ -15,7 +15,7 @@ public class ReliableTransport implements Transport {
 
     public ReliableTransport(String prefix) {
         this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
-        this.messageCounter = 0L;
+        this.messageCounter = 0;
     }
 
     // Constructor by copy

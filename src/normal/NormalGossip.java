@@ -21,8 +21,8 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 
     // Variables for the algorithm
     private boolean init;
-    private Collection<Integer> receivedMessages;
-    private int sentOriginalMessagesCounter;
+    private Collection<Long> receivedMessages;
+    private long sentOriginalMessagesCounter;
 
     // Peersim own internal stuff
     private int protocolId;
@@ -74,12 +74,12 @@ public class NormalGossip implements CDProtocol, EDProtocol {
      * Factories
      */
 
-    private Collection<Integer> factoryReceivedMessages(Collection<Integer> dolly) {
+    private Collection<Long> factoryReceivedMessages(Collection<Long> dolly) {
         return new HashSet<>(dolly);
     }
 
-    private Collection<Integer> factoryReceivedMessagesEmpty() {
-        return new HashSet<>(Collections.<Integer> emptySet());
+    private Collection<Long> factoryReceivedMessagesEmpty() {
+        return new HashSet<>(Collections.<Long> emptySet());
     }
 
     /*
@@ -97,7 +97,7 @@ public class NormalGossip implements CDProtocol, EDProtocol {
         UpdateMessage msg = (UpdateMessage) event;
 
         msg.incrementHop();
-        int hash = msg.getSource().hashCode() + msg.getMessageId();
+        long hash = msg.getSource().hashCode() + msg.getMessageId();
 
         // If first receipt, retransmit it
         if (!receivedMessages.contains(hash)) {

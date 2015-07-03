@@ -13,7 +13,7 @@ public class UpdateMessage{
 
     // Path contains the list of senders, the source is at index 0
     private List<Node> path;
-    private int messageId;
+    private long messageId;
     private int content;
     private int tag;
     private int hop;
@@ -77,11 +77,11 @@ public class UpdateMessage{
         path.add(node);
     }
 
-    public int getMessageId() {
+    public long getMessageId() {
         return messageId;
     }
 
-    public void setMessageId(int messageId) {
+    public void setMessageId(long messageId) {
         this.messageId = messageId;
     }
 
