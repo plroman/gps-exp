@@ -48,10 +48,25 @@ public class NormalRandomPeerSampler implements Control {
                 int randomInt = CommonState.r.nextInt(Network.size());
                 neighboursP.addNeighbor(Network.get(randomInt));
             }
+            checkNeigboursSize(neighboursP);
         }
 
         return false;
     }
 
+    /*
+     * Private/Protected methods
+     */
+
+    // Make sure the beighbours are of the right size
+    protected void checkNeigboursSize(NeighboursLinkable neighbours) {
+        if (neighbours.degree() != getDegree()) {
+            System.err.println();
+            System.err.println("Warning: " + this.getClass().getName()
+                    + ".checkNeigboursSize(): wrong size. "
+                    + "Is " + neighbours.degree() + " instead of " + getDegree());
+            throw new RuntimeException();
+        }
+    }
 
 }

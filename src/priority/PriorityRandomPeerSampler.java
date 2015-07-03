@@ -99,6 +99,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
                 int randomInt = CommonState.r.nextInt(secondaryNodes.size());
                 neighboursS.addNeighbor(secondaryNodes.get(randomInt));
             }
+            checkNeigboursSize(neighboursS);
 
             // Fill neighboursPS (half P, half S)
             neighboursPS.resetNeighbours();
@@ -108,6 +109,8 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
             for (int j = 0; j < ratioS; j++) {
                 neighboursPS.addNeighbor(neighboursS.getNeighbor(j));
             }
+            checkNeigboursSize(neighboursPS);
         }
     }
+
 }

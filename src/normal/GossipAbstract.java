@@ -68,10 +68,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Redefine clone() to have no exception
     @Override
     public Object clone() {
-        System.out.println("Warning: " + this.getClass().getName() + ".clone()"
+        System.err.println("Warning: " + this.getClass().getName() + ".clone()"
                 + " called, should not happen. Is it redefined in the "
                 + "children classes?");
-        return null;
+        throw new RuntimeException();
         // return new GossipAbstract(this);
     }
 
