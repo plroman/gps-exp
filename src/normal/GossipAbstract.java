@@ -1,0 +1,142 @@
+package normal;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import others.MessageContent;
+import others.UpdateMessage;
+import peersim.cdsim.CDProtocol;
+import peersim.config.Configuration;
+import peersim.core.Linkable;
+import peersim.core.Node;
+import peersim.edsim.EDProtocol;
+import peersim.transport.Transport;
+
+public abstract class GossipAbstract implements CDProtocol, EDProtocol{
+    // Parameters from config file
+    private static final String PAR_TRANSPORT_ID = "transport";
+    private static final String PAR_LINKABLE_ID_P = "linkableP";
+    protected final int transportId;
+    private final int linkableIdP;
+
+    // Variables for the algorithm
+    protected boolean init;
+    private long sentOriginalMessagesCounter;
+    private Map<Long, Long> receivedMessages;
+
+    // Peersim own internal stuff
+    private int protocolId;
+    protected Node self;
+    private Transport transport;
+    protected Linkable neighboursP;
+
+
+    // Default constructor, used to create the first instance of this class, the
+    // other instances are created by cloning
+    public GossipAbstract(String prefix) {
+        this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
+        this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
+
+        this.init = true;
+        this.sentOriginalMessagesCounter = 0;
+        this.receivedMessages = factoryReceivedMessagesEmpty();
+
+        // These variables will be set later
+        this.protocolId = -1;
+        this.self = null;
+        this.transport = null;
+        this.neighboursP = null;
+    }
+
+    // Constructor by copy
+    public GossipAbstract(GossipAbstract dolly) {
+        this.transportId = dolly.transportId;
+        this.linkableIdP = dolly.linkableIdP;
+
+        this.init = dolly.init;
+        this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
+        this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
+
+        // Bad cloning but not important, these variables will be set later
+        this.protocolId = dolly.protocolId;
+        this.self = dolly.self;
+        this.transport = dolly.transport;
+        this.neighboursP = dolly.neighboursP;
+    }
+
+    // Redefine clone() to have proper collection cloning and no exception
+    @Override
+    public Object clone() {
+        System.out.println("Warning: " + this.getClass().getName() + ".clone()"
+                + " called, should not happen. Is it redefined in the "
+                + "children classes?");
+        return null;
+        // return new GossipAbstract(this);
+    }
+
+    /*
+     * Factories
+     */
+
+    private Map<Long, Long> factoryReceivedMessages(Map<Long, Long> dolly) {
+        return new HashMap<>(dolly);
+    }
+
+    private Map<Long, Long> factoryReceivedMessagesEmpty() {
+        return new HashMap<>(Collections.<Long, Long> emptyMap());
+    }
+
+    /*
+     * Private/Protected methods
+     */
+
+    protected void init(Node node, int protocolId) {
+        self = node;
+        this.protocolId = protocolId;
+        transport = (Transport) node.getProtocol(transportId);
+        neighboursP = (Linkable) node.getProtocol(linkableIdP);
+
+        // Node 0 sends a message
+        if (node.getID() == 0) {
+            sendNewMessage(new MessageContent("0xdeadbeef"));
+        }
+    }
+
+    // Create a message from the given content, and gossip it
+    private void sendNewMessage(MessageContent content) {
+        UpdateMessage msg = new UpdateMessage(self, content);
+        msg.setMessageId(sentOriginalMessagesCounter);
+        sentOriginalMessagesCounter++;
+        gossip(msg, neighboursP);
+    }
+
+    // Send the given message to the given neighbours
+    protected void gossip(UpdateMessage msg, Linkable neighbours) {
+        for (int i = 0; i < neighbours.degree(); i++) {
+            Node node = neighbours.getNeighbor(i);
+            // Duplicate the message so that different nodes have different
+            // instances of the same message
+            msg = new UpdateMessage(msg);
+            transport.send(self, node, msg, protocolId);
+        }
+    }
+
+    // Send the given message to the default neighbours
+    protected void gossip(UpdateMessage msg) {
+        gossip(msg, neighboursP);
+    }
+
+    // Update the number of times a message has been received
+    protected long updateReceivedMessages(UpdateMessage msg) {
+        long hash = msg.getSource().hashCode() + msg.getMessageId();
+
+        long receivedCounter = 0;
+        if (receivedMessages.containsKey(hash)) {
+            receivedCounter = receivedMessages.get(hash);
+        }
+        receivedCounter++;
+        receivedMessages.put(hash, receivedCounter);
+        return receivedCounter;
+    }
+}

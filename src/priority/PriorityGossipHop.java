@@ -45,7 +45,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         msg.incrementHop();
 
         // Ignore if already received
-        if (receivedCounter > 0) {
+        if (receivedCounter > 1) {
             return;
         }
 
