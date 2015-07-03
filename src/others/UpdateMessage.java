@@ -14,12 +14,12 @@ public class UpdateMessage{
     // Path contains the list of senders, the source is at index 0
     private List<Node> path;
     private long messageId;
-    private int content;
+    private MessageContent content;
     private int tag;
     private int hop;
 
 
-    public UpdateMessage(Node src, int content) {
+    public UpdateMessage(Node src, MessageContent content) {
         this.path = factoryPath(Collections.<Node> emptyList());
         this.path.add(src);
         //		this.messageId = messageId;
@@ -27,7 +27,7 @@ public class UpdateMessage{
         this.hop = TAG_NONE;
     }
 
-    public UpdateMessage(Node src, int content, int tag) {
+    public UpdateMessage(Node src, MessageContent content, int tag) {
         this(src, content);
         this.tag = tag;
     }
@@ -75,6 +75,10 @@ public class UpdateMessage{
 
     public void addToPath(Node node) {
         path.add(node);
+    }
+
+    public MessageContent getContent() {
+        return content;
     }
 
     public long getMessageId() {

@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import others.MessageContent;
 import others.UpdateMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -162,7 +163,7 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 
             // Node 0 sends a message
             if (node.getID() == 0) {
-                sendNewMessage(-2);
+                sendNewMessage(new MessageContent("0xdeadbeef"));
             }
         }
     }
@@ -174,8 +175,8 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
     }
 
     // Create a message from the given content, and gossip it
-    private void sendNewMessage(int content) {
-        UpdateMessage msg = new UpdateMessage(self, -2);
+    private void sendNewMessage(MessageContent content) {
+        UpdateMessage msg = new UpdateMessage(self, content);
         msg.setMessageId(sentOriginalMessagesCounter);
         sentOriginalMessagesCounter++;
         gossip(msg, neighboursP);

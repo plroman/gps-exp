@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 
+import others.MessageContent;
 import others.UpdateMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -123,14 +124,14 @@ public class NormalGossip implements CDProtocol, EDProtocol {
 
             // Node 0 sends a message
             if (node.getID() == 0) {
-                sendNewMessage(-2);
+                sendNewMessage(new MessageContent("0xdeadbeef"));
             }
         }
     }
 
     // Create a message from the given content, and gossip it
-    private void sendNewMessage(int content) {
-        UpdateMessage msg = new UpdateMessage(self, -2);
+    private void sendNewMessage(MessageContent content) {
+        UpdateMessage msg = new UpdateMessage(self, content);
         msg.setMessageId(sentOriginalMessagesCounter);
         sentOriginalMessagesCounter++;
         gossip(msg);
