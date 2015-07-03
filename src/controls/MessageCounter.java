@@ -10,19 +10,19 @@ public class MessageCounter implements Control {
     // Parameters from config file
     private static final String PAR_MAX_MSG = "maxMsg";
     private static final String PAR_PROTOCOL_ID = "protocolId";
-    private final int maxMessages;
+    private final long maxMessages;
     private final int protocolId;
 
-    private int messagesThisRound;
-    private int messagesThisRun;
+    private long messagesThisRound;
+    private long messagesThisRun;
 
 
     public MessageCounter(String prefix) {
         // If a negative value is used in the config file for maxMessages,
         // then the mechanism is desactivated
-        int tmpMax = Configuration.getInt(prefix + "." + PAR_MAX_MSG);
+        long tmpMax = Configuration.getLong(prefix + "." + PAR_MAX_MSG);
         if (tmpMax < 0) {
-            tmpMax = Integer.MAX_VALUE;
+            tmpMax = Long.MAX_VALUE;
         }
         this.maxMessages = tmpMax;
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
@@ -35,7 +35,7 @@ public class MessageCounter implements Control {
 
     @Override
     public boolean execute() {
-        int messagesThisRun = 0;
+        long messagesThisRun = 0;
 
         for (int i = 0; i < Network.size(); i++) {
             ReliableTransport rt = (ReliableTransport) Network.get(i).

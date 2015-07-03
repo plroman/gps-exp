@@ -10,12 +10,12 @@ public class ReliableTransport implements Transport {
     private static final String PAR_LATENCY = "latency";
     private final int latency;
 
-    private int messageCounter;
+    private long messageCounter;
 
 
     public ReliableTransport(String prefix) {
         this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
-        this.messageCounter = 0;
+        this.messageCounter = 0L;
     }
 
     // Constructor by copy
@@ -34,7 +34,7 @@ public class ReliableTransport implements Transport {
      * Getters & setters
      */
 
-    public int getMessageCounter() {
+    public long getMessageCounter() {
         return messageCounter;
     }
 
