@@ -51,6 +51,10 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         return new HashSet<>(Collections.<Integer> emptySet());
     }
 
+    /*
+     * Implementation of interfaces
+     */
+
     // On receive
     @Override
     public void processEvent(Node node, int protocolId, Object event) {
@@ -64,11 +68,12 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
             return;
         }
 
-        System.out.println("\t" + self.getID() + "\t<- " + msg
-                + "\t" + ((isPrimary())? "primary":"secondary"));
+        // Deliver on first receipt
+        deliver(msg);
         receivedMessages.add(hash);
-        msg.addToPath(self);
 
+        // Disseminate the message
+        msg.addToPath(self);
         if (msg.getHop() <= hopThreshold1) {
             // Send to primary if new message
             gossip(msg, neighboursP);
