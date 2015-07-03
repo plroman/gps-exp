@@ -1,5 +1,9 @@
 package priority;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 import others.UpdateMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -26,6 +30,7 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
     // Variables for the algorithm
     private boolean init;
     private int sentOriginalMessagesCounter;
+    private Map<Integer, Integer> receivedMessages;
     private boolean primary;
 
     // Peersim own internal stuff
@@ -48,6 +53,7 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 
         this.init = true;
         this.sentOriginalMessagesCounter = 0;
+        this.receivedMessages = factoryReceivedMessagesEmpty();
         this.primary = computeNodeRank();
 
         // These variables will be set later
@@ -70,6 +76,7 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
 
         this.init = dolly.init;
         this.sentOriginalMessagesCounter = dolly.sentOriginalMessagesCounter;
+        this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
         // Don't copy the rank, recompute it
         this.primary = computeNodeRank();
 
@@ -90,6 +97,18 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
                 + "children classes?");
         return null;
         // return new PriorityGossipAbstract(this);
+    }
+
+    /*
+     * Factories
+     */
+
+    private Map<Integer,Integer> factoryReceivedMessages(Map<Integer,Integer> dolly) {
+        return new HashMap<>(dolly);
+    }
+
+    private Map<Integer,Integer> factoryReceivedMessagesEmpty() {
+        return new HashMap<>(Collections.<Integer,Integer> emptyMap());
     }
 
     /*
@@ -173,4 +192,16 @@ public abstract class PriorityGossipAbstract implements CDProtocol, EDProtocol {
         }
     }
 
+    // Update the number of times a message has been received
+    protected int updateReceivedMessages(UpdateMessage msg) {
+        int hash = msg.getSource().hashCode() + msg.getMessageId();
+
+        int receivedCounter = 0;
+        if (receivedMessages.containsKey(hash)) {
+            receivedCounter = receivedMessages.get(hash);
+        }
+        receivedCounter++;
+        receivedMessages.put(hash, receivedCounter);
+        return receivedCounter;
+    }
 }
