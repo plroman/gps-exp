@@ -35,7 +35,6 @@ public class UpdateMessage{
     // Constructor by copy
     public UpdateMessage(UpdateMessage dolly) {
         this.path = factoryPath(dolly.path);
-        // TODO: needs to be changed manually?
         this.messageId = dolly.messageId;
         this.content = dolly.content;
         this.tag = dolly.tag;
