@@ -1,5 +1,8 @@
 package normal;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -36,20 +39,23 @@ public class NormalRandomPeerSampler implements Control {
      */
 
     // Fill neighboursP with random nodes
-    // TODO: links need to be bidirectional
     @Override
     public boolean execute() {
         for (int i = 0; i < Network.size(); i++) {
             NeighboursLinkable neighboursP = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdP);
 
-            // TODO: check for duplicate nodes in the same list
-
             // Create the new neighbourhood
+            // The indexSet is used because it has a fast contains()
+            Set<Integer> indexSet = new HashSet<>();
             neighboursP.resetNeighbours();
-            for (int j = 0; j < degree; j++) {
-                int randomInt = CommonState.r.nextInt(Network.size());
-                neighboursP.addNeighbor(Network.get(randomInt));
+            for (int j = 0; j < degree && j < Network.size(); j++) {
+                int random;
+                do {
+                    random = CommonState.r.nextInt(Network.size());
+                } while (indexSet.contains(random));
+                indexSet.add(random);
+                neighboursP.addNeighbor(Network.get(random));
             }
             checkNeigboursSize(neighboursP);
         }
@@ -61,9 +67,9 @@ public class NormalRandomPeerSampler implements Control {
      * Private/Protected methods
      */
 
-    // Make sure the beighbours are of the right size
+    // Make sure the neighbours are of the right size (not too big)
     protected void checkNeigboursSize(NeighboursLinkable neighbours) {
-        if (neighbours.degree() != getDegree()) {
+        if (neighbours.degree() > getDegree()) {
             System.err.println();
             System.err.println("Warning: " + this.getClass().getName()
                     + ".checkNeigboursSize(): wrong size. "

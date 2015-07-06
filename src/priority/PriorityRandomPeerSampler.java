@@ -1,7 +1,9 @@
 package priority;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import normal.NormalRandomPeerSampler;
 import others.NeighboursLinkable;
@@ -53,7 +55,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         }
 
         // Fill neighboursP, neighboursS and neighboursPS
-        fillNeighbours();
+        fillAllNeighbourhoods();
 
         return false;
     }
@@ -79,61 +81,67 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
 
     // Fill neighboursP, neighboursS and neighboursPS with random nodes
     // Take alpha and beta into account
-    // TODO: links need to be bidirectional
-    private void fillNeighbours() {
+    private void fillAllNeighbourhoods() {
         // If the fanout is an odd number, round up the number of P nodes in
         // neighboursPS
-        int degree = super.getDegree();
-        int ratioP = (degree + 1) / 2;
-        int ratioS = degree / 2;
+        int ratioP = (getDegree() + 1) / 2;
+        int ratioS = getDegree() / 2;
 
         for (int i = 0; i < Network.size(); i++) {
             // Get the linkables from the ids
             NeighboursLinkable neighboursP = (NeighboursLinkable)
-                    Network.get(i).getProtocol(super.getLinkableIdP());
+                    Network.get(i).getProtocol(getLinkableIdP());
             NeighboursLinkable neighboursS = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdS);
             NeighboursLinkable neighboursPS = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdPS);
 
-            // TODO: check for duplicate nodes in the same list
-            // TODO: if not enough P nodes, fill the rest with S nodes
-            // TODO: add the size of the set in the loop condition (&& j < size)
-
             // Fill neighboursP with (fanout - alpha) P nodes and alpha S nodes
-            neighboursP.resetNeighbours();
-            for (int j = 0; j < (degree - alpha); j++) {
-                int randomInt = CommonState.r.nextInt(primaryNodes.size());
-                neighboursP.addNeighbor(primaryNodes.get(randomInt));
-            }
-            for (int j = 0; j < alpha; j++) {
-                int randomInt = CommonState.r.nextInt(secondaryNodes.size());
-                neighboursP.addNeighbor(secondaryNodes.get(randomInt));
-            }
-            checkNeigboursSize(neighboursP);
-
-            // Fill neighboursS with (fanout - beta) S nodes and beta P nodes
-            neighboursS.resetNeighbours();
-            for (int j = 0; j < (degree - beta); j++) {
-                int randomInt = CommonState.r.nextInt(secondaryNodes.size());
-                neighboursS.addNeighbor(secondaryNodes.get(randomInt));
-            }
-            for (int j = 0; j < beta; j++) {
-                int randomInt = CommonState.r.nextInt(primaryNodes.size());
-                neighboursS.addNeighbor(primaryNodes.get(randomInt));
-            }
-            checkNeigboursSize(neighboursS);
+            fillOneNeighbourhood(neighboursP, alpha);
+            // Fill neighboursS with beta P nodes and (fanout - beta) S nodes
+            fillOneNeighbourhood(neighboursS, getDegree() - beta);
 
             // Fill neighboursPS (half P, half S)
             neighboursPS.resetNeighbours();
-            for (int j = 0; j < ratioP; j++) {
+            for (int j = 0; j < ratioP && j < neighboursP.degree(); j++) {
                 neighboursPS.addNeighbor(neighboursP.getNeighbor(j));
             }
-            for (int j = 0; j < ratioS; j++) {
+            for (int j = 0; j < ratioS && j < neighboursS.degree(); j++) {
                 neighboursPS.addNeighbor(neighboursS.getNeighbor(j));
             }
             checkNeigboursSize(neighboursPS);
         }
     }
 
+    // Fill the given neighbours with random P nodes and sNodes random S ndoes
+    private void fillOneNeighbourhood(NeighboursLinkable neighbours, int sNodes) {
+        // The indexSet is used because it has a fast contains()
+        Set<Integer> indexSet;
+        neighbours.resetNeighbours();
+
+        // Add (fanout - sNodes) P nodes in neighbours
+        indexSet = new HashSet<>();
+        for (int j = 0; j < (getDegree() - sNodes) && j < primaryNodes.size(); j++) {
+            int random;
+            do {
+                random = CommonState.r.nextInt(primaryNodes.size());
+            } while (indexSet.contains(random));
+            indexSet.add(random);
+            neighbours.addNeighbor(primaryNodes.get(random));
+        }
+
+        // Add (sNodes) S nodes in neighbours
+        indexSet = new HashSet<>();
+        for (int j = 0; j < sNodes && j < secondaryNodes.size(); j++) {
+            int random;
+            do {
+                random = CommonState.r.nextInt(secondaryNodes.size());
+            } while (indexSet.contains(random));
+            indexSet.add(random);
+            neighbours.addNeighbor(secondaryNodes.get(random));
+        }
+
+        // Make sure we didn't put too many in it
+        checkNeigboursSize(neighbours);
+    }
 }
