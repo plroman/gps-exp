@@ -1,7 +1,6 @@
 package priority;
 
 import normal.GossipAbstract;
-import others.UpdateMessage;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Linkable;
@@ -24,8 +23,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     protected Linkable neighboursS;
 
 
-    // Default constructor, used to create the first instance of this class, the
-    // other instances are created by cloning
     protected PriorityGossipAbstract(String prefix) {
         super(prefix);
 
@@ -102,13 +99,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
         // Initialise other stuff and send the initial message
         super.init(node, protocolId);
-    }
-
-    // TODO: put it in parent class
-    // Deliver the message to the application (simply print for now)
-    protected void deliver(UpdateMessage msg) {
-        System.out.println("\t" + self.getID() + "\t<- " + msg
-                + "\t" + ((isPrimary())? "primary":"secondary"));
     }
 
 }

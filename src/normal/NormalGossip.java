@@ -64,10 +64,4 @@ public class NormalGossip extends GossipAbstract {
         super.init(node, protocolId);
     }
 
-    // TODO: put it in parent class
-    // Deliver the message to the application (simply print for now)
-    protected void deliver(UpdateMessage msg) {
-        System.out.println("\t" + self.getID() + "\t<- " + msg);
-    }
-
 }

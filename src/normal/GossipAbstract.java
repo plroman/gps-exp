@@ -12,6 +12,7 @@ import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
+import priority.PriorityGossipAbstract;
 
 public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Parameters from config file
@@ -165,5 +166,17 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         receivedCounter++;
         receivedMessages.put(hash, receivedCounter);
         return receivedCounter;
+    }
+
+    // Deliver the message to the application (simply print for now)
+    protected void deliver(UpdateMessage msg) {
+        String out = "\t" + self.getID() + "\t<- " + msg;
+
+        if (this instanceof PriorityGossipAbstract) {
+            PriorityGossipAbstract pga = (PriorityGossipAbstract) this;
+            out += "\t" + ((pga.isPrimary())? "primary":"secondary");
+        }
+
+        System.out.println(out);
     }
 }
