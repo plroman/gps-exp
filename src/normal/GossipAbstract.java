@@ -131,15 +131,21 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         gossip(msg, neighboursP);
     }
 
-    // Send the given message to the given neighbours
-    protected void gossip(UpdateMessage msg, Linkable neighbours) {
+    // Send the given message to the given neighbours with given tag
+    protected void gossip(UpdateMessage msg, Linkable neighbours, int tag) {
         for (int i = 0; i < neighbours.degree(); i++) {
             Node node = neighbours.getNeighbor(i);
             // Duplicate the message so that different nodes have different
             // instances of the same message
             msg = new UpdateMessage(msg);
+            msg.setTag(tag);
             transport.send(self, node, msg, protocolId);
         }
+    }
+
+    // Send the given message to the given neighbours with default tag
+    protected void gossip(UpdateMessage msg, Linkable neighbours) {
+        gossip(msg, neighbours, UpdateMessage.TAG_NONE);
     }
 
     // Send the given message to the default neighbours

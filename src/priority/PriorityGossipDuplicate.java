@@ -1,17 +1,25 @@
 package priority;
 
 import others.UpdateMessage;
+import peersim.config.Configuration;
+import peersim.core.Linkable;
 import peersim.core.Node;
 
 public class PriorityGossipDuplicate extends PriorityGossipAbstract {
+    // Parameters from config file
+    private static final String PAR_TAGS_ACTIVATED = "tagsActivated";
+    private final boolean tagsActivated;
+
 
     public PriorityGossipDuplicate(String prefix) {
         super(prefix);
+        this.tagsActivated = Configuration.getBoolean(prefix + "." + PAR_TAGS_ACTIVATED);
     }
 
     // Constructor by copy
     public PriorityGossipDuplicate(PriorityGossipDuplicate dolly) {
         super(dolly);
+        this.tagsActivated = dolly.tagsActivated;
     }
 
     // Redefine clone() to have proper collection cloning and no exception
@@ -45,13 +53,55 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
 
         // Disseminate the message
         msg.addToPath(self);
-        if (receivedCounter == 1) {
-            // Send to primary if new message
-            gossip(msg, neighboursP);
-        } else if (receivedCounter == 2) {
-            // Send to secondary if old message
-            gossip(msg, neighboursS);
+
+        // Tags are not used, we use the simple algo
+        if (msg.getTag() == UpdateMessage.TAG_NONE) {
+            if (receivedCounter == 1) {
+                // Send to primary if new message
+                gossip(msg, neighboursP);
+            } else if (receivedCounter == 2) {
+                // Send to secondary if old message
+                gossip(msg, neighboursS);
+            }
         }
+
+        // Tags are used, we use the more complicated algo
+        else {
+            if (receivedCounter == 1) {
+                if (isPrimary()) {
+                    gossip(msg, neighboursP);
+                } else {
+                    if (msg.getTag() == UpdateMessage.TAG_TO_PRIMARY) {
+                        gossip(msg, neighboursP);
+                    } else if (msg.getTag() == UpdateMessage.TAG_TO_SECONDARY) {
+                        gossip(msg, neighboursS);
+                    }
+                }
+            } else if (receivedCounter == 2 && isPrimary()) {
+                gossip(msg, neighboursS);
+            }
+        }
+    }
+
+    /*
+     * Private/Protected methods
+     */
+
+    // Send the given message to the given neighbours with the tag associated
+    // to each neighbourhood (if tags are activated)
+    protected void gossip(UpdateMessage msg, Linkable neighbours) {
+        // Use TAG_NONE by default (desactivate the tags)
+        int tag = UpdateMessage.TAG_NONE;
+
+        if (tagsActivated) {
+            if (neighbours.equals(neighboursP)) {
+                tag = UpdateMessage.TAG_TO_PRIMARY;
+            } else if (neighbours.equals(neighboursS)) {
+                tag = UpdateMessage.TAG_TO_SECONDARY;
+            }
+        }
+
+        gossip(msg, neighbours, tag);
     }
 
 }

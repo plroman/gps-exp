@@ -8,8 +8,8 @@ import peersim.core.Node;
 
 public class UpdateMessage{
     public static final int TAG_NONE = 0;
-    public static final int TAG_TO_FREQUENT = 1;
-    public static final int TAG_TO_OCCASIONAL = 2;
+    public static final int TAG_TO_PRIMARY = 1;
+    public static final int TAG_TO_SECONDARY = 2;
 
     // Path contains the list of senders, the source is at index 0
     private List<Node> path;
@@ -22,9 +22,9 @@ public class UpdateMessage{
     public UpdateMessage(Node src, MessageContent content) {
         this.path = factoryPathEmpty();
         this.path.add(src);
-        //		this.messageId = messageId;
         this.content = content;
-        this.hop = TAG_NONE;
+        this.tag = TAG_NONE;
+        this.hop = 0;
     }
 
     public UpdateMessage(Node src, MessageContent content, int tag) {
@@ -94,6 +94,14 @@ public class UpdateMessage{
 
     public void incrementHop() {
         this.hop++;
+    }
+
+    public int getTag() {
+        return tag;
+    }
+
+    public void setTag(int tag) {
+        this.tag = tag;
     }
 
     /*
