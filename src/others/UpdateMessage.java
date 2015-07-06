@@ -57,6 +57,18 @@ public class UpdateMessage{
     }
 
     /*
+     * Factories
+     */
+
+    private List<Node> factoryPath(List<Node> dolly) {
+        return new ArrayList<>(dolly);
+    }
+
+    private List<Node> factoryPathEmpty() {
+        return factoryPath(Collections.<Node> emptyList());
+    }
+
+    /*
      * Getters & setters
      */
 
@@ -102,18 +114,6 @@ public class UpdateMessage{
 
     public void setTag(int tag) {
         this.tag = tag;
-    }
-
-    /*
-     * Factories
-     */
-
-    private List<Node> factoryPath(List<Node> dolly) {
-        return new ArrayList<>(dolly);
-    }
-
-    private List<Node> factoryPathEmpty() {
-        return factoryPath(Collections.<Node> emptyList());
     }
 
 }

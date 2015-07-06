@@ -23,18 +23,6 @@ public class NormalRandomPeerSampler implements Control {
     }
 
     /*
-     * Getters & setters
-     */
-
-    protected int getLinkableIdP() {
-        return linkableIdP;
-    }
-
-    protected int getDegree() {
-        return degree;
-    }
-
-    /*
      * Implementation of interfaces
      */
 
@@ -43,13 +31,13 @@ public class NormalRandomPeerSampler implements Control {
     public boolean execute() {
         for (int i = 0; i < Network.size(); i++) {
             NeighboursLinkable neighboursP = (NeighboursLinkable)
-                    Network.get(i).getProtocol(linkableIdP);
+                    Network.get(i).getProtocol(getLinkableIdP());
 
             // Create the new neighbourhood
             // The indexSet is used because it has a fast contains()
             Set<Integer> indexSet = new HashSet<>();
             neighboursP.resetNeighbours();
-            for (int j = 0; j < degree && j < Network.size(); j++) {
+            for (int j = 0; j < getDegree() && j < Network.size(); j++) {
                 int random;
                 do {
                     random = CommonState.r.nextInt(Network.size());
@@ -76,6 +64,18 @@ public class NormalRandomPeerSampler implements Control {
                     + "Is " + neighbours.degree() + " instead of " + getDegree());
             throw new RuntimeException();
         }
+    }
+
+    /*
+     * Getters & setters
+     */
+
+    protected int getLinkableIdP() {
+        return linkableIdP;
+    }
+
+    protected int getDegree() {
+        return degree;
     }
 
 }

@@ -19,19 +19,19 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Parameters from config file
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";
-    protected final int transportId;
+    private final int transportId;
     private final int linkableIdP;
 
     // Variables for the algorithm
-    protected boolean init;
+    private boolean init;
     private long messagesSentAsSourceCounter;
     private Map<Long, Long> receivedMessages;
 
     // Peersim own internal stuff
     private int protocolId;
-    protected Node self;
+    private Node self;
     private Transport transport;
-    protected Linkable neighboursP;
+    private Linkable neighboursP;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -90,26 +90,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     /*
-     * Getters & setters
-     */
-
-    public int getSizeOfReceivedMessagesMap() {
-        return receivedMessages.size();
-    }
-
-    public long getNumberOfReceivedMessages() {
-        long out = 0;
-        for (Long l: receivedMessages.values()) {
-            out += l;
-        }
-        return out;
-    }
-
-    public long getNumberOfMessagesSentAsSource() {
-        return messagesSentAsSourceCounter;
-    }
-
-    /*
      * Implementation of interfaces
      */
 
@@ -137,6 +117,11 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         if (node.getID() == 0) {
             sendNewMessage(new MessageContent("0xdeadbeef"));
         }
+    }
+
+    // Self-explanatory name don't you think?
+    protected void addSelfToMsgPath(UpdateMessage msg) {
+        msg.addToPath(self);
     }
 
     // Create a message from the given content, and gossip it
@@ -193,4 +178,37 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
         System.out.println(out);
     }
+
+    /*
+     * Getters & setters
+     */
+
+    protected int getTransportId() {
+        return transportId;
+    }
+
+    protected int getLinkableIdP() {
+        return linkableIdP;
+    }
+
+    protected Linkable getNeighboursP() {
+        return neighboursP;
+    }
+
+    public int getSizeOfReceivedMessagesMap() {
+        return receivedMessages.size();
+    }
+
+    public long getNumberOfReceivedMessages() {
+        long out = 0;
+        for (Long l: receivedMessages.values()) {
+            out += l;
+        }
+        return out;
+    }
+
+    public long getNumberOfMessagesSentAsSource() {
+        return messagesSentAsSourceCounter;
+    }
+
 }

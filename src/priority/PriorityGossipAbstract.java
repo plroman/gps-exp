@@ -6,7 +6,6 @@ import peersim.core.CommonState;
 import peersim.core.Linkable;
 import peersim.core.Node;
 
-// TODO: replace protected fields by protected accessors
 public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_S = "linkableS";
@@ -20,7 +19,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     private final boolean primary;
 
     // Peersim own internal stuff
-    protected Linkable neighboursS;
+    private Linkable neighboursS;
 
 
     protected PriorityGossipAbstract(String prefix) {
@@ -53,14 +52,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     }
 
     /*
-     * Getters & setters
-     */
-
-    public boolean isPrimary() {
-        return primary;
-    }
-
-    /*
      * Private/Protected methods
      */
 
@@ -88,6 +79,18 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
         // Initialise other stuff and send the initial message
         super.init(node, protocolId);
+    }
+
+    /*
+     * Getters & setters
+     */
+
+    public boolean isPrimary() {
+        return primary;
+    }
+
+    protected Linkable getNeighboursS() {
+        return neighboursS;
     }
 
 }

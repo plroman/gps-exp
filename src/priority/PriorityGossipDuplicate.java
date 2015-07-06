@@ -52,16 +52,16 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
         }
 
         // Disseminate the message
-        msg.addToPath(self);
+        addSelfToMsgPath(msg);
 
         // Tags are not used, we use the simple algo
         if (msg.getTag() == UpdateMessage.TAG_NONE) {
             if (receivedCounter == 1) {
                 // Send to primary if new message
-                gossip(msg, neighboursP);
+                gossip(msg, getNeighboursP());
             } else if (receivedCounter == 2) {
                 // Send to secondary if old message
-                gossip(msg, neighboursS);
+                gossip(msg, getNeighboursS());
             }
         }
 
@@ -69,16 +69,16 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
         else {
             if (receivedCounter == 1) {
                 if (isPrimary()) {
-                    gossip(msg, neighboursP);
+                    gossip(msg, getNeighboursP());
                 } else {
                     if (msg.getTag() == UpdateMessage.TAG_TO_PRIMARY) {
-                        gossip(msg, neighboursP);
+                        gossip(msg, getNeighboursP());
                     } else if (msg.getTag() == UpdateMessage.TAG_TO_SECONDARY) {
-                        gossip(msg, neighboursS);
+                        gossip(msg, getNeighboursS());
                     }
                 }
             } else if (receivedCounter == 2 && isPrimary()) {
-                gossip(msg, neighboursS);
+                gossip(msg, getNeighboursS());
             }
         }
     }
@@ -94,9 +94,9 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
         int tag = UpdateMessage.TAG_NONE;
 
         if (tagsActivated) {
-            if (neighbours.equals(neighboursP)) {
+            if (neighbours.equals(getNeighboursP())) {
                 tag = UpdateMessage.TAG_TO_PRIMARY;
-            } else if (neighbours.equals(neighboursS)) {
+            } else if (neighbours.equals(getNeighboursS())) {
                 tag = UpdateMessage.TAG_TO_SECONDARY;
             }
         }

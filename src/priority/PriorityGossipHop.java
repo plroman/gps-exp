@@ -15,7 +15,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     private final int hopThreshold2;
 
     // Peersim own internal stuff
-    protected Linkable neighboursPS;
+    private Linkable neighboursPS;
 
 
     public PriorityGossipHop(String prefix) {
@@ -67,16 +67,16 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         deliver(msg);
 
         // Disseminate the message
-        msg.addToPath(self);
+        addSelfToMsgPath(msg);
         if (msg.getHop() <= hopThreshold1) {
             // Send to primary if new message
-            gossip(msg, neighboursP);
+            gossip(msg, getNeighboursP());
         } else if (msg.getHop() <= hopThreshold2) {
             // Send to primary & secondary if older message
             gossip(msg, neighboursPS);
         } else {
             // Send to secondary if old message
-            gossip(msg, neighboursS);
+            gossip(msg, getNeighboursS());
         }
     }
 

@@ -42,7 +42,7 @@ public class NormalGossip extends GossipAbstract {
         deliver(msg);
 
         // Disseminate the message
-        msg.addToPath(self);
+        addSelfToMsgPath(msg);
         gossip(msg);
     }
 
