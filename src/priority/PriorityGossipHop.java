@@ -49,14 +49,6 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
      * Implementation of interfaces
      */
 
-    @Override
-    public void nextCycle(Node node, int protocolId) {
-        if (init) {
-            init = !init;
-            init(node, protocolId);
-        }
-    }
-
     // On receive
     @Override
     public void processEvent(Node node, int protocolId, Object event) {
@@ -92,6 +84,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
      * Private/Protected methods
      */
 
+    // Some initialisation needed on the first round
     @Override
     protected void init(Node node, int protocolId) {
         neighboursPS = (Linkable) node.getProtocol(linkableIdPS);

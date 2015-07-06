@@ -61,18 +61,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     }
 
     /*
-     * Implementation of interfaces
-     */
-
-    @Override
-    public void nextCycle(Node node, int protocolId) {
-        if (init) {
-            init = !init;
-            init(node, protocolId);
-        }
-    }
-
-    /*
      * Private/Protected methods
      */
 
@@ -93,6 +81,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         }
     }
 
+    // Some initialisation needed on the first round
     @Override
     protected void init(Node node, int protocolId) {
         neighboursS = (Linkable) node.getProtocol(linkableIdS);

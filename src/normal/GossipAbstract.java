@@ -110,9 +110,23 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     /*
+     * Implementation of interfaces
+     */
+
+    // Called by the scheduler every cycle
+    @Override
+    public void nextCycle(Node node, int protocolId) {
+        if (init) {
+            init = !init;
+            init(node, protocolId);
+        }
+    }
+
+    /*
      * Private/Protected methods
      */
 
+    // Some initialisation needed on the first round
     protected void init(Node node, int protocolId) {
         self = node;
         this.protocolId = protocolId;

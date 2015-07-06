@@ -24,14 +24,6 @@ public class NormalGossip extends GossipAbstract {
      * Implementation of interfaces
      */
 
-    @Override
-    public void nextCycle(Node node, int protocolId) {
-        if (init) {
-            init = !init;
-            init(node, protocolId);
-        }
-    }
-
     // On receive
     @Override
     public void processEvent(Node node, int protocolId, Object event) {
@@ -52,16 +44,6 @@ public class NormalGossip extends GossipAbstract {
         // Disseminate the message
         msg.addToPath(self);
         gossip(msg);
-    }
-
-    /*
-     * Private methods
-     */
-
-    @Override
-    protected void init(Node node, int protocolId) {
-        // Initialise other stuff and send the initial message
-        super.init(node, protocolId);
     }
 
 }
