@@ -11,18 +11,17 @@ import peersim.core.Node;
 public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_S = "linkableS";
-    private static final String PAR_LINKABLE_ID_PS = "linkablePS";
     private static final String PAR_DENSITY = "density";
     private static final String PAR_RANDOM_PRECISION = "randomPrecision";
-    private final int linkableIdS, linkableIdPS;
+    private final int linkableIdS;
     private final double density;
     private final long randomPrecision;
 
     // Variables for the algorithm
-    private boolean primary;
+    private final boolean primary;
 
     // Peersim own internal stuff
-    protected Linkable neighboursS, neighboursPS;
+    protected Linkable neighboursS;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -31,7 +30,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         super(prefix);
 
         this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
-        this.linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
         this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         double precisionRead = Configuration.getDouble(prefix + "." + PAR_RANDOM_PRECISION);
         this.randomPrecision = (long) (1 / precisionRead);
@@ -40,7 +38,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
         // These variables will be set later
         this.neighboursS = null;
-        this.neighboursPS = null;
     }
 
     // Constructor by copy
@@ -48,7 +45,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         super(dolly);
 
         this.linkableIdS = dolly.linkableIdS;
-        this.linkableIdPS = dolly.linkableIdPS;
         this.density = dolly.density;
         this.randomPrecision = dolly.randomPrecision;
 
@@ -57,7 +53,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
         // Bad cloning but not important, these variables will be set later
         this.neighboursS = dolly.neighboursS;
-        this.neighboursPS = dolly.neighboursPS;
     }
 
     /*
@@ -104,7 +99,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     @Override
     protected void init(Node node, int protocolId) {
         neighboursS = (Linkable) node.getProtocol(linkableIdS);
-        neighboursPS = (Linkable) node.getProtocol(linkableIdPS);
 
         // Initialise other stuff and send the initial message
         super.init(node, protocolId);
