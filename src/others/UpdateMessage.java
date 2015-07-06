@@ -20,7 +20,7 @@ public class UpdateMessage{
 
 
     public UpdateMessage(Node src, MessageContent content) {
-        this.path = factoryPath(Collections.<Node> emptyList());
+        this.path = factoryPathEmpty();
         this.path.add(src);
         //		this.messageId = messageId;
         this.content = content;
@@ -97,11 +97,15 @@ public class UpdateMessage{
     }
 
     /*
-     * Private methods
+     * Factories
      */
 
     private List<Node> factoryPath(List<Node> dolly) {
         return new ArrayList<>(dolly);
+    }
+
+    private List<Node> factoryPathEmpty() {
+        return factoryPath(Collections.<Node> emptyList());
     }
 
 }

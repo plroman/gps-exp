@@ -36,7 +36,7 @@ public class NeighboursLinkable implements Protocol, Linkable {
     }
 
     private List<Node> factoryNeighboursEmpty() {
-        return new ArrayList<>(Collections.<Node> emptyList());
+        return factoryNeighbours(Collections.<Node> emptyList());
     }
 
     public void resetNeighbours() {

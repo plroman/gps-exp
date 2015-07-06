@@ -84,7 +84,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     private Map<Long, Long> factoryReceivedMessagesEmpty() {
-        return new HashMap<>(Collections.<Long, Long> emptyMap());
+        return factoryReceivedMessages(Collections.<Long, Long> emptyMap());
     }
 
     /*
