@@ -35,13 +35,16 @@ public class NormalRandomPeerSampler implements Control {
      * Implementation of interfaces
      */
 
+    // Fill neighboursP with random nodes
+    // TODO: links need to be bidirectional
     @Override
     public boolean execute() {
         for (int i = 0; i < Network.size(); i++) {
             NeighboursLinkable neighboursP = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdP);
 
-            // TODO: links need to be bidirectional
+            // TODO: check for duplicate nodes in the same list
+
             // Create the new neighbourhood
             neighboursP.resetNeighbours();
             for (int j = 0; j < degree; j++) {

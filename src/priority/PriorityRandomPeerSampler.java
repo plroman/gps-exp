@@ -15,8 +15,12 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_LINKABLE_ID_S = "linkableS";
     private static final String PAR_LINKABLE_ID_PS = "linkablePS";
-    private final int linkableIdS, linkableIdPS;
+    private static final String PAR_ALPHA = "alpha";
+    private static final String PAR_BETA = "beta";
     private final int protocolId;
+    private final int linkableIdS, linkableIdPS;
+    private final int alpha;
+    private final int beta;
 
     private boolean init;
     private List<Node> primaryNodes;
@@ -28,6 +32,8 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
         this.linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
+        this.alpha = Configuration.getInt(prefix + "." + PAR_ALPHA);
+        this.beta = Configuration.getInt(prefix + "." + PAR_BETA);
 
         this.init = true;
         this.primaryNodes = new ArrayList<>();
@@ -46,9 +52,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
             fillNodesCollections();
         }
 
-        // Fill neighboursP
-        super.execute();
-        // Fill neighboursS and neighboursPS
+        // Fill neighboursP, neighboursS and neighboursPS
         fillNeighbours();
 
         return false;
@@ -73,7 +77,8 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         }
     }
 
-    // Fill neighboursP, neighboursS and neighboursPS
+    // Fill neighboursP, neighboursS and neighboursPS with random nodes
+    // Take alpha and beta into account
     // TODO: links need to be bidirectional
     private void fillNeighbours() {
         // If the fanout is an odd number, round up the number of P nodes in
@@ -91,13 +96,31 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
             NeighboursLinkable neighboursPS = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdPS);
 
+            // TODO: check for duplicate nodes in the same list
             // TODO: if not enough P nodes, fill the rest with S nodes
+            // TODO: add the size of the set in the loop condition (&& j < size)
 
-            // Fill neighboursS
+            // Fill neighboursP with (fanout - alpha) P nodes and alpha S nodes
+            neighboursP.resetNeighbours();
+            for (int j = 0; j < (degree - alpha); j++) {
+                int randomInt = CommonState.r.nextInt(primaryNodes.size());
+                neighboursP.addNeighbor(primaryNodes.get(randomInt));
+            }
+            for (int j = 0; j < alpha; j++) {
+                int randomInt = CommonState.r.nextInt(secondaryNodes.size());
+                neighboursP.addNeighbor(secondaryNodes.get(randomInt));
+            }
+            checkNeigboursSize(neighboursP);
+
+            // Fill neighboursS with (fanout - beta) S nodes and beta P nodes
             neighboursS.resetNeighbours();
-            for (int j = 0; j < degree; j++) {
+            for (int j = 0; j < (degree - beta); j++) {
                 int randomInt = CommonState.r.nextInt(secondaryNodes.size());
                 neighboursS.addNeighbor(secondaryNodes.get(randomInt));
+            }
+            for (int j = 0; j < beta; j++) {
+                int randomInt = CommonState.r.nextInt(primaryNodes.size());
+                neighboursS.addNeighbor(primaryNodes.get(randomInt));
             }
             checkNeigboursSize(neighboursS);
 
