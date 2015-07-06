@@ -3,6 +3,7 @@ package normal;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import others.MessageContent;
 import others.UpdateMessage;
@@ -156,8 +157,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Update the number of times a message has been received
     protected long updateReceivedMessages(UpdateMessage msg) {
-        // TODO: need a better hash
-        long hash = msg.getSource().hashCode() + msg.getMessageId();
+        long hash = Objects.hash(msg.getSource(), msg.getMessageId());
 
         long receivedCounter = 0;
         if (receivedMessages.containsKey(hash)) {
