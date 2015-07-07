@@ -1,4 +1,4 @@
-package normal;
+package controls;
 
 import java.util.HashSet;
 import java.util.Set;
