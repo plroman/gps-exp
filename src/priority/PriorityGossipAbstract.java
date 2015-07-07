@@ -2,23 +2,16 @@ package priority;
 
 import normal.GossipAbstract;
 import peersim.config.Configuration;
-import peersim.core.CommonState;
 import peersim.core.Linkable;
 import peersim.core.Node;
 
 public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_S = "linkableS";
-    private static final String PAR_DENSITY = "density";
-    private static final String PAR_RANDOM_PRECISION = "randomPrecision";
     private final int linkableIdS;
-    private final double density;
-    private final long randomPrecision;
 
-    // Variables for the algorithm
-    private final boolean primary;
-
-    // Peersim own internal stuff
+    // Primary is set by a Control
+    private boolean primary;
     private Linkable neighboursS;
 
 
@@ -26,11 +19,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         super(prefix);
 
         this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
-        this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
-        double precisionRead = Configuration.getDouble(prefix + "." + PAR_RANDOM_PRECISION);
-        this.randomPrecision = (long) (1 / precisionRead);
-
-        this.primary = computeNodeRank();
 
         // These variables will be set later
         this.neighboursS = null;
@@ -41,11 +29,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         super(dolly);
 
         this.linkableIdS = dolly.linkableIdS;
-        this.density = dolly.density;
-        this.randomPrecision = dolly.randomPrecision;
-
-        // Don't copy the rank, recompute it
-        this.primary = computeNodeRank();
 
         // Bad cloning but not important, these variables will be set later
         this.neighboursS = dolly.neighboursS;
@@ -54,23 +37,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     /*
      * Private/Protected methods
      */
-
-    // Randomise the rank of the node
-    // TODO: can be done in a Control to have exactly the asked number
-    private boolean computeNodeRank() {
-        if (density == 0) {
-            return false;
-        } else if (density == 1) {
-            return true;
-        } else {
-            // Example: precision is 100 (2 numbers after the comma), so the
-            // density will be between 0 and 100 both included, that we compare
-            // with "nextLong(100) + 1" which value is in the same range. Having
-            // the same range gives a fair random.
-            long random = CommonState.r.nextLong(randomPrecision) + 1;
-            return (random <= (long) (density * randomPrecision));
-        }
-    }
 
     // Some initialisation needed on the first round
     @Override
@@ -87,6 +53,10 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
 
     public boolean isPrimary() {
         return primary;
+    }
+
+    public void setPrimary(boolean primary) {
+        this.primary = primary;
     }
 
     protected Linkable getNeighboursS() {

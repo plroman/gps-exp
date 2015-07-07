@@ -59,6 +59,7 @@ public class MessageCounter implements Control {
         // Print some end stats
         theEndIsNear();
 
+        // Continue the simulation
         return false;
     }
 

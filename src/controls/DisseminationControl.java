@@ -113,6 +113,7 @@ public class DisseminationControl implements Control {
         v4 = secondaryRatioMessagesPerInfection;
 
         // TODO: maybe stop the simulation once we hit 100% (return true)
+        // Continue the simulation
         return false;
     }
 

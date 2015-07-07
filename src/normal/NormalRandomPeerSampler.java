@@ -48,6 +48,7 @@ public class NormalRandomPeerSampler implements Control {
             checkNeigboursSize(neighboursP);
         }
 
+        // Continue the simulation
         return false;
     }
 

@@ -57,6 +57,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         // Fill neighboursP, neighboursS and neighboursPS
         fillAllNeighbourhoods();
 
+        // Continue the simulation
         return false;
     }
 
@@ -121,7 +122,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
 
         // Add (fanout - sNodes) P nodes in neighbours
         indexSet = new HashSet<>();
-        for (int j = 0; j < (getDegree() - sNodes) && j < primaryNodes.size(); j++) {
+        for (int i = 0; i < (getDegree() - sNodes) && i < primaryNodes.size(); i++) {
             int random;
             do {
                 random = CommonState.r.nextInt(primaryNodes.size());
@@ -132,7 +133,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
 
         // Add (sNodes) S nodes in neighbours
         indexSet = new HashSet<>();
-        for (int j = 0; j < sNodes && j < secondaryNodes.size(); j++) {
+        for (int i = 0; i < sNodes && i < secondaryNodes.size(); i++) {
             int random;
             do {
                 random = CommonState.r.nextInt(secondaryNodes.size());
