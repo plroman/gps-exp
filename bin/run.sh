@@ -9,4 +9,4 @@ for jar in "$PWD"/lib/*.jar; do
     [[ $? -ne 0 ]] && export CLASSPATH="${CLASSPATH}:${jar}"
 done
 
-java peersim.Simulator debug.cfg
+java peersim.Simulator "$1"

@@ -6,7 +6,7 @@ compile:
 	./bin/compile.sh
 
 run:
-	./bin/run.sh
+	./bin/run.sh debug.cfg
 
 clean:
 	find . -name '*.class' -delete
