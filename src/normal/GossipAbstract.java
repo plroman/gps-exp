@@ -128,6 +128,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     private void sendNewMessage(MessageContent content) {
         UpdateMessage msg = new UpdateMessage(self, content);
         msg.setMessageId(messagesSentAsSourceCounter);
+        updateReceivedMessages(msg);
         messagesSentAsSourceCounter++;
         gossip(msg, neighboursP);
     }
