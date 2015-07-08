@@ -79,8 +79,10 @@ public class DisseminationControl implements Control {
                     secondaryReceivedMessages / secondaryInfectedNodes;
         }
 
-        // Don't print stats if they are the same as last round
-        if (v1 == primaryPercentageNodesInfected
+        // Don't print stats if the system has converged
+        // 100% dissemination, 2 identical consecutive rounds
+        if (v1 == 100 && v3 == 100
+                && v1 == primaryPercentageNodesInfected
                 && v2 == primaryRatioMessagesPerInfection
                 && v3 == secondaryPercentageNodesInfected
                 && v4 == secondaryRatioMessagesPerInfection) {
