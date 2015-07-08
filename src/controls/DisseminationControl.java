@@ -2,6 +2,7 @@ package controls;
 
 import normal.GossipAbstract;
 import normal.NormalGossip;
+import others.Global;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
@@ -92,14 +93,14 @@ public class DisseminationControl implements Control {
         // Print differently depending on which gossip is used
         if (secondaryNodes == 0) {
             // Normal gossip
-            System.out.println(String.format(
+            System.out.println(Global.format(
                     "#%03d\tdissemination: %.5f\tmessages: %.2f",
                     CommonState.getIntTime(),
                     primaryPercentageNodesInfected,
                     primaryRatioMessagesPerInfection));
         } else {
             // Priority gossip
-            System.out.println(String.format(
+            System.out.println(Global.format(
                     "#%03d\tdissemination: (%.5f, %.5f)\tmessages: (%.2f, %.2f)",
                     CommonState.getIntTime(),
                     primaryPercentageNodesInfected,

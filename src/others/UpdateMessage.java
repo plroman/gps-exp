@@ -49,7 +49,8 @@ public class UpdateMessage{
 
     @Override
     public String toString() {
-        String out = String.format("(source: %d,\tsender: %d,\tid: %d,\thop:%d,\ttag:%d)",
+        String out = Global.format("(source: %d,\tsender: %d,"
+                + "\tid: %d,\thop:%d,\ttag:%d)",
                 getSource().getID(), getLastSender().getID(),
                 getMessageId(), getHop(), getTag());
 
