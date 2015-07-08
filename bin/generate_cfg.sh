@@ -2,6 +2,8 @@
 # Generate a config file to perform one simulation under the given parameters
 
 # TODO: default threshold could be the 1 + log(density*size)
+# TODO: think about default values in general
+# TODO: add the default value in usage?
 
 # Global constants and functions
 cd $(dirname "$0")
@@ -13,9 +15,9 @@ simulationId=will_be_filled
 protocol=will_be_filled
 rps=will_be_filled
 
-networkSize=1000
-maxMsg=$((networkSize*100))
-endTime=100
+nodes=1000
+msg=$((nodes*100))
+endTime=20
 latency=1
 step=1
 stepRps=$((step*10))
@@ -46,9 +48,11 @@ Script options:
         display this message
 
 Simulation options:
-    --maxMsg INTEGER
+    --nodes INTEGER
+        number of nodes in the network
+    --msg INTEGER
         maximum number of messages allowed before the simulation stops
-    --endtime INTEGER
+    --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
     --latency INTEGER
         latency between two nodes
@@ -112,8 +116,8 @@ shift 2 # Remove the first arguments from the array
 while [[ $# != 0 ]] ; do
     case "$1" in
         # Simulation options
-        --networkSize)   networkSize="$2";   shift 1;;
-        --maxMsg)        maxMsg="$2";        shift 1;;
+        --nodes)         nodes="$2";         shift 1;;
+        --msg)           msg="$2";           shift 1;;
         --endTime)       endTime="$2";       shift 1;;
         --latency)       latency="$2";       shift 1;;
         --step)          step="$2";          shift 1;;
@@ -173,7 +177,7 @@ include.control                     ${rps} msg diss
 
 #random.seed                         1234567890
 simulation.endtime                  ${endTime}
-network.size                        ${networkSize}
+network.size                        ${nodes}
 
 init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
@@ -182,7 +186,7 @@ init.sch.protocol                   ${protocol}
 control.msg                         MessageCounter
 control.msg.step                    ${step}
 control.msg.protocolId              transport
-control.msg.maxMsg                  ${maxMsg}
+control.msg.maxMsg                  ${msg}
 
 control.diss                        DisseminationControl
 control.diss.step                   ${step}
@@ -212,10 +216,11 @@ protocol.ngossip                    NormalGossip
 protocol.ngossip.step               ${step}
 protocol.ngossip.linkableP          neighboursP
 protocol.ngossip.transport          transport
+
 EOF
 fi
 
-# Add the chunk specific to priority gossip
+# Add the chunk common to both priority gossips
 if [[ "${protocol}" == "pgossipdup" ]] || [[ "${protocol}" == "pgossiphop" ]]; then
     cat >> "${pathRelativeConfig}" <<EOF
 ##################
@@ -247,6 +252,7 @@ protocol.pgossipdup.linkableP       neighboursP
 protocol.pgossipdup.linkableS       neighboursS
 protocol.pgossipdup.transport       transport
 protocol.pgossipdup.tagsActivated   ${useTags}
+
 EOF
 fi
 
@@ -261,6 +267,7 @@ protocol.pgossiphop.linkablePS      neighboursPS
 protocol.pgossiphop.transport       transport
 protocol.pgossiphop.hopThreshold1   ${hopThreshold1}
 protocol.pgossiphop.hopThreshold2   ${hopThreshold2}
+
 EOF
 fi
 
