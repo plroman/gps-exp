@@ -14,109 +14,108 @@ public class DisseminationControl implements Control {
     private static final String PAR_PROTOCOL_ID = "protocolId";
     private final int protocolId;
 
-    // Use to stop the printing when there is a convergence in the stats
-    private double v1, v2, v3, v4;
 
     public DisseminationControl(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.v1 = this.v2 = this.v3 = this.v4 = 0;
+
+        // Print the csv header
+        System.out.println("round,PnodesSent,SnodesSent,PnodesRecv,SnodesRecv,"
+                + "msgSent,msgSentP,msgSentS,"
+                + "msgRecv,msgRecvP,msgRecvS,"
+                + "msgInfect,msgInfectP,msgInfectS");
     }
 
     /*
      * Implementation of interfaces
      */
 
-    // Compute some stats about information dissemination, number of messages
-    // per infection
+    // Compute some round stats
     @Override
     public boolean execute() {
-        long primaryNodes = 0, secondaryNodes = 0;
-        long primaryReceivedMessages = 0, secondaryReceivedMessages = 0;
-        long primaryInfectedNodes = 0, secondaryInfectedNodes = 0;
-
         // Gather the informations from the nodes
+        long primary = 0;
+        long secondary = 0;
+        long messagesSentByPrimary = 0;
+        long messagesSentBySecondary= 0;
+        long messagesReceivedByPrimary = 0;
+        long messagesReceivedBySecondary = 0;
+        long primaryWhoSent = 0;
+        long secondaryWhoSent = 0;
+        long primaryWhoReceived = 0;
+        long secondaryWhoReceived = 0;
+
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
+            long sent = ga.getNumberOfMessagesSent();
+            long recv = ga.getNumberOfMessagesReceived();
 
-            if (ga instanceof NormalGossip) {
-                primaryNodes++;
-                primaryReceivedMessages += ga.getNumberOfReceivedMessages();
-                primaryInfectedNodes += ga.getSizeOfReceivedMessagesMap();
-
+            // Nodes in normal gossip are considered as primary
+            if (ga instanceof NormalGossip
+                    || ((PriorityGossipAbstract) ga).isPrimary()) {
+                primary++;
+                messagesSentByPrimary += sent;
+                messagesReceivedByPrimary += recv;
+                if (sent > 0) primaryWhoSent++ ;
+                if (recv > 0) primaryWhoReceived++ ;
             } else {
-                // Priority gossip
-                if (((PriorityGossipAbstract) ga).isPrimary()) {
-                    primaryNodes++;
-                    primaryReceivedMessages += ga.getNumberOfReceivedMessages();
-                    primaryInfectedNodes += ga.getSizeOfReceivedMessagesMap();
-                } else {
-                    secondaryNodes++;
-                    secondaryReceivedMessages += ga.getNumberOfReceivedMessages();
-                    secondaryInfectedNodes += ga.getSizeOfReceivedMessagesMap();
-                }
+                secondary++;
+                messagesSentBySecondary += sent;
+                messagesReceivedBySecondary += recv;
+                if (sent > 0) secondaryWhoSent++ ;
+                if (recv > 0) secondaryWhoReceived++ ;
             }
         }
 
         // Compute all the things, avoid divisions by zero
-        double primaryPercentageNodesInfected = 0;
+        double percentagePrimarySent = 0;
+        double percentageSecondarySent = 0;
+        double percentagePrimaryReceived = 0;
+        double percentageSecondaryReceived = 0;
         double primaryRatioMessagesPerInfection = 0;
-        double secondaryPercentageNodesInfected = 0;
         double secondaryRatioMessagesPerInfection = 0;
-        if (primaryNodes > 0) {
-            primaryPercentageNodesInfected =
-                    100.0 * primaryInfectedNodes / primaryNodes;
+
+        if (primary > 0) {
+            percentagePrimarySent = 100.0 * primaryWhoSent / primary;
+            percentagePrimaryReceived = 100.0 * primaryWhoReceived / primary;
         }
-        if (primaryInfectedNodes > 0) {
+        if (secondary > 0) {
+            percentageSecondarySent = 100.0 * secondaryWhoSent / secondary;
+            percentageSecondaryReceived = 100.0 * secondaryWhoReceived / secondary;
+        }
+        if (primaryWhoReceived > 0) {
             primaryRatioMessagesPerInfection =
-                    primaryReceivedMessages / primaryInfectedNodes;
+                    messagesReceivedByPrimary / primaryWhoReceived;
         }
-        if (secondaryNodes > 0) {
-            secondaryPercentageNodesInfected =
-                    100.0 * secondaryInfectedNodes / secondaryNodes;
-        }
-        if (secondaryInfectedNodes > 0) {
+        if (secondaryWhoReceived > 0) {
             secondaryRatioMessagesPerInfection =
-                    secondaryReceivedMessages / secondaryInfectedNodes;
+                    messagesReceivedBySecondary / secondaryWhoReceived;
         }
 
-        // Don't print stats if the system has converged
-        // 100% dissemination, 2 identical consecutive rounds
-        if (v1 == 100 && v3 == 100
-                && v1 == primaryPercentageNodesInfected
-                && v2 == primaryRatioMessagesPerInfection
-                && v3 == secondaryPercentageNodesInfected
-                && v4 == secondaryRatioMessagesPerInfection) {
-            return false;
-        }
+        // Print the round data as a csv line
+        System.out.println(Global.format("%02d,%f,%f,%f,%f,"
+                + "%d,%d,%d,"
+                + "%d,%d,%d,"
+                + "%f,%f,%f",
+                CommonState.getIntTime(),
+                percentagePrimarySent,
+                percentageSecondarySent,
+                percentagePrimaryReceived,
+                percentageSecondaryReceived,
 
-        // Print differently depending on which gossip is used
-        if (secondaryNodes == 0) {
-            // Normal gossip
-            System.out.println(Global.format(
-                    "#%03d\tdissemination: %.5f\tmessages: %.2f",
-                    CommonState.getIntTime(),
-                    primaryPercentageNodesInfected,
-                    primaryRatioMessagesPerInfection));
-        } else {
-            // Priority gossip
-            System.out.println(Global.format(
-                    "#%03d\tdissemination: (%.5f, %.5f)\tmessages: (%.2f, %.2f)",
-                    CommonState.getIntTime(),
-                    primaryPercentageNodesInfected,
-                    secondaryPercentageNodesInfected,
-                    primaryRatioMessagesPerInfection,
-                    secondaryRatioMessagesPerInfection));
-        }
+                messagesSentByPrimary + messagesSentBySecondary,
+                messagesSentByPrimary,
+                messagesSentBySecondary,
 
-        // Save stats for the next round to avoid repetitive prints
-        v1 = primaryPercentageNodesInfected;
-        v2 = primaryRatioMessagesPerInfection;
-        v3 = secondaryPercentageNodesInfected;
-        v4 = secondaryRatioMessagesPerInfection;
+                messagesReceivedByPrimary + messagesReceivedBySecondary,
+                messagesReceivedByPrimary,
+                messagesReceivedBySecondary,
 
-        // TODO: maybe stop the simulation once we hit 100% (return true)
-        // Continue the simulation
+                (primaryRatioMessagesPerInfection + secondaryRatioMessagesPerInfection)/2,
+                primaryRatioMessagesPerInfection,
+                secondaryRatioMessagesPerInfection
+                ));
+
         return false;
     }
 

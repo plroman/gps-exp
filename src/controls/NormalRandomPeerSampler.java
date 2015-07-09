@@ -59,11 +59,9 @@ public class NormalRandomPeerSampler implements Control {
     // Make sure the neighbours are of the right size (not too big)
     protected void checkNeigboursSize(NeighboursLinkable neighbours) {
         if (neighbours.degree() > getDegree()) {
-            System.err.println();
-            System.err.println("Warning: " + this.getClass().getName()
-                    + ".checkNeigboursSize(): wrong size. "
-                    + "Is " + neighbours.degree() + " instead of " + getDegree());
-            throw new RuntimeException();
+            String msg = "Wrong size of neighbours. Is " + neighbours.degree()
+                    + " instead of " + getDegree();
+            throw new RuntimeException(msg);
         }
     }
 

@@ -25,6 +25,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Variables for the algorithm
     private boolean init;
     private long messagesSentAsSourceCounter;
+    private long messagesSentCounter;
     private Map<Long, Long> receivedMessages;
 
     // Peersim own internal stuff
@@ -42,6 +43,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
         this.init = true;
         this.messagesSentAsSourceCounter = 0;
+        this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
 
         // These variables will be set later
@@ -58,6 +60,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
         this.init = dolly.init;
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
+        this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
 
         // Bad cloning but not important, these variables will be set later
@@ -67,14 +70,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         this.neighboursP = dolly.neighboursP;
     }
 
-    // Redefine clone() to have no exception
+    // Redefine clone() to have no compilation error
     @Override
     public Object clone() {
-        System.err.println("Warning: " + this.getClass().getName() + ".clone()"
-                + " called, should not happen. Is it redefined in the "
-                + "children classes?");
-        throw new RuntimeException();
-        // return new GossipAbstract(this);
+        String msg = "clone() should not be called. It must be redefined in the"
+                + " children classes?";
+        throw new RuntimeException(msg);
     }
 
     /*
@@ -141,6 +142,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
             // instances of the same message
             msg = new UpdateMessage(msg);
             msg.setTag(tag);
+            messagesSentCounter++;
             transport.send(self, node, msg, protocolId);
         }
     }
@@ -170,6 +172,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Deliver the message to the application (simply print for now)
     protected void deliver(UpdateMessage msg) {
+        // TODO: debug
+        if (true) return;
+
         String out = "\t" + self.getID() + "\t<- " + msg;
 
         if (this instanceof PriorityGossipAbstract) {
@@ -196,11 +201,11 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         return neighboursP;
     }
 
-    public int getSizeOfReceivedMessagesMap() {
-        return receivedMessages.size();
+    public long getNumberOfMessagesSent() {
+        return messagesSentCounter;
     }
 
-    public long getNumberOfReceivedMessages() {
+    public long getNumberOfMessagesReceived() {
         long out = 0;
         for (Long l: receivedMessages.values()) {
             out += l;
