@@ -62,7 +62,7 @@ Simulation options:
     --beta INTEGER
         number of P nodes included in the S neighbourhoods (diversity mechanism)
     --density FLOAT
-        ratio of primary nodes (0.1 = 10% of P nodes)
+        ratio of primary nodes (ex: 0.1 = 10% of primary nodes)
     --fanout INTEGER
         number of nodes receiving a message at each retransmission
     --hopThreshold1 INTEGER
@@ -169,7 +169,7 @@ cat >> "${pathRelativeConfig}" <<EOF
 #######################################
 # Common to normal and priority gossip
 #######################################
-include.control                     ${rps} diss
+include.control                     ${rps} rs
 
 #random.seed                         1234567890
 simulation.endtime                  ${endTime}
@@ -179,9 +179,9 @@ init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
 #init.sch.randstart
 
-control.diss                        DisseminationControl
-control.diss.step                   ${step}
-control.diss.protocolId             ${protocol}
+control.rs                          RoundStats
+control.rs.step                     ${step}
+control.rs.protocolId               ${protocol}
 
 protocol.transport                  ReliableTransport
 protocol.transport.latency          ${latency}

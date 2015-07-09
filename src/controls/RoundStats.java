@@ -9,13 +9,13 @@ import peersim.core.Control;
 import peersim.core.Network;
 import priority.PriorityGossipAbstract;
 
-public class DisseminationControl implements Control {
+public class RoundStats implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocolId";
     private final int protocolId;
 
 
-    public DisseminationControl(String prefix) {
+    public RoundStats(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
 
         // Print the csv header
