@@ -16,7 +16,6 @@ protocol=will_be_filled
 rps=will_be_filled
 
 nodes=1000
-msg=$((nodes*100))
 endTime=20
 latency=1
 step=1
@@ -50,8 +49,6 @@ Script options:
 Simulation options:
     --nodes INTEGER
         number of nodes in the network
-    --msg INTEGER
-        maximum number of messages allowed before the simulation stops
     --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
     --latency INTEGER
@@ -117,7 +114,6 @@ while [[ $# != 0 ]] ; do
     case "$1" in
         # Simulation options
         --nodes)         nodes="$2";         shift 1;;
-        --msg)           msg="$2";           shift 1;;
         --endTime)       endTime="$2";       shift 1;;
         --latency)       latency="$2";       shift 1;;
         --step)          step="$2";          shift 1;;
@@ -173,7 +169,7 @@ cat >> "${pathRelativeConfig}" <<EOF
 #######################################
 # Common to normal and priority gossip
 #######################################
-include.control                     ${rps} msg diss
+include.control                     ${rps} diss
 
 #random.seed                         1234567890
 simulation.endtime                  ${endTime}
@@ -182,11 +178,6 @@ network.size                        ${nodes}
 init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
 #init.sch.randstart
-
-control.msg                         MessageCounter
-control.msg.step                    ${step}
-control.msg.protocolId              transport
-control.msg.maxMsg                  ${msg}
 
 control.diss                        DisseminationControl
 control.diss.step                   ${step}
