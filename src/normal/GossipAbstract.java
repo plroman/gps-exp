@@ -172,7 +172,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Deliver the message to the application (simply print for now)
     protected void deliver(Message msg) {
-        // TODO: debug
+        // NOTE: comment to debug
         if (true) return;
 
         String out = "\t" + self.getID() + "\t<- " + msg;

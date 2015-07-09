@@ -27,7 +27,7 @@ density=0.1
 fanout=10
 hopThreshold1=2
 hopThreshold2=5
-useTags=false
+useTags=true
 #####
 
 
@@ -71,8 +71,8 @@ Simulation options:
         when a message hop equals X, the message is gossiped to P nodes
                                   Y,                            P nodes and S nodes
                                   Z,                            S nodes
-    --tags
-        activate the tags when using priority gossip with duplicates\
+    --notags
+        desactivate the tags when using priority gossip with duplicates\
 "
 
     echo "${message}"
@@ -124,7 +124,7 @@ while [[ $# != 0 ]] ; do
         --fanout)        fanout="$2";        shift 1;;
         --hopThreshold1) hopThreshold1="$2"; shift 1;;
         --hopThreshold2) hopThreshold2="$2"; shift 1;;
-        --tags)          useTags=true;              ;;
+        --notags)        useTags=false;             ;;
 
         # Script options
         -h|--help)
