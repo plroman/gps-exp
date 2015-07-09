@@ -72,7 +72,7 @@ Simulation options:
                                   Y,                            P nodes and S nodes
                                   Z,                            S nodes
     --tags
-        activate the tags when using priority gossip with duplicates
+        activate the tags when using priority gossip with duplicates\
 "
 
     echo "${message}"
