@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import others.MessageContent;
-import others.UpdateMessage;
+import others.Message;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.Linkable;
@@ -121,13 +121,13 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     // Self-explanatory name don't you think?
-    protected void addSelfToMsgPath(UpdateMessage msg) {
+    protected void addSelfToMsgPath(Message msg) {
         msg.addToPath(self);
     }
 
     // Create a message from the given content, and gossip it
     private void sendNewMessage(MessageContent content) {
-        UpdateMessage msg = new UpdateMessage(self, content);
+        Message msg = new Message(self, content);
         msg.setMessageId(messagesSentAsSourceCounter);
         updateReceivedMessages(msg);
         messagesSentAsSourceCounter++;
@@ -135,12 +135,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     // Send the given message to the given neighbours with given tag
-    protected void gossip(UpdateMessage msg, Linkable neighbours, int tag) {
+    protected void gossip(Message msg, Linkable neighbours, int tag) {
         for (int i = 0; i < neighbours.degree(); i++) {
             Node node = neighbours.getNeighbor(i);
             // Duplicate the message so that different nodes have different
             // instances of the same message
-            msg = new UpdateMessage(msg);
+            msg = new Message(msg);
             msg.setTag(tag);
             messagesSentCounter++;
             transport.send(self, node, msg, protocolId);
@@ -148,17 +148,17 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     // Send the given message to the given neighbours with default tag
-    protected void gossip(UpdateMessage msg, Linkable neighbours) {
-        gossip(msg, neighbours, UpdateMessage.TAG_NONE);
+    protected void gossip(Message msg, Linkable neighbours) {
+        gossip(msg, neighbours, Message.TAG_NONE);
     }
 
     // Send the given message to the default neighbours
-    protected void gossip(UpdateMessage msg) {
+    protected void gossip(Message msg) {
         gossip(msg, neighboursP);
     }
 
     // Update the number of times a message has been received
-    protected long updateReceivedMessages(UpdateMessage msg) {
+    protected long updateReceivedMessages(Message msg) {
         long hash = Objects.hash(msg.getSource(), msg.getMessageId());
 
         long receivedCounter = 0;
@@ -171,7 +171,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     }
 
     // Deliver the message to the application (simply print for now)
-    protected void deliver(UpdateMessage msg) {
+    protected void deliver(Message msg) {
         // TODO: debug
         if (true) return;
 

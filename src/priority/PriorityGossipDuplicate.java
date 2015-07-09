@@ -1,6 +1,6 @@
 package priority;
 
-import others.UpdateMessage;
+import others.Message;
 import peersim.config.Configuration;
 import peersim.core.Linkable;
 import peersim.core.Node;
@@ -35,7 +35,7 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
     // On receive
     @Override
     public void processEvent(Node node, int pid, Object event) {
-        UpdateMessage msg = (UpdateMessage) event;
+        Message msg = (Message) event;
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);
@@ -55,7 +55,7 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
         addSelfToMsgPath(msg);
 
         // Tags are not used, we use the simple algo
-        if (msg.getTag() == UpdateMessage.TAG_NONE) {
+        if (msg.getTag() == Message.TAG_NONE) {
             if (receivedCounter == 1) {
                 // Send to primary if new message
                 gossip(msg, getNeighboursP());
@@ -71,9 +71,9 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
                 if (isPrimary()) {
                     gossip(msg, getNeighboursP());
                 } else {
-                    if (msg.getTag() == UpdateMessage.TAG_TO_PRIMARY) {
+                    if (msg.getTag() == Message.TAG_TO_PRIMARY) {
                         gossip(msg, getNeighboursP());
-                    } else if (msg.getTag() == UpdateMessage.TAG_TO_SECONDARY) {
+                    } else if (msg.getTag() == Message.TAG_TO_SECONDARY) {
                         gossip(msg, getNeighboursS());
                     }
                 }
@@ -89,15 +89,15 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
 
     // Send the given message to the given neighbours with the tag associated
     // to each neighbourhood (if tags are activated)
-    protected void gossip(UpdateMessage msg, Linkable neighbours) {
+    protected void gossip(Message msg, Linkable neighbours) {
         // Use TAG_NONE by default (desactivate the tags)
-        int tag = UpdateMessage.TAG_NONE;
+        int tag = Message.TAG_NONE;
 
         if (tagsActivated) {
             if (neighbours.equals(getNeighboursP())) {
-                tag = UpdateMessage.TAG_TO_PRIMARY;
+                tag = Message.TAG_TO_PRIMARY;
             } else if (neighbours.equals(getNeighboursS())) {
-                tag = UpdateMessage.TAG_TO_SECONDARY;
+                tag = Message.TAG_TO_SECONDARY;
             }
         }
 
