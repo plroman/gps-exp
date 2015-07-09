@@ -22,7 +22,7 @@ public class RoundStats implements Control {
         System.out.println("round,PnodesSent,SnodesSent,PnodesRecv,SnodesRecv,"
                 + "msgSent,msgSentP,msgSentS,"
                 + "msgRecv,msgRecvP,msgRecvS,"
-                + "msgInfect,msgInfectP,msgInfectS");
+                + "msgInfectP,msgInfectS");
     }
 
     /*
@@ -96,7 +96,7 @@ public class RoundStats implements Control {
         System.out.println(Global.format("%02d,%f,%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
-                + "%f,%f,%f",
+                + "%f,%f",
                 CommonState.getIntTime(),
                 percentagePrimarySent,
                 percentageSecondarySent,
@@ -111,7 +111,6 @@ public class RoundStats implements Control {
                 messagesReceivedByPrimary,
                 messagesReceivedBySecondary,
 
-                (primaryRatioMessagesPerInfection + secondaryRatioMessagesPerInfection)/2,
                 primaryRatioMessagesPerInfection,
                 secondaryRatioMessagesPerInfection
                 ));
