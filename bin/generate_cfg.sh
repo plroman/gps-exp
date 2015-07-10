@@ -169,7 +169,7 @@ cat >> "${pathRelativeConfig}" <<EOF
 #######################################
 # Common to normal and priority gossip
 #######################################
-include.control                     ${rps} rs
+include.control                     ${rps} stats
 
 #random.seed                         1234567890
 simulation.endtime                  ${endTime}
@@ -179,9 +179,10 @@ init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
 #init.sch.randstart
 
-control.rs                          RoundStats
-control.rs.step                     ${step}
-control.rs.protocolId               ${protocol}
+control.stats                       RoundStats
+control.stats.step                  ${step}
+control.stats.protocolId            ${protocol}
+control.stats.density               ${density}
 
 protocol.transport                  ReliableTransport
 protocol.transport.latency          ${latency}

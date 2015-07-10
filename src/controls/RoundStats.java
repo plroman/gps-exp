@@ -12,17 +12,22 @@ import priority.PriorityGossipAbstract;
 public class RoundStats implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocolId";
+    private static final String PAR_DENSITY = "density";
     private final int protocolId;
+    private double density;
 
 
     public RoundStats(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
 
         // Print the csv header
-        System.out.println("round,PnodesSent,SnodesSent,PnodesRecv,SnodesRecv,"
+        System.out.println("round,"
+                + "nodesSent,nodesSentP,nodesSentS,"
+                + "nodesRecv,nodesRecvP,nodesRecvS,"
                 + "msgSent,msgSentP,msgSentS,"
                 + "msgRecv,msgRecvP,msgRecvS,"
-                + "msgInfectP,msgInfectS");
+                + "msgInfect,msgInfectP,msgInfectS");
     }
 
     /*
@@ -72,8 +77,8 @@ public class RoundStats implements Control {
         double percentageSecondarySent = 0;
         double percentagePrimaryReceived = 0;
         double percentageSecondaryReceived = 0;
-        double primaryRatioMessagesPerInfection = 0;
-        double secondaryRatioMessagesPerInfection = 0;
+        double ratioMessagesPerInfectionPrimary = 0;
+        double ratioMessagesPerInfectionSecondary = 0;
 
         if (primary > 0) {
             percentagePrimarySent = 100.0 * primaryWhoSent / primary;
@@ -84,35 +89,63 @@ public class RoundStats implements Control {
             percentageSecondaryReceived = 100.0 * secondaryWhoReceived / secondary;
         }
         if (primaryWhoReceived > 0) {
-            primaryRatioMessagesPerInfection =
+            ratioMessagesPerInfectionPrimary =
                     messagesReceivedByPrimary / primaryWhoReceived;
         }
         if (secondaryWhoReceived > 0) {
-            secondaryRatioMessagesPerInfection =
+            ratioMessagesPerInfectionSecondary =
                     messagesReceivedBySecondary / secondaryWhoReceived;
         }
 
+        // If it's normal gossip, nullify the weight of the secondary nodes
+        if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
+                instanceof NormalGossip) {
+            density = 1;
+        }
+
+        // Compute the weighted sums
+        double percentageAllSent = percentagePrimarySent * density
+                + percentageSecondarySent * (1-density);
+        double percentageAllReceived = percentagePrimaryReceived * density
+                + percentageSecondaryReceived * (1-density);
+        long messagesSentByAll =
+                messagesSentByPrimary + messagesSentBySecondary;
+        long messagesReceivedByAll =
+                messagesReceivedByPrimary + messagesReceivedBySecondary;
+        double ratioMessagesPerInfectionAll =
+                ratioMessagesPerInfectionPrimary * density
+                + ratioMessagesPerInfectionSecondary * (1-density);
+
+        // TODO: bug? percentageSent is always the same as percentageReceived
+
         // Print the round data as a csv line
-        System.out.println(Global.format("%02d,%f,%f,%f,%f,"
+        System.out.println(Global.format("%02d,"
+                + "%f,%f,%f,"
+                + "%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
-                + "%f,%f",
+                + "%f,%f,%f",
                 CommonState.getIntTime(),
+
+                percentageAllSent,
                 percentagePrimarySent,
                 percentageSecondarySent,
+
+                percentageAllReceived,
                 percentagePrimaryReceived,
                 percentageSecondaryReceived,
 
-                messagesSentByPrimary + messagesSentBySecondary,
+                messagesSentByAll,
                 messagesSentByPrimary,
                 messagesSentBySecondary,
 
-                messagesReceivedByPrimary + messagesReceivedBySecondary,
+                messagesReceivedByAll,
                 messagesReceivedByPrimary,
                 messagesReceivedBySecondary,
 
-                primaryRatioMessagesPerInfection,
-                secondaryRatioMessagesPerInfection
+                ratioMessagesPerInfectionAll,
+                ratioMessagesPerInfectionPrimary,
+                ratioMessagesPerInfectionSecondary
                 ));
 
         return false;
