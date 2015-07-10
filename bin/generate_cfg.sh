@@ -38,7 +38,7 @@ Generate a config file to perform one simulation under the given parameters
 
 Parameters:
     <protocol>
-        possible values: normal, dup (duplicate), hop
+        possible values: n|normal, d|duplicate, h|hop
     <simulation id>
         unique id to differentiate the simulations results (1 <= length <= 53)
 
@@ -94,11 +94,11 @@ fi
 protocol="$1"
 simulationId="$2"
 
-# Verify the protocol value
+# Verify the protocol value and rename it to fill the peersim cfg file
 case "${protocol}" in
-    n|normal);;
-    d|dup|duplicate);;
-    h|hop);;
+    n|normal)    protocol="ngossip";;
+    d|duplicate) protocol="pgossipdup";;
+    h|hop)       protocol="pgossiphop";;
     *) error "The given protocol has an unexpected value: ${protocol}";;
 esac
 
@@ -140,13 +140,6 @@ while [[ $# != 0 ]] ; do
     # Switch to next argument
     shift 1
 done
-
-# Rename the protocol to fill the peersim cfg file
-case "${protocol}" in
-    n|normal)        protocol="ngossip";;
-    d|dup|duplicate) protocol="pgossipdup";;
-    h|hop)           protocol="pgossiphop";;
-esac
 
 # Knowing which protocol is used, we determine the RPS to use
 case "${protocol}" in

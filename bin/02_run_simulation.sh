@@ -1,5 +1,5 @@
 #! /bin/bash
-# Run the simulation with the given config file
+# Run the simulation X times with the given config file and logs the outputs
 
 # Global constants and functions
 cd $(dirname "$0")
@@ -10,13 +10,14 @@ cd "${OLDPWD}"
 ##### Script options
 compile=false
 foreground=false
+runs=10
 #####
 
 
 function usage() {
     message="\
 Usage: $(basename $0) <config file> [options...]
-Run the simulation with the given config file and logs the output
+Run the simulation X times with the given config file and logs the outputs
 
 Parameters:
     <config file>
@@ -28,7 +29,9 @@ Script options:
     -c, --compile
         compile the simulator
     -f, --foreground
-        run the job in foreground (while still logging the output)\
+        run the job in foreground (while still logging the output)
+    --runs INTEGER
+        number of times the simulator has to be run\
 "
 
     echo "${message}"
@@ -54,8 +57,9 @@ shift 1 # Remove the first argument from the array
 while [[ "$#" != 0 ]] ; do
     case "$1" in
         # Script options
-        -c|--compile) compile=true;;
-        -f|--foreground) foreground=true;;
+        --runs)          runs="$2";        shift 1;;
+        -c|--compile)    compile=true             ;;
+        -f|--foreground) foreground=true          ;;
         -h|--help)
             usage
             ;;
@@ -92,23 +96,26 @@ cd $(dirname "${pathConfig}")
 
 # Compute the log files paths (= config file path - .cfg + .{out,err})
 fileNameConfig=$(basename "${pathConfig}")
-fileNameLogout=$(basename "${pathConfig}" .cfg).out
-fileNameLogerr=$(basename "${pathConfig}" .cfg).err
-pathLogout=$(dirname "${pathConfig}")/"${fileNameLogout}"
-pathLogerr=$(dirname "${pathConfig}")/"${fileNameLogerr}"
+fileNameLogRoot=$(basename "${pathConfig}" .cfg)
+pathLogRoot=$(dirname "${pathConfig}")/"${fileNameLogRoot}"
 
 # Run the simulator and display the log file path
 if [[ "${foreground}" == "true" ]] ; then
-    echo "About to start a job, resulting log files: ${pathLogout}, ${pathLogerr}"
+    echo "Starting job(s), resulting log files: ${pathLogRoot}.out.*, ${pathLogRoot}.err.*"
     echo "=========="
-    { { time java peersim.Simulator "${fileNameConfig}"; } \
-        > >(tee -a "${fileNameLogout}"); } \
-       2> >(tee -a "${fileNameLogerr}")
+
+    for run in $(seq -f '%03.f' 1 "${runs}"); do
+        { { time java peersim.Simulator "${fileNameConfig}"; } \
+             > >(tee -a "${fileNameLogRoot}.out.${run}"); } \
+            2> >(tee -a "${fileNameLogRoot}.err.${run}")
+    done
 else
-    { time java peersim.Simulator "${fileNameConfig}"; } \
-        >> "${fileNameLogout}" \
-       2>> "${fileNameLogerr}" &
-    echo "Started a job, resulting log files: ${pathLogout}, ${pathLogerr}"
+    echo "Starting job(s), resulting log files: ${pathLogRoot}.out.*, ${pathLogRoot}.err.*"
+    for run in $(seq -f '%03.f' 1 "${runs}"); do
+        { time java peersim.Simulator "${fileNameConfig}"; } \
+             >> "${fileNameLogRoot}.out.${run}" \
+            2>> "${fileNameLogRoot}.err.${run}" &
+    done
 fi
 
 exit 0
