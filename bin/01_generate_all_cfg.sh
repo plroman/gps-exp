@@ -6,10 +6,16 @@ cd $(dirname "$0")
 . global.sh
 cd "${OLDPWD}"
 
-common_options="$@"
+commonOptions="$@"
 
-"${scriptGenCfg}" "normal"    "n" ${common_options}
-"${scriptGenCfg}" "duplicate" "d" ${common_options}
-"${scriptGenCfg}" "hop"       "h" ${common_options}
+for size in 1 10 100; do
+    for density in 0.5 0.1 0.01; do
+    "${scriptGenCfg}" "normal"    "n_${size}k" ${commonOptions} \
+        --nodes $((size*1000)) --density "${density}"
+    "${scriptGenCfg}" "duplicate" "d_${size}k" ${commonOptions} \
+        --nodes $((size*1000)) --density "${density}"
+#    "${scriptGenCfg}" "hop"       "h"         ${commonOptions}
+    done
+done
 
 exit 0
