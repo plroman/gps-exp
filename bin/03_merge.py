@@ -6,31 +6,53 @@
 # 4. Print all the averaged rounds at once
 
 
+from __future__ import print_function
 import csv
 import re
+import os
 import sys
 
 
-inputFileNames = sys.argv[1:]
-outputList = []
-container = []
-header = ''
+def usage():
+    message = """
+Usage: {} <csv from simulation runs>*
+Merge input csv files into one averaged csv file
 
+Parameters:
+    <csv from simulation runs>
+        a list of csv files to merge (ex: simulationId.out.*)
+
+Script options:
+    -h, --help
+        display this message
+""".format(os.path.basename(__file__))
+
+    print(message, file=sys.stderr)
+    sys.exit(2)
 
 def averageAndOutput(inputLine, average):
-    outputString = ''
+    line = ''
     # Average the values (divide by the number of input files)
     for i in range(len(inputLine)):
         average[i] /= len(inputFileNames)
 
     # Create the csv line
-    outputString += '{:02.0f}'.format(average[0])
+    line += '{:02.0f}'.format(average[0])
     for value in average[1:]:
-        outputString += ',{:f}'.format(value)
+        line += ',{:f}'.format(value)
 
     # Add it to the list that will be printed later
-    outputList.append(outputString)
+    outputList.append(line)
 
+
+# First check if only the help is asked
+if len(sys.argv) == 1 or sys.argv[1] in ["-h", "--help", "help"]:
+    usage()
+
+inputFileNames = sys.argv[1:]
+outputList = []
+container = []
+header = ''
 
 # Read all the files one by one and add each line to the container
 for fileName in inputFileNames:
@@ -38,7 +60,7 @@ for fileName in inputFileNames:
     try:
         reader = csv.reader(file)
         for line in reader:
-            # Ignore empty lines and header lines
+            # Ignore empty lines
             if len(line) == 0:
                 continue
             # Save the header for the merged output csv
@@ -92,3 +114,6 @@ outputFile = open(outputFileName, 'w')
 for line in outputList:
     outputFile.write(line + '\n')
 outputFile.close
+
+print('Generated ' + outputFileName)
+sys.exit(0)
