@@ -11,9 +11,9 @@ cd $(dirname "$0")
 cd "${OLDPWD}"
 
 ##### Config options
-simulationId=will_be_filled
-protocol=will_be_filled
-rps=will_be_filled
+simulationId=willBeFilled
+protocol=willBeFilled
+rps=willBeFilled
 
 nodes=1000
 endTime=20

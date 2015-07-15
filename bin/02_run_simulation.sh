@@ -76,10 +76,7 @@ done
 
 # Compile the simulator if asked
 if [[ "${compile}" == "true" ]] ; then
-    echo "----- Begin simulator compiling"
-    "${script_compile}"
-    echo "----- End of simulator compiling"
-    echo
+    "${scriptCompile}"
 fi
 
 # Add the simulator directory to the classpath
