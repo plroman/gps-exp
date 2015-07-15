@@ -1,58 +1,75 @@
 #!/usr/bin/env python2
+# Merge input csv files into one averaged csv file
+# 1. Put all the input lines into one big list, and have it sorted by round
+# 2. Iterate over the list to average the rounds one by one
+# 3. Once the same round from all the input files is averaged, format it for output
+# 4. Print all the averaged rounds at once
+
 
 import csv
+import re
 import sys
 
 
-def printLine(line):
-    print '%02.f,%f,%f,%f,%f,%f,%f,%d,%d,%d,%d,%d,%d,%f,%f,%f' % (line[0], line[1], line[2], line[3], line[4], line[5], line[6], line[7], line[8], line[9], line[10], line[11], line[12], line[13], line[14], line[15])
-
-
-inputFiles = sys.argv[1:]
-outputFile = 'TODO'
+inputFileNames = sys.argv[1:]
+outputList = []
 container = []
 header = ''
 
-# Read all the files one by one and add each line to the container
-for fileName in inputFiles:
-    file = open(fileName, 'rt')
 
+def averageAndOutput(inputLine, average):
+    outputString = ''
+    # Average the values (divide by the number of input files)
+    for i in range(len(inputLine)):
+        average[i] /= len(inputFileNames)
+
+    # Create the csv line
+    outputString += '{:02.0f}'.format(average[0])
+    for value in average[1:]:
+        outputString += ',{:f}'.format(value)
+
+    # Add it to the list that will be printed later
+    outputList.append(outputString)
+
+
+# Read all the files one by one and add each line to the container
+for fileName in inputFileNames:
+    file = open(fileName, 'r')
     try:
         reader = csv.reader(file)
         for line in reader:
             # Ignore empty lines and header lines
             if len(line) == 0:
                 continue
-
+            # Save the header for the merged output csv
             if line[0] == 'round':
                 header = line
                 continue
-
+            # Add the line to the container
             container.append(line)
     finally:
         file.close()
 
-# Sort the container according to the first value of each line (round number)
+# Sort the container according to the first value of each line (the round)
 container.sort()
 
-print ','.join(header)
+# Add the header to the output list
+outputList.append(','.join(header))
 
+# Prepare the average list for the loop
 previousRound = container[0][0]
 average = []
 for i in range(len(container[0])):
     average.append(0.0)
 
+# Average the container and add to the output
 for line in container:
     round = line[0]
 
-    # New round: time to average the values of the previous round and print them
+    # New round: time to average the values of the previous round
     if round != previousRound:
-        # Average the values (divide by the number of input files)
-        for i in range(len(line)):
-            average[i] /= len(inputFiles)
-
-        # Print the line in the csv
-        printLine(average)
+        # Average the values and add it to the csv
+        averageAndOutput(line, average)
 
         # Reset the average list
         for i in range(len(average)):
@@ -64,11 +81,14 @@ for line in container:
 
     previousRound = round
 
+# Average the values of the last round and add it to the csv
+averageAndOutput(line, average)
 
-# Average the values (divide by the number of input files)
-for i in range(len(line)):
-    average[i] /= len(inputFiles)
+# Compute the output csv filename from the first input file (.out.X -> .csv)
+outputFileName = re.sub('\.out\.[0-9]+', '.csv', inputFileNames[0])
 
-# Print the line in the csv
-printLine(average)
-
+# Print the list to the csv file
+outputFile = open(outputFileName, 'w')
+for line in outputList:
+    outputFile.write(line + '\n')
+outputFile.close
