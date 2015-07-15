@@ -7,7 +7,7 @@ function error() {
     [[ -n "$1" ]] && echo "$1" >&2
     echo -e "${generic}" >&2
     echo "Aborting execution" >&2
-    exit 1
+    exit 2
 }
 
 # If realpath doesn't exist, redefine a simple version of it that gives the

@@ -75,8 +75,8 @@ Simulation options:
         desactivate the tags when using priority gossip with duplicates\
 "
 
-    echo "${message}"
-    exit 0
+    echo "${message}" >&2
+    exit 2
 }
 
 
@@ -133,7 +133,7 @@ while [[ $# != 0 ]] ; do
         "")
             ;;
         *)
-            echo "Unknown option: \"$1\", continuing execution"
+            error "Unknown option: \"$1\""
             ;;
     esac
 

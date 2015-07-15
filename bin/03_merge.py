@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#! /usr/bin/env python2
 # Merge input csv files into one averaged csv file
 # 1. Put all the input lines into one big list, and have it sorted by round
 # 2. Iterate over the list to average the rounds one by one

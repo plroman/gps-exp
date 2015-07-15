@@ -34,8 +34,8 @@ Script options:
         number of times the simulator has to be run\
 "
 
-    echo "${message}"
-    exit 0
+    echo "${message}" >&2
+    exit 2
 }
 
 
@@ -43,6 +43,11 @@ Script options:
 case "$1" in
     -h|--help|help|"") usage;;
 esac
+
+# Verify the number of arguments
+if [[ $# -lt 1 ]]; then
+    error "Missing at least one argument out of: config file"
+fi
 
 # Assign the firsts arguments
 pathConfig="$1"
@@ -66,7 +71,7 @@ while [[ "$#" != 0 ]] ; do
         "")
             ;;
         *)
-            echo "Unknown option: \"$1\", continuing execution"
+            error "Unknown option: \"$1\""
             ;;
     esac
 
