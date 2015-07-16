@@ -28,6 +28,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     private long messagesSentCounter;
     private Map<Long, Long> receivedMessages;
 
+    // firstSender is set by the Control FirstSenderSetter
+    private boolean firstSender;
+
     // Peersim own internal stuff
     private int protocolId;
     private Node self;
@@ -114,8 +117,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         transport = (Transport) node.getProtocol(transportId);
         neighboursP = (Linkable) node.getProtocol(linkableIdP);
 
-        // Node 0 sends a message
-        if (node.getID() == 0) {
+        // Initial message
+        if (isFirstSender()) {
             sendNewMessage(new MessageContent("0xdeadbeef"));
         }
     }
@@ -215,6 +218,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     public long getNumberOfMessagesSentAsSource() {
         return messagesSentAsSourceCounter;
+    }
+
+    public boolean isFirstSender() {
+        return firstSender;
+    }
+
+    public void setFirstSender(boolean firstSender) {
+        this.firstSender = firstSender;
     }
 
 }

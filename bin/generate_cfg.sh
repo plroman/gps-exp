@@ -172,6 +172,9 @@ init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
 #init.sch.randstart
 
+init.send                           FirstSenderSetter
+init.send.protocolId                ${protocol}
+
 control.stats                       RoundStats
 control.stats.step                  ${step}
 control.stats.protocolId            ${protocol}

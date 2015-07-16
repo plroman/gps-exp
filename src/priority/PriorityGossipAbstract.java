@@ -10,8 +10,9 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     private static final String PAR_LINKABLE_ID_S = "linkableS";
     private final int linkableIdS;
 
-    // Primary is set by a Control
+    // primary is set by the Control PrimarySetter
     private boolean primary;
+
     private Linkable neighboursS;
 
 
