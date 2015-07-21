@@ -23,6 +23,7 @@ public class RoundStats implements Control {
 
         // Print the csv header
         System.out.println("round,"
+                + "nodes,nodesP,nodesS,"
                 + "nodesSent,nodesSentP,nodesSentS,"
                 + "nodesRecv,nodesRecvP,nodesRecvS,"
                 + "msgSent,msgSentP,msgSentS,"
@@ -120,12 +121,17 @@ public class RoundStats implements Control {
 
         // Print the round data as a csv line
         System.out.println(Global.format("%02d,"
+                + "%d,%d,%d,"
                 + "%f,%f,%f,"
                 + "%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
                 + "%f,%f,%f",
                 CommonState.getIntTime(),
+
+                primary+secondary,
+                primary,
+                secondary,
 
                 percentageAllSent,
                 percentagePrimarySent,
