@@ -1,43 +1,43 @@
 #! /usr/bin/env python2
 # Create the csv file containing the latencies
-# 1. For both input files, read them line by line checking if the values are
-#    above certain thresholds and keep the lowest round for each crossing value
+# 1. Read the input file line by line checking if the values are above certain
+#    thresholds and keep the lowest round for each value crossing a threshold
 # 2. Print the 2D matrix of latencies (rounds) into the output csv file
+#    Print one column for normal gossip and three for priority (P+S, P, S)
 
 
 from __future__ import print_function
 import csv
 import os
+import re
 import sys
 
-
-OUTPUT_BASENAME = 'latency.csv'
-X = ['First node', '50% nodes', '90% nodes', '99% nodes']
-Y = ['Latency', 'N nodes', 'P+S nodes', 'P nodes', 'S nodes']
+# Horizontal and vertical headers of the generated csv file
+X          = ['First node', '50% nodes', '90% nodes', '99% nodes']
+Y_NORMAL   = ['Latency', 'N']
+Y_PRIORITY = ['Latency', 'P+S', 'P', 'S']
 
 
 def usage():
     message = """
-Usage: {} <normal gossip .csv> <priority gossip .csv>
-Create the csv file containing the latencies: {}
+Usage: {} <simulationId.rounds.csv>
+Create the csv file containing the latencies for the given simulationId
 
 Parameters:
-    <normal gossip csv>
-        the merged csv from normal gossip runs
-    <priority gossip csv>
-        the merged csv from priority gossip runs
-
+    <simulationId.rounds.csv>
+        the merged csv from several gossip runs
 Script options:
     -h, --help
         display this message
-""".format(os.path.basename(__file__), OUTPUT_BASENAME)
+""".format(os.path.basename(__file__))
 
     print(message, file=sys.stderr)
     sys.exit(2)
 
 # Read a file line by line and call treatLine on them
-def parseFile(fileIndex):
-    file = open(sys.argv[fileIndex], 'r')
+def parseFile(fileName):
+    init = True
+    file = open(fileName, 'r')
     try:
         reader = csv.reader(file)
         for line in reader:
@@ -46,29 +46,53 @@ def parseFile(fileIndex):
                 continue
 
             # Treat the line
-            treatLine(line, fileIndex)
+            treatLine(line, init)
+            init = False
     finally:
         file.close()
 
 # See if the data contained in the given line is relevant
-def treatLine(line, fileIndex):
+def treatLine(line, init):
     round      = line[0]
-    nodesRecv  = float(line[4])
-    nodesRecvP = float(line[5])
-    nodesRecvS = float(line[6])
+    nodesS     = float(line[3])
+    nodesRecv  = float(line[7])
+    nodesRecvP = float(line[8])
+    nodesRecvS = float(line[9])
 
-    # Normal gossip
-    if fileIndex == 1:
+    if nodesS == 0:
+        # Normal gossip
+        createExtraColumns(init, True)
         addToData(1, round, nodesRecv)
+    else:
+        # Priority gossip
+        createExtraColumns(init, False)
+        addToData(1, round, nodesRecv)
+        addToData(2, round, nodesRecvP)
+        addToData(3, round, nodesRecvS)
 
-    # Priority gossip
-    if fileIndex == 2:
-        addToData(2, round, nodesRecv)
-        addToData(3, round, nodesRecvP)
-        addToData(4, round, nodesRecvS)
+# Add the extra columns to the data matrix, not the same number of columns
+# if it's a normal gossip or a priority gossip
+def createExtraColumns(init, normalGossip):
+    if not init:
+        return
+
+    Y = None
+    if normalGossip:
+        Y = Y_NORMAL
+    else:
+        Y = Y_PRIORITY
+
+    # Add the header
+    data[0] = Y
+
+    # Create a new column for each line (take into account the already
+    # created first line and first column)
+    for i in range(len(X)):
+        for _ in range(len(Y)-1):
+            data[i+1].append('')
 
 # Check if the given value is above a certain threshold and if it is the first
-# round where this threshold is crossed, if so, add it to the data matrix
+# round where this threshold is crossed, add it to the data matrix
 def addToData(column, round, value):
     if  data[1][column] == '' and value >   0:
         data[1][column] = round
@@ -84,34 +108,22 @@ def addToData(column, round, value):
 if len(sys.argv) == 1 or sys.argv[1] in ["-h", "--help", "help"]:
     usage()
 
-# Verify the number of arguments
-if len(sys.argv) < 3:
-    print('Missing at least one argument out of: normal gossip csv, priority' +
-        'gossip csv', file=sys.stderr)
-    sys.exit(2)
-
 # Initialise the data structure (2D matrix that looks like the output csv)
 data = []
-data.append(Y)
+data.append([])
 for i in range(len(X)):
     data.append([])
-    for _ in range(len(Y)):
-        data[i+1].append('')
-    data[i+1][0] = X[i]
+    data[i+1].append(X[i])
 
-# Parse both input csv files (in any order)
-parseFile(1)
-parseFile(2)
+# Parse the input csv file and fill the data matrix
+parseFile(sys.argv[1])
 
 # Compute the output csv filename from the first input file
-outputDirName = os.path.dirname(sys.argv[1])
-if len(outputDirName) == 0:
-    outputFileName = OUTPUT_BASENAME
-else:
-    outputFileName = outputDirName + '/' + OUTPUT_BASENAME
+# (simulationId.rounds.csv-> simulationId.latencies.csv)
+outputFileName = re.sub('\.rounds\.csv', '.latencies.csv', sys.argv[1])
 
 # Print the data to the output csv file
-outputFile = open(OUTPUT_BASENAME, 'w')
+outputFile = open(outputFileName, 'w')
 for line in data:
     outputFile.write(','.join(line) + '\n')
 outputFile.close

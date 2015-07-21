@@ -8,18 +8,18 @@
 
 from __future__ import print_function
 import csv
-import re
 import os
+import re
 import sys
 
 
 def usage():
     message = """
-Usage: {} <csv from simulation runs>*
+Usage: {} <csv from simulation runs>+
 Merge input csv files into one averaged csv file
 
 Parameters:
-    <csv from simulation runs>
+    <csv from simulation runs>+
         a list of csv files to merge (ex: simulationId.out.*)
 
 Script options:
@@ -106,8 +106,9 @@ for line in container:
 # Average the values of the last round and add it to the csv
 averageAndOutput(line, average)
 
-# Compute the output csv filename from the first input file (.out.X -> .csv)
-outputFileName = re.sub('\.out\.[0-9]+', '.csv', inputFileNames[0])
+# Compute the output csv filename from the first input file
+# (simuId.out.X -> simuId.rounds.csv)
+outputFileName = re.sub('\.out\.[0-9]+', '.rounds.csv', inputFileNames[0])
 
 # Print the list to the csv file
 outputFile = open(outputFileName, 'w')
