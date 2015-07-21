@@ -6,7 +6,7 @@
 def usage
     message = "
 Usage: %s <directory>
-Create the .plot and .pdf of all the graphs from the csv contained in the
+Create the .plot and .pdf of all the graphs from the csvs contained in the
 given directory
 
 Parameters:
@@ -28,10 +28,10 @@ if ARGV.length < 1 or ["-h", "--help", "help"].include? ARGV[0]
 end
 
 # Change to the given directory to find the rest of the paths
-DIR = ARGV[0]
-Dir.chdir(DIR)
-args = {}
+$dir = ARGV[0]
+Dir.chdir($dir)
 
+# The common static header for all the plots
 $header="
 set terminal pdf linewidth 5 dashed size 6,4 font ',18'
 set datafile separator \",\"
@@ -41,16 +41,18 @@ set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Map file name -> title
-$default_titles = {
-    "n" => "N",
-    "d" => "",
-    "h" => "",
-    "latency" => "latency"
+$filesData = {
+    "n" => ["N", false],
+    "d" => ["Dup", true],
+    "h" => ["Hop", true],
 }
 
-# Define colors and point types
-$colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9", "#933B00", "#000000"]
+# Titles suffixes for priority gossip
+$titlesSuffixes = [": P+S", ": P", ": S"]
 
+# Define colors
+$colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
+    "#933B00", "#000000"]
 class << $colors
     attr_accessor :color
     def next()
@@ -60,116 +62,174 @@ class << $colors
 end
 
 # Common code to both other functions, parse the args and ouputs common headers
-def function_common(user_args)
+def producePlot(userArgs)
     # Default values for args
     args = {
-        :output      => "graph",
-        :key_place   => "left top",
-        :data_file   => [1],
-        :titles      => {},
-        :colors      => $colors,
-        :color_start => 0,
-        :xrange      => "[:]",
-        :yrange      => "[:]",
-        :xlabel      => "",
-        :ylabel      => "",
-        :y_column    => 0,
-        :y_format    => "",
-        :ytics       => -1,
+        :plotType       => "",
+        :inputExtension => "",
+        :output         => "graph",
+        :keyPlace       => "left top",
+        :files          => [],
+        :titles         => {},
+        :colors         => $colors,
+        :colorStart     => 0,
+        :xrange         => "[:]",
+        :yrange         => "[:]",
+        :xlabel         => "",
+        :ylabel         => "",
+        :yFormat        => "",
+        :ytics          => -1,
     }
-    user_args.each { |k, v| args[k] = v } # overwriting default args
-    args[:colors].color = args[:color_start]
+    userArgs.each { |k, v| args[k] = v } # overwriting default args
+    args[:colors].color = args[:colorStart]
 
     File.open("#{args[:output]}.plot", "w") do |out|
         out.puts $header
-        out.puts "set output '#{args[:output]}.pdf'"
-        out.puts "set key    #{args[:key_place]}"
-        out.puts "set format y '#{args[:y_format]}'"
-        out.puts "set xlabel '#{args[:xlabel]}'"
-        out.puts "set ylabel '#{args[:ylabel]}'"
-        out.puts "set xrange #{args[:xrange]}"
-        out.puts "set yrange #{args[:yrange]}"
-        out.puts "set ytics  #{args[:ytics]}"
+        out.puts "set output   '#{args[:output]}.pdf'"
+        out.puts "set key      #{args[:keyPlace]}"
+        out.puts "set format y '#{args[:yFormat]}'"
+        out.puts "set xlabel   '#{args[:xlabel]}'"
+        out.puts "set ylabel   '#{args[:ylabel]}'"
+        out.puts "set xrange   #{args[:xrange]}"
+        out.puts "set yrange   #{args[:yrange]}"
+        out.puts "set ytics    #{args[:ytics]}"
     end
 
-    return args
+    if args[:plotType] == 'curve' then
+        producePlotCurve(args)
+    else
+        producePlotBars(args)
+    end
 end
 
-# Called to create almost all the plots
-def produce_plot(user_args)
-    args = function_common(user_args)
-
-    titles = $default_titles.clone
+# Called to create the dissemination plots
+def producePlotCurve(args)
+    # Overwrite default titles
+    titles = {}
+    $filesData.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
+
     format = "every ::1 with linespoints pointinterval 5"
 
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts "plot \\"
 
-        args[:data_file].map { |i|
-            out.puts "\t'#{i}.csv' using 2:#{args[:y_column]} #{format}" +
-                " #{args[:colors].next()} title '#{titles[i]}', \\"
+        args[:files].map { |file|
+            # The column range is not the same for normal and priority gossip
+            isPriorityGossip = false
+            range = [*8..8]
+            if ($filesData[file][1]) then
+                isPriorityGossip = true
+                range = [*8..10]
+            end
+
+            range.each_with_index { |column, i|
+                # Add the suffix to the title if it's a priority gossip
+                title = titles[file]
+                if isPriorityGossip
+                    title += $titlesSuffixes[i]
+                end
+
+                out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                    " using 1:#{column} #{format}" +
+                    " #{args[:colors].next()} title '#{title}', \\"
+            }
         }
     end
 
-    system "gnuplot < #{args[:output]}.plot" +
-        " && echo Plot ready: #{DIR}/#{args[:output]}.pdf"
+    callGNuplot(args[:output])
 end
 
-# Called to create the latency plot
-def produce_plot_bars(user_args)
-    args = function_common(user_args)
-
-    titles = $default_titles.clone
+# Called to create the latencies plots
+def producePlotBars(args)
+    # Overwrite default titles
+    titles = {}
+    $filesData.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    File.open("#{args[:output]}.plot","a") do |out|
+    File.open("#{args[:output]}.plot", "a") do |out|
         out.puts "set style data histogram"
         out.puts "set style histogram cluster gap 1"
         out.puts "set style fill solid border"
         out.puts "plot \\"
 
-        args[:data_file].map { |i|
-            for j in (2..5) do
-                out.puts "\t'#{i}.csv' using #{j}:xtic(1)" +
-                    " #{args[:colors].next()} title col, \\"
+        args[:files].map { |file|
+            # The column range is not the same for normal and priority gossip
+            isPriorityGossip = false
+            range = [*2..2]
+            if ($filesData[file][1]) then
+                isPriorityGossip = true
+                range = [*2..4]
             end
+
+            range.each_with_index { |column, i|
+                # Add the suffix to the title if it's a priority gossip
+                title = titles[file]
+                if isPriorityGossip
+                    title += $titlesSuffixes[i]
+                end
+
+                out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                    " using #{column}:xtic(1)" +
+                    " #{args[:colors].next()} title '#{title}', \\"
+            }
         }
     end
 
-    system "gnuplot < #{args[:output]}.plot" +
-        " && echo Plot ready: #{DIR}/#{args[:output]}.pdf"
+    callGNuplot(args[:output])
+end
+
+# Launch a gnuplot process with the generated .plot to create the pdf
+def callGNuplot(fileName)
+    system "gnuplot < #{fileName}.plot && echo Plot ready: #{$dir}/#{fileName}.pdf"
 end
 
 
 dissemination = {
-    :xlabel   => "Time (\#rounds)",
-    :ylabel   => "CDf dissemination",
-    :xrange   => "[0:10]",
-    :yrange   => "[0:100]",
-    :ytics    => 10,
-    :y_column => 4, # TODO
-    :y_format => "%.0f%%",
+    :plotType       => "curve",
+    :inputExtension => ".rounds.csv",
+    :xlabel         => "Time (\#rounds)",
+    :ylabel         => "CDf dissemination",
+    :xrange         => "[0:10]",
+    :yrange         => "[0:100]",
+    :ytics          => 10,
+    :yFormat        => "%.0f%%",
 }
 
 latency = {
-    :data_file => ["latency"],
-    :xlabel    => "",
-    :ylabel    => "Latency (\#rounds)",
-    :yrange    => "[0:]",
-    :y_column  => 3, #TODO
-    :y_format  => "%.0f",
+    :plotType       => "bars",
+    :inputExtension => ".latencies.csv",
+    :xlabel         => "",
+    :ylabel         => "Latency (\#rounds)",
+    :yrange         => "[0:]",
+    :yFormat        => "%.0f",
 }
 
-# produce_plot({
-#     :output => "dissemination"
 
-#     }
-#     .merge(dissemination)
-#     )
+producePlot({
+    :output => "dissemination_nd",
+    :files => ["n", "d"]
+    }
+    .merge(dissemination)
+    )
 
-produce_plot_bars({
-    :output => "latency",
+producePlot({
+    :output => "latency_nd",
+    :files => ["n", "d"]
+    }
+    .merge(latency)
+    )
+
+producePlot({
+    :output => "dissemination_nh",
+    :files => ["n", "h"]
+    }
+    .merge(dissemination)
+    )
+
+producePlot({
+    :output => "latency_nh",
+    :files => ["n", "h"]
     }
     .merge(latency)
     )
