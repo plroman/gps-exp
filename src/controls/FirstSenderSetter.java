@@ -9,7 +9,7 @@ import priority.PriorityGossipAbstract;
 
 public class FirstSenderSetter implements Control {
     // Parameters from config file
-    private static final String PAR_PROTOCOL_ID = "protocolId";
+    private static final String PAR_PROTOCOL_ID = "protocol";
     private final int protocolId;
 
 

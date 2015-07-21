@@ -12,7 +12,7 @@ import priority.PriorityGossipAbstract;
 
 public class PrimarySetter implements Control {
     // Parameters from config file
-    private static final String PAR_PROTOCOL_ID = "protocolId";
+    private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
     private final int protocolId;
     private final double density;

@@ -113,6 +113,7 @@ if [[ "${foreground}" == "true" ]] ; then
     done
 else
     echo "Starting job(s), resulting log files: ${pathLogRoot}.out.*, ${pathLogRoot}.err.*"
+    echo "tail -f ${pathLogRoot}.err.*"
     for run in $(seq -f '%03.f' 1 "${runs}"); do
         { time java peersim.Simulator "${fileNameConfig}"; } \
              >> "${fileNameLogRoot}.out.${run}" \

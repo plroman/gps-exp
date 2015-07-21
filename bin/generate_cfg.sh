@@ -173,11 +173,11 @@ init.sch.protocol                   ${protocol}
 #init.sch.randstart
 
 init.send                           FirstSenderSetter
-init.send.protocolId                ${protocol}
+init.send.protocol                  ${protocol}
 
 control.stats                       RoundStats
 control.stats.step                  ${step}
-control.stats.protocolId            ${protocol}
+control.stats.protocol              ${protocol}
 control.stats.density               ${density}
 
 protocol.transport                  ReliableTransport
@@ -215,7 +215,7 @@ if [[ "${protocol}" == "pgossipdup" ]] || [[ "${protocol}" == "pgossiphop" ]]; t
 # Priority gossip
 ##################
 init.prim                           PrimarySetter
-init.prim.protocolId                ${protocol}
+init.prim.protocol                  ${protocol}
 init.prim.density                   ${density}
 
 control.prps                        PriorityRandomPeerSampler
