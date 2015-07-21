@@ -1,3 +1,4 @@
+# Made to debug easily
 .PHONY: all compile run clean
 
 all: compile run
@@ -6,7 +7,7 @@ compile:
 	./bin/compile.sh
 
 run:
-	./bin/run.sh debug.cfg
+	./bin/debug_run.sh debug.cfg
 
 clean:
-	find . -name '*.class' -delete
+	find src/ -name '*.class' -delete
