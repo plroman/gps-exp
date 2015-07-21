@@ -61,26 +61,26 @@ def treatLine(line, init):
 
     if nodesS == 0:
         # Normal gossip
-        createExtraColumns(init, True)
+        createExtraColumns(init, False)
         addToData(1, round, nodesRecv)
     else:
         # Priority gossip
-        createExtraColumns(init, False)
+        createExtraColumns(init, True)
         addToData(1, round, nodesRecv)
         addToData(2, round, nodesRecvP)
         addToData(3, round, nodesRecvS)
 
 # Add the extra columns to the data matrix, not the same number of columns
 # if it's a normal gossip or a priority gossip
-def createExtraColumns(init, normalGossip):
+def createExtraColumns(init, isPriorityGossip):
     if not init:
         return
 
     Y = None
-    if normalGossip:
-        Y = Y_NORMAL
-    else:
+    if isPriorityGossip:
         Y = Y_PRIORITY
+    else:
+        Y = Y_NORMAL
 
     # Add the header
     data[0] = Y
