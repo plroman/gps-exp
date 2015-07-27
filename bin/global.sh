@@ -37,7 +37,11 @@ dirResults="${dirProject}/results"
 
 # Scripts
 scriptCompile="${dirBin}/compile.sh"
-scriptGenCfg="${dirBin}/generate_cfg.sh"
+scriptGenerateCfg="${dirBin}/01_generate_cfg.sh"
+scriptRun="${dirBin}/02_run.sh"
+scriptMerge="${dirBin}/03_merge.py"
+scriptLatencies="${dirBin}/04_latencies.py"
+scriptPlots="${dirBin}/05_plots.rb"
 
 # Get the date of the day in the format "1970-12-31"
 date=$(date +%F)
