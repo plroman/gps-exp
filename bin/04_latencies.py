@@ -5,7 +5,6 @@
 # 2. Print the 2D matrix of latencies (rounds) into the output csv file
 #    Print one column for normal gossip and three for priority (P+S, P, S)
 
-
 from __future__ import print_function
 import csv
 import os

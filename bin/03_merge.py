@@ -5,7 +5,6 @@
 # 3. Once the same round from all the input files is averaged, format it for output
 # 4. Print all the averaged rounds at once
 
-
 from __future__ import print_function
 import csv
 import os

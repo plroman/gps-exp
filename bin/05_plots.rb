@@ -1,7 +1,8 @@
-#!/usr/bin/ruby
+#! /usr/bin/ruby
 # Create the .plot and .pdf of all the graphs from the csv contained in the
 # given directory
 
+# TODO: test if given directory exists and is a directory?
 
 def usage
     message = "
