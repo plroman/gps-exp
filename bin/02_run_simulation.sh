@@ -52,8 +52,8 @@ fi
 # Assign the firsts arguments
 pathConfig="$1"
 
-# Verify that the config file exists and is a regular file/link
-if [[ ! -f "${pathConfig}" ]] && [[ ! -L "${pathConfig}" ]]; then
+# Verify that the config file exists
+if [[ ! -f "${pathConfig}" ]]; then
     error "The given config file needs to be an existing regular file or a link: ${pathConfig}"
 fi
 

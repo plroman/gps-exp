@@ -33,10 +33,12 @@ useTags=true
 
 function usage() {
     message="\
-Usage: $(basename $0) <protocol> <simulation id> [options...]
+Usage: $(basename $0) <directory> <protocol> <simulation id> [options...]
 Generate a config file to perform one simulation under the given parameters
 
 Parameters:
+    <directory>
+        directory to put the generated cfg in
     <protocol>
         possible values: n|normal, d|duplicate, h|hop
     <simulation id>
@@ -86,13 +88,19 @@ case "$1" in
 esac
 
 # Verify the number of arguments
-if [[ $# -lt 2 ]]; then
-    error "Missing at least one argument out of: protocol, simulation id"
+if [[ $# -lt 3 ]]; then
+    error "Missing at least one argument out of: directory, protocol, simulation id"
 fi
 
 # Assign the firsts arguments
-protocol="$1"
-simulationId="$2"
+pathDir="$1"
+protocol="$2"
+simulationId="$3"
+
+# Create the directory if it does not exist
+if [[ ! -d "${pathDir}" ]]; then
+    mkdir -p "${pathDir}" || error "Could not create ${pathDir}"
+fi
 
 # Verify the protocol value and rename it to fill the peersim cfg file
 case "${protocol}" in
@@ -109,7 +117,7 @@ if [[ -n "${simulationId}" ]] && [[ "${#simulationId}" -gt "${simulationIdMaxLen
 fi
 
 # Parse the options
-shift 2 # Remove the first arguments from the array
+shift 3 # Remove the first arguments from the array
 while [[ $# != 0 ]] ; do
     case "$1" in
         # Simulation options
@@ -137,7 +145,7 @@ while [[ $# != 0 ]] ; do
             ;;
     esac
 
-    # Switch to next argument
+    # Switch to the next argument
     shift 1
 done
 
@@ -148,17 +156,16 @@ case "${protocol}" in
 esac
 
 # Generate the config file path and verify that it doesn't exist
-pathAbsoluteConfig="${dirResults}/${simulationId}.cfg"
-pathRelativeConfig=$(realpath --relative-to=. "${pathAbsoluteConfig}")
-if [[ -e "${pathRelativeConfig}" ]]; then
-    error "The given simulation id has already been used, file \"${pathRelativeConfig}\" already exists"
+pathConfig="${pathDir}/${simulationId}.cfg"
+if [[ -e "${pathConfig}" ]]; then
+    error "The given simulation id has already been used, file \"${pathConfig}\" already exists"
 fi
 
 # Create the config file
-touch "${pathRelativeConfig}"
+touch "${pathConfig}"
 
 # Add the common chunk of the file
-cat >> "${pathRelativeConfig}" <<EOF
+cat >> "${pathConfig}" <<EOF
 #######################################
 # Common to normal and priority gossip
 #######################################
@@ -191,7 +198,7 @@ EOF
 
 # Add the chunk specific to normal gossip
 if [[ "${protocol}" == "ngossip" ]]; then
-    cat >> "${pathRelativeConfig}" <<EOF
+    cat >> "${pathConfig}" <<EOF
 ################
 # Normal gossip
 ################
@@ -210,7 +217,7 @@ fi
 
 # Add the chunk common to both priority gossips
 if [[ "${protocol}" == "pgossipdup" ]] || [[ "${protocol}" == "pgossiphop" ]]; then
-    cat >> "${pathRelativeConfig}" <<EOF
+    cat >> "${pathConfig}" <<EOF
 ##################
 # Priority gossip
 ##################
@@ -233,7 +240,7 @@ fi
 
 # Add the chunk specific to priority gossip using duplicates
 if [[ "${protocol}" == "pgossipdup" ]]; then
-    cat >> "${pathRelativeConfig}" <<EOF
+    cat >> "${pathConfig}" <<EOF
 protocol.pgossipdup                 PriorityGossipDuplicate
 protocol.pgossipdup.step            ${step}
 protocol.pgossipdup.linkableP       neighboursP
@@ -246,7 +253,7 @@ fi
 
 # Add the chunk specific to priority gossip using hops
 if [[ "${protocol}" == "pgossiphop" ]]; then
-    cat >> "${pathRelativeConfig}" <<EOF
+    cat >> "${pathConfig}" <<EOF
 protocol.pgossiphop                 PriorityGossipHop
 protocol.pgossiphop.step            ${step}
 protocol.pgossiphop.linkableP       neighboursP
@@ -259,6 +266,6 @@ protocol.pgossiphop.hopThreshold2   ${hopThreshold2}
 EOF
 fi
 
-echo "Generated config file: ${pathRelativeConfig}"
+echo "Generated config file: ${pathConfig}"
 
 exit 0
