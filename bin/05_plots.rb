@@ -34,7 +34,8 @@ Dir.chdir($dir)
 
 # The common static header for all the plots
 $header="
-set terminal pdf linewidth 5 dashed size 6,4 font ',18'
+# Common headers for all the plots
+set terminal pdf linewidth 5 size 6,4 font ',18'
 set datafile separator \",\"
 set pointsize 0.9
 set border linewidth 0.3
@@ -85,14 +86,17 @@ def producePlot(userArgs)
         :yrange         => "[:]",
         :xlabel         => "",
         :ylabel         => "",
-        :yFormat        => "",
+        :xtics          => -1,
         :ytics          => -1,
+        :yFormat        => "",
     }
     userArgs.each { |k, v| args[k] = v } # overwriting default args
     args[:colors].color = args[:colorStart]
 
     File.open("#{args[:output]}.plot", "w") do |out|
         out.puts $header
+        out.puts ""
+        out.puts "# Header with variables"
         out.puts "set output   '#{args[:output]}.pdf'"
         out.puts "set key      #{args[:keyPlace]}"
         out.puts "set format y '#{args[:yFormat]}'"
@@ -100,26 +104,31 @@ def producePlot(userArgs)
         out.puts "set ylabel   '#{args[:ylabel]}'"
         out.puts "set xrange   #{args[:xrange]}"
         out.puts "set yrange   #{args[:yrange]}"
+        out.puts "set xtics    #{args[:xtics]}"
         out.puts "set ytics    #{args[:ytics]}"
     end
 
     if args[:plotType] == 'curve' then
-        producePlotCurve(args)
+        producePlotCurves(args)
     else
         producePlotBars(args)
     end
 end
 
 # Called to create the dissemination plots
-def producePlotCurve(args)
+def producePlotCurves(args)
     # Overwrite default titles
     titles = {}
     $filesData.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    format = "every ::1 with linespoints pointinterval 5"
+    format = "every ::1 with linespoints pointinterval #{args[:xtics]}"
 
     File.open("#{args[:output]}.plot", "a") do |out|
+        out.puts ""
+        out.puts "# Header for curves plots"
+        out.puts "set termoption dashed"
+        out.puts ""
         out.puts "plot \\"
 
         args[:files].map { |file|
@@ -140,7 +149,8 @@ def producePlotCurve(args)
 
                 out.puts "\t'#{file}#{args[:inputExtension]}'" +
                     " using 1:#{column} #{format}" +
-                    " #{args[:colors].next()} title '#{title}', \\"
+                    " #{args[:colors].next()}" +
+                    " title '#{title}', \\"
             }
         }
     end
@@ -156,9 +166,12 @@ def producePlotBars(args)
     args[:titles].each { |k, v| titles[k] = v }
 
     File.open("#{args[:output]}.plot", "a") do |out|
+        out.puts ""
+        out.puts "# Header for bars plots"
         out.puts "set style data histogram"
         out.puts "set style histogram cluster gap 1"
         out.puts "set style fill solid border"
+        out.puts ""
         out.puts "plot \\"
 
         args[:files].map { |file|
@@ -179,7 +192,8 @@ def producePlotBars(args)
 
                 out.puts "\t'#{file}#{args[:inputExtension]}'" +
                     " using #{column}:xtic(1)" +
-                    " #{args[:colors].next()} title '#{title}', \\"
+                    " #{args[:colors].next()}" +
+                    " title '#{title}', \\"
             }
         }
     end
@@ -198,9 +212,10 @@ commonArgs = {
         :plotType       => "curve",
         :inputExtension => ".rounds.csv",
         :xlabel         => "Time (\#rounds)",
-        :ylabel         => "CDf dissemination",
+        :ylabel         => "CDF dissemination",
         :xrange         => "[0:10]",
         :yrange         => "[0:100]",
+        :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
     },
@@ -210,7 +225,7 @@ commonArgs = {
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
         :ylabel         => "Latency (\#rounds)",
-        :yrange         => "[0:]",
+        :yrange         => "[0:10]",
         :yFormat        => "%.0f",
     },
 }
