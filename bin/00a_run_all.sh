@@ -45,7 +45,7 @@ shift
 commonOptions="$@"
 
 # Generate all the cfg
-for size in 1 10; do
+for size in 1 10 100; do
     for density in 0.5 0.1 0.01; do
     "${scriptGenerateCfg}" "${pathDir}" "normal"    "n_${size}k_${density}d" ${commonOptions} \
         --nodes $((size*1000)) --density "${density}"

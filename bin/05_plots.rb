@@ -47,6 +47,13 @@ $filesData = {
     "d" => ["Dup", true],
     "h" => ["Hop", true],
 }
+[1, 10, 100].each { |size|
+    [0.5, 0.1, 0.01].each { |density|
+        $filesData["n_#{size}k_#{density}d"] = ["N #{size}k #{density}d", false]
+        $filesData["d_#{size}k_#{density}d"] = ["Dup #{size}k #{density}d", true]
+        $filesData["h_#{size}k_#{density}d"] = ["Hop #{size}k #{density}d", true]
+    }
+}
 
 # Titles suffixes for priority gossip
 $titlesSuffixes = [": P+S", ": P", ": S"]
@@ -186,51 +193,61 @@ def callGNuplot(fileName)
 end
 
 
-dissemination = {
-    :plotType       => "curve",
-    :inputExtension => ".rounds.csv",
-    :xlabel         => "Time (\#rounds)",
-    :ylabel         => "CDf dissemination",
-    :xrange         => "[0:10]",
-    :yrange         => "[0:100]",
-    :ytics          => 10,
-    :yFormat        => "%.0f%%",
+commonArgs = {
+    "dissemination" => {
+        :plotType       => "curve",
+        :inputExtension => ".rounds.csv",
+        :xlabel         => "Time (\#rounds)",
+        :ylabel         => "CDf dissemination",
+        :xrange         => "[0:10]",
+        :yrange         => "[0:100]",
+        :ytics          => 10,
+        :yFormat        => "%.0f%%",
+    },
+
+    "latency" => {
+        :plotType       => "bars",
+        :inputExtension => ".latencies.csv",
+        :xlabel         => "",
+        :ylabel         => "Latency (\#rounds)",
+        :yrange         => "[0:]",
+        :yFormat        => "%.0f",
+    },
 }
 
-latency = {
-    :plotType       => "bars",
-    :inputExtension => ".latencies.csv",
-    :xlabel         => "",
-    :ylabel         => "Latency (\#rounds)",
-    :yrange         => "[0:]",
-    :yFormat        => "%.0f",
+
+[1, 10, 100].each { |size|
+    [0.5, 0.1, 0.01].each { |density|
+        ["dissemination", "latency"].each { | type |
+            suffix = "#{size}k_#{density}d"
+            producePlot({
+                :output => "#{type}_nd_#{suffix}",
+                :files => ["n_#{suffix}", "d_#{suffix}"],
+                }.merge(commonArgs["#{type}"])
+                )
+
+            producePlot({
+                :output => "#{type}_nh_#{suffix}",
+                :files => ["n_#{suffix}", "h_#{suffix}"],
+                }.merge(commonArgs["#{type}"])
+                )
+        }
+    }
 }
 
 
-producePlot({
-    :output => "dissemination_nd",
-    :files => ["n", "d"]
-    }
-    .merge(dissemination)
-    )
+# ["dissemination", "latency"].each { | type |
+#     producePlot({
+#         :output => "#{type}_nd",
+#         :files => ["n", "d"]
+#         }
+#         .merge(commonArgs["#{type}"])
+#         )
 
-producePlot({
-    :output => "latency_nd",
-    :files => ["n", "d"]
-    }
-    .merge(latency)
-    )
-
-producePlot({
-    :output => "dissemination_nh",
-    :files => ["n", "h"]
-    }
-    .merge(dissemination)
-    )
-
-producePlot({
-    :output => "latency_nh",
-    :files => ["n", "h"]
-    }
-    .merge(latency)
-    )
+#     producePlot({
+#         :output => "#{type}_nh",
+#         :files => ["n", "h"]
+#         }
+#         .merge(commonArgs["#{type}"])
+#         )
+# }

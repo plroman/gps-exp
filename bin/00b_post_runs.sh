@@ -1,4 +1,5 @@
 #! /bin/bash
+# Once the runs are over, makes everything necessary to produce the plots
 
 # Global constants and functions
 cd $(dirname "$0")
