@@ -111,7 +111,7 @@ case "${protocol}" in
 esac
 
 # Verify the simulation id value (non empty string and 53 characters max)
-simulationIdMaxLength=$((64-1-${#date}))
+simulationIdMaxLength=64
 if [[ -n "${simulationId}" ]] && [[ "${#simulationId}" -gt "${simulationIdMaxLength}" ]]; then
     error "The given simulation id needs to be between 1 and ${simulationIdMaxLength} characters long"
 fi
