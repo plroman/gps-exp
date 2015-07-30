@@ -33,7 +33,9 @@ function realpath() {
 # Path to the different directories
 dirProject=$(realpath "..")
 dirBin="${dirProject}/bin"
+dirLib="${dirProject}/lib"
 dirResults="${dirProject}/results"
+dirSrc="${dirProject}/src"
 
 # Scripts
 scriptCompile="${dirBin}/compile.sh"

@@ -1,3 +1,9 @@
 #! /bin/bash
+# Compile the simulator
 
-javac -extdirs lib/ src/*/*.java
+# Global constants and functions
+cd $(dirname "$0")
+. global.sh
+cd "${OLDPWD}"
+
+javac -extdirs "${dirLib}"/ "${dirSrc}"/*/*.java

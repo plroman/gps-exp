@@ -44,18 +44,27 @@ if [[ ! -d "${pathDir}" ]]; then
     error "The given directory needs to be an existing directory: ${pathDir}"
 fi
 
-# For every config file, merge the outputs, create the latency csv and move
-# every output of the runs (.out.* and .err.*) to the trash
-pathTrash="${pathDir}/trash"
-mkdir -p "${pathTrash}"  || error "Could not create ${pathTrash}"
+# For every config file, merge the outputs and create the latency csv
 for cfg in "${pathDir}"/*.cfg; do
     simulationId=$(basename "${cfg}" .cfg)
     "${scriptMerge}" "${pathDir}/${simulationId}".out.*
-    mv "${pathDir}/${simulationId}".out.* "${pathDir}/${simulationId}".err.* "${pathTrash}/"
     "${scriptLatencies}" "${pathDir}/${simulationId}.rounds.csv"
 done
 
-echo "Created a trash in ${pathTrash} containing all .out.* and .err.*"
-
 # Create all the plots
 "${scriptPlots}" "${pathDir}"
+
+# Clean the directory by only letting the pdfs in it, move the rest to subdirs
+# Output of the runs (*.out.*, *.err.*) -> trash
+# Everything else but the pdfs (.cfg, .csv, .plot) -> data
+pathData="${pathDir}/data"
+pathTrash="${pathDir}/trash"
+mkdir -p "${pathData}"   || error "Could not create ${pathData}"
+mkdir -p "${pathTrash}"  || error "Could not create ${pathTrash}"
+
+mv "${pathDir}"/*.{cfg,csv,plot} "${pathData}"/
+mv "${pathDir}"/*.{out,err}.*    "${pathTrash}"/
+
+echo "=="
+echo "${pathData} contains *.cfg, *.csv, *.plot"
+echo "${pathTrash} contains *.out.*, *.err.*"

@@ -42,20 +42,6 @@ set border linewidth 0.3
 set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
-# Map file name -> title
-$filesData = {
-    "n" => ["N", false],
-    "d" => ["Dup", true],
-    "h" => ["Hop", true],
-}
-[1, 10, 100].each { |size|
-    [0.5, 0.1, 0.01].each { |density|
-        $filesData["n_#{size}k_#{density}d"] = ["N #{size}k #{density}d", false]
-        $filesData["d_#{size}k_#{density}d"] = ["Dup #{size}k #{density}d", true]
-        $filesData["h_#{size}k_#{density}d"] = ["Hop #{size}k #{density}d", true]
-    }
-}
-
 # Titles suffixes for priority gossip
 $titlesSuffixes = [": P+S", ": P", ": S"]
 
@@ -70,6 +56,7 @@ class << $colors
     end
 end
 
+
 # Common code to both other functions, parse the args and ouputs common headers
 def producePlot(userArgs)
     # Default values for args
@@ -77,7 +64,7 @@ def producePlot(userArgs)
         :plotType       => "",
         :inputExtension => "",
         :output         => "graph",
-        :keyPlace       => "left top",
+        :keyPlace       => "left top reverse Left",
         :files          => [],
         :titles         => {},
         :colors         => $colors,
@@ -108,7 +95,7 @@ def producePlot(userArgs)
         out.puts "set ytics    #{args[:ytics]}"
     end
 
-    if args[:plotType] == 'curve' then
+    if args[:plotType] == 'curves' then
         producePlotCurves(args)
     else
         producePlotBars(args)
@@ -207,9 +194,10 @@ def callGNuplot(fileName)
 end
 
 
-commonArgs = {
+# Common args between plots of the same type
+$commonArgs = {
     "dissemination" => {
-        :plotType       => "curve",
+        :plotType       => "curves",
         :inputExtension => ".rounds.csv",
         :xlabel         => "Time (\#rounds)",
         :ylabel         => "CDF dissemination",
@@ -220,7 +208,7 @@ commonArgs = {
         :yFormat        => "%.0f%%",
     },
 
-    "latency" => {
+    "latencies" => {
         :plotType       => "bars",
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
@@ -230,39 +218,59 @@ commonArgs = {
     },
 }
 
-
+# Map file name -> title
+$filesData = {
+    "n" => ["N", false],
+    "d" => ["Dup", true],
+    "h" => ["Hop", true],
+}
 [1, 10, 100].each { |size|
     [0.5, 0.1, 0.01].each { |density|
-        ["dissemination", "latency"].each { | type |
-            suffix = "#{size}k_#{density}d"
-            producePlot({
-                :output => "#{type}_nd_#{suffix}",
-                :files => ["n_#{suffix}", "d_#{suffix}"],
-                }.merge(commonArgs["#{type}"])
-                )
-
-            producePlot({
-                :output => "#{type}_nh_#{suffix}",
-                :files => ["n_#{suffix}", "h_#{suffix}"],
-                }.merge(commonArgs["#{type}"])
-                )
-        }
+        suffix1 = "#{size}k_#{density}d"
+        suffix2 = "#{size}k #{density}d"
+        $filesData["n_#{suffix1}"] = ["#{suffix2} N", false]
+        $filesData["d_#{suffix1}"] = ["#{suffix2} Dup", true]
+        $filesData["h_#{suffix1}"] = ["#{suffix2} Hop", true]
     }
 }
 
+def plotAll()
+    [1, 10, 100].each { |size|
+        [0.5, 0.1, 0.01].each { |density|
+            ["dissemination", "latencies"].each { |type|
+                suffix = "#{size}k_#{density}d"
+                producePlot({
+                    :output => "#{type}_nd_#{suffix}",
+                    :files => ["n_#{suffix}", "d_#{suffix}"],
+                    }.merge($commonArgs["#{type}"])
+                    )
 
-# ["dissemination", "latency"].each { | type |
-#     producePlot({
-#         :output => "#{type}_nd",
-#         :files => ["n", "d"]
-#         }
-#         .merge(commonArgs["#{type}"])
-#         )
+                producePlot({
+                    :output => "#{type}_nh_#{suffix}",
+                    :files => ["n_#{suffix}", "h_#{suffix}"],
+                    }.merge($commonArgs["#{type}"])
+                    )
+            }
+        }
+    }
+end
+plotAll()
 
-#     producePlot({
-#         :output => "#{type}_nh",
-#         :files => ["n", "h"]
-#         }
-#         .merge(commonArgs["#{type}"])
-#         )
-# }
+def plotDebug()
+    ["dissemination", "latencies"].each { |type|
+        producePlot({
+            :output => "#{type}_nd",
+            :files => ["n", "d"]
+            }
+            .merge($commonArgs["#{type}"])
+            )
+
+        producePlot({
+            :output => "#{type}_nh",
+            :files => ["n", "h"]
+            }
+            .merge($commonArgs["#{type}"])
+            )
+    }
+end
+# plotDebug()
