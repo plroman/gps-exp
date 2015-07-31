@@ -1,7 +1,6 @@
 #! /bin/bash
 # Generate a config file to perform one simulation under the given parameters
 
-# TODO: default threshold could be the 1 + log(density*size)
 # TODO: think about default values in general
 # TODO: add the default value in usage?
 
@@ -25,8 +24,8 @@ alpha=0
 beta=${alpha}
 density=0.1
 fanout=10
-hopThreshold1=2
-hopThreshold2=5
+hopThreshold1=willBeFilled
+hopThreshold2=willBeFilled
 useTags=true
 #####
 
@@ -69,10 +68,12 @@ Simulation options:
         number of nodes receiving a message at each retransmission
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
-        X < threshold1 < Y < threshold2 < Z
+        X < hopThreshold1 < Y < hopThreshold2 < Z
         when a message hop equals X, the message is gossiped to P nodes
                                   Y,                            P nodes and S nodes
                                   Z,                            S nodes
+        default: hopThreshold1 = ceil(log(nodes * density) / log(fanout))
+                 hopThreshold2 = hopThreshold1 + 1
     --notags
         desactivate the tags when using priority gossip with duplicates\
 "
@@ -154,6 +155,19 @@ case "${protocol}" in
     ngossip)               rps="nrps";;
     pgossipdup|pgossiphop) rps="prps";;
 esac
+
+# Set the default hop thresholds
+# hopThreshold1 = ceil(log(nodes * density) / log(fanout))
+# hopThreshold2 = hopThreshold1 + 1
+if [[ "${hopThreshold1}" == "willBeFilled" ]]; then
+    hopThreshold1=$(awk -M "BEGIN{ \
+        out = log(${nodes} * ${density}) / log(${fanout}); \
+        ROUNDMODE=\"u\"; OFMT=\"%.0f\"; print out}")
+fi
+
+if [[ "${hopThreshold2}" == "willBeFilled" ]]; then
+    hopThreshold2=$((hopThreshold1+1))
+fi
 
 # Generate the config file path and verify that it doesn't exist
 pathConfig="${pathDir}/${simulationId}.cfg"
