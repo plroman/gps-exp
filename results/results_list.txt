@@ -1,5 +1,23 @@
-001 2015-07-30
+001_firsts
     - first latencies and dissemination plots for dup/normal and hop/normal
       for different densities (0.01 0.1 0.5) and different number of nodes
       (1k 10k 100k)
-    - expected results for dup, and threshold needs to be fixed for hop
+    - expected results for dup, and thresholds need to be fixed for hop
+
+002_hop_equals_log_ceil_plus_one
+003_hop_equals_log_floor_plus_one
+004_hop_equals_log_ceil_plus_two
+005_hop_equals_log_floor_plus_two
+006_hop_strict_log_ceil_plus_one
+007_hop_strict_log_floor_plus_one
+008_hop_strict_log_ceil_plus_two
+009_hop_strict_log_floor_plus_two
+    - try thresholds values for the pgossiphop based on the log of the number
+      of primary nodes
+    - equals/strict: msg.hop <= threshold or msg.hop < threshold
+      ceil/floor: threshold1 = value of the log rounded up/down
+      plus one/plus two: threshold2 = threshold1 + 1 / + 2
+    - strict is better
+      ceil and floor perform the same, ceil seems more natural
+      +1/+2 doesn't make a difference, +1 is enough then, don't need +2
+    - conclusion: threshold1 = ceil(log(primaries)), threshold2 = threshold1 + 1
