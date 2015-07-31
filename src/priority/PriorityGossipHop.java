@@ -68,10 +68,10 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
 
         // Disseminate the message
         addSelfToMsgPath(msg);
-        if (msg.getHop() <= hopThreshold1) {
+        if (msg.getHop() < hopThreshold1) {
             // Send to primary if new message
             gossip(msg, getNeighboursP());
-        } else if (msg.getHop() <= hopThreshold2) {
+        } else if (msg.getHop() < hopThreshold2) {
             // Send to primary & secondary if older message
             gossip(msg, neighboursPS);
         } else {
