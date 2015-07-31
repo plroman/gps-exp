@@ -2,8 +2,6 @@
 # Create the .plot and .pdf of all the graphs from the csv contained in the
 # given directory
 
-# TODO: test if given directory exists and is a directory?
-
 def usage
     message = "
 Usage: %s <directory>
@@ -28,8 +26,12 @@ if ARGV.length < 1 or ["-h", "--help", "help"].include? ARGV[0]
     usage()
 end
 
-# Change to the given directory to find the rest of the paths
+# Change to the given directory, if it exists, to find the rest of the paths
 $dir = ARGV[0]
+if not Dir.exists?($dir)
+    STDERR.puts "Missing directory: '#{$dir}'"
+    exit 2
+end
 Dir.chdir($dir)
 
 # The common static header for all the plots
@@ -80,6 +82,17 @@ def producePlot(userArgs)
     userArgs.each { |k, v| args[k] = v } # overwriting default args
     args[:colors].color = args[:colorStart]
 
+    # If one of the file doesn't exist, abort the production of this plot
+    args[:files].map { |file|
+        if not File.exists?(file)
+            STDERR.puts "Missing file: '#{file}#{args[:inputExtension]}'"
+            STDERR.puts "Abort plot:   '#{args[:output]}.plot'"
+            STDERR.puts ""
+            return
+        end
+    }
+
+    # Add the common header to the .plot file
     File.open("#{args[:output]}.plot", "w") do |out|
         out.puts $header
         out.puts ""
