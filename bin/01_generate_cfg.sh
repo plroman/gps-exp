@@ -1,13 +1,11 @@
 #! /bin/bash
 # Generate a config file to perform one simulation under the given parameters
 
-# TODO: think about default values in general
-# TODO: add the default value in usage?
-
 # Global constants and functions
 cd $(dirname "$0")
 . global.sh
 cd "${OLDPWD}"
+
 
 ##### Config options
 simulationId=willBeFilled
@@ -50,22 +48,31 @@ Script options:
 Simulation options:
     --nodes INTEGER
         number of nodes in the network
+        default: 1000
     --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
+        default: 20
     --latency INTEGER
         latency between two nodes
+        default: 1
     --step INTEGER
         number of rounds between two activations of each control class
+        default: 1
     --stepRps INTEGER
         number of rounds between two activations of the Random Peer Sampler
+        default: step * 10
     --alpha INTEGER
         number of S nodes included in the P neighbourhoods (diversity mechanism)
+        default: 0
     --beta INTEGER
         number of P nodes included in the S neighbourhoods (diversity mechanism)
+        default: alpha
     --density FLOAT
         ratio of primary nodes (ex: 0.1 = 10% of primary nodes)
+        default: 0.1
     --fanout INTEGER
         number of nodes receiving a message at each retransmission
+        default: 10
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
         X < hopThreshold1 < Y < hopThreshold2 < Z
