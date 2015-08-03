@@ -9,6 +9,8 @@ import peersim.core.Control;
 import peersim.core.Network;
 import priority.PriorityGossipAbstract;
 
+// TODO: remove percentageSent? (always the same as percentageReceived)
+
 public class RoundStats implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
@@ -116,8 +118,6 @@ public class RoundStats implements Control {
         double ratioMessagesPerInfectionAll =
                 ratioMessagesPerInfectionPrimary * density
                 + ratioMessagesPerInfectionSecondary * (1-density);
-
-        // TODO: bug? percentageSent is always the same as percentageReceived
 
         // Print the round data as a csv line
         System.out.println(Global.format("%02d,"

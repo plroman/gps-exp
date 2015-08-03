@@ -7,6 +7,8 @@ import java.util.List;
 import peersim.core.Node;
 
 public class Message {
+    private static final String tags[] =
+        {"TAG_NONE", "TAG_TO_PRIMARY", "TAG_TO_SECONDARY"};
     public static final int TAG_NONE = 0;
     public static final int TAG_TO_PRIMARY = 1;
     public static final int TAG_TO_SECONDARY = 2;
@@ -50,9 +52,9 @@ public class Message {
     @Override
     public String toString() {
         String out = Global.format("(source: %d,\tsender: %d,"
-                + "\tid: %d,\thop:%d,\ttag:%d)",
+                + "\tid: %d,\thop:%d,\ttag:%s)",
                 getSource().getID(), getLastSender().getID(),
-                getMessageId(), getHop(), getTag());
+                getMessageId(), getHop(), getTagString(getTag()));
 
         return out;
     }
@@ -115,6 +117,11 @@ public class Message {
 
     public void setTag(int tag) {
         this.tag = tag;
+    }
+
+    // Get the tag name from it's integer value
+    public String getTagString(int tag) {
+        return tags[tag];
     }
 
 }

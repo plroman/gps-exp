@@ -9,6 +9,7 @@ import others.MessageContent;
 import others.Message;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
+import peersim.core.CommonState;
 import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
@@ -75,11 +76,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
 
     // Redefine clone() to have no compilation error
     @Override
-    public Object clone() {
-        String msg = "clone() should not be called. It must be redefined in the"
-                + " children classes?";
-        throw new RuntimeException(msg);
-    }
+    public abstract Object clone();
 
     /*
      * Factories
@@ -105,6 +102,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
             init(node, protocolId);
         }
     }
+
+    // On receive
+    @Override
+    public abstract void processEvent(Node node, int protocolId, Object event);
 
     /*
      * Private/Protected methods
@@ -178,11 +179,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol{
         // NOTE: comment to debug
         if (true) return;
 
-        String out = "\t" + self.getID() + "\t<- " + msg;
+        String out = "\tRound: " + CommonState.getIntTime() +
+                "\t" + self.getID() + "\t<- " + msg;
 
         if (this instanceof PriorityGossipAbstract) {
             PriorityGossipAbstract pga = (PriorityGossipAbstract) this;
-            out += "\t" + ((pga.isPrimary())? "primary":"secondary");
+            out += "\t" + ((pga.isPrimary())? "isPrimary":"isSecondary");
         }
 
         System.out.println(out);
