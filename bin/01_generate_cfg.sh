@@ -167,9 +167,11 @@ esac
 # hopThreshold1 = ceil(log(nodes * density) / log(fanout))
 # hopThreshold2 = hopThreshold1 + 1
 if [[ "${hopThreshold1}" == "willBeFilled" ]]; then
-    hopThreshold1=$(awk -M "BEGIN{ \
+    hopThreshold1=$(awk -v OFMT="%.0f" \
+        "function ceil(x) {return (x % 1) ? int(x) + 1 : x}
+        BEGIN{ \
         out = log(${nodes} * ${density}) / log(${fanout}); \
-        ROUNDMODE=\"u\"; OFMT=\"%.0f\"; print out}")
+        print ceil(out)}")
 fi
 
 if [[ "${hopThreshold2}" == "willBeFilled" ]]; then
