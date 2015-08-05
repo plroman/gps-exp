@@ -238,12 +238,13 @@ $filesData = {
     "h" => ["Hop", true],
 }
 [1, 10, 100].each { |size|
+    suffixN = "#{size}k"
+    $filesData["n_#{suffixN}"] = ["#{suffixN} N", false]
+
     [0.5, 0.1, 0.01].each { |density|
-        suffix1 = "#{size}k_#{density}d"
-        suffix2 = "#{size}k #{density}d"
-        $filesData["n_#{suffix1}"] = ["#{suffix2} N", false]
-        $filesData["d_#{suffix1}"] = ["#{suffix2} Dup", true]
-        $filesData["h_#{suffix1}"] = ["#{suffix2} Hop", true]
+        suffixP = "#{size}k_#{density}d"
+        $filesData["d_#{suffixP}"] = ["#{suffixP} Dup", true]
+        $filesData["h_#{suffixP}"] = ["#{suffixP} Hop", true]
     }
 }
 
@@ -251,16 +252,17 @@ def plotAll()
     [1, 10, 100].each { |size|
         [0.5, 0.1, 0.01].each { |density|
             ["dissemination", "latencies"].each { |type|
-                suffix = "#{size}k_#{density}d"
+                suffixN = "#{size}k"
+                suffixP = "#{size}k_#{density}d"
                 producePlot({
-                    :output => "#{type}_nd_#{suffix}",
-                    :files => ["n_#{suffix}", "d_#{suffix}"],
+                    :output => "#{type}_nd_#{suffixP}",
+                    :files => ["n_#{suffixN}", "d_#{suffixP}"],
                     }.merge($commonArgs["#{type}"])
                     )
 
                 producePlot({
-                    :output => "#{type}_nh_#{suffix}",
-                    :files => ["n_#{suffix}", "h_#{suffix}"],
+                    :output => "#{type}_nh_#{suffixP}",
+                    :files => ["n_#{suffixN}", "h_#{suffixP}"],
                     }.merge($commonArgs["#{type}"])
                     )
             }
