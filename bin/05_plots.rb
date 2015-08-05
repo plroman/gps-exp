@@ -84,7 +84,7 @@ def producePlot(userArgs)
 
     # If one of the file doesn't exist, abort the production of this plot
     args[:files].map { |file|
-        if not File.exists?(file)
+        if not File.exists?("#{file}#{args[:inputExtension]}")
             STDERR.puts "Missing file: '#{file}#{args[:inputExtension]}'"
             STDERR.puts "Abort plot:   '#{args[:output]}.plot'"
             STDERR.puts ""
