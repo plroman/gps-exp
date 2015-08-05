@@ -10,18 +10,14 @@ public class ReliableTransport implements Transport {
     private static final String PAR_LATENCY = "latency";
     private final int latency;
 
-    private long messageCounter;
-
 
     public ReliableTransport(String prefix) {
         this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
-        this.messageCounter = 0;
     }
 
     // Constructor by copy
     public ReliableTransport(ReliableTransport dolly) {
         this.latency = dolly.latency;
-        this.messageCounter = dolly.messageCounter;
     }
 
     // Redefine clone() to have proper collection cloning and no exception
@@ -31,20 +27,11 @@ public class ReliableTransport implements Transport {
     }
 
     /*
-     * Getters & setters
-     */
-
-    public long getMessageCounter() {
-        return messageCounter;
-    }
-
-    /*
      * Implementation of interfaces
      */
 
     @Override
     public void send(Node src, Node dest, Object msg, int pid) {
-        messageCounter++;
         EDSimulator.add(latency, msg, dest, pid);
     }
 
