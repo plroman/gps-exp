@@ -29,3 +29,11 @@
       smallest density the best, and latency(S) = latency(N) + 1
     - pgossiphop also with the difference that it does not always hit 99%
     - simulations took ~2-3 minutes each
+
+011_proportional_fanouts
+    - as seen in hierarchical gossip [Kermarrec 2003], we achieve 100%
+      dissemination by doing fanout = log2(nodes)
+    - {nodes, fanout} = (1k, 10) (10k, 13) (100k, 17) (1000k, 20)
+    - indeed it achieves 100% dissemination for 1000k nodes, compared to
+      99% with a fanout of 10
+    - simulations took 4-5 minutes each on a server
