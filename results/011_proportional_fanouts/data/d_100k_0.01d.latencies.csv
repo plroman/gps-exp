@@ -1,0 +1,5 @@
+Latency,P+S,P,S
+First node,02,02,06
+50% nodes,10,06,10
+90% nodes,12,08,12
+99% nodes,12,08,12
