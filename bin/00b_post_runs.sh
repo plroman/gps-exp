@@ -56,7 +56,7 @@ done
 
 # Clean the directory by only letting the pdfs in it, move the rest to subdirs
 # Output of the runs (*.out.*, *.err.*) -> trash
-# Everything else but the pdfs (.cfg, .csv, .plot) -> data
+# Everything else but the .pdf (.cfg, .csv, .plot) -> data
 pathData="${pathDir}/data"
 pathTrash="${pathDir}/trash"
 mkdir -p "${pathData}"   || error "Could not create ${pathData}"

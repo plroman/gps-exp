@@ -13,7 +13,7 @@ import sys
 
 # Horizontal and vertical headers of the generated csv file
 X          = ['First node', '50% nodes', '90% nodes', '99% nodes']
-Y_NORMAL   = ['Latency', 'N']
+Y_NORMAL   = ['Latency', 'Norm']
 Y_PRIORITY = ['Latency', 'P+S', 'P', 'S']
 
 
