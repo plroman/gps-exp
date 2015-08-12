@@ -48,7 +48,6 @@ fi
 for cfg in "${pathDir}"/*.cfg; do
     simulationId=$(basename "${cfg}" .cfg)
     "${scriptMerge}" "${pathDir}/${simulationId}".out.*
-    "${scriptLatencies}" "${pathDir}/${simulationId}.rounds.csv"
 done
 
 # Create all the plots
