@@ -1,0 +1,7 @@
+Installation
+=============
+The peersim libraries are in lib/, nothing more needed for java
+
+A python script requires a library (installable via pip):
+- pandas
+http://pandas.pydata.org/pandas-docs/stable/install.html#installing-pandas
