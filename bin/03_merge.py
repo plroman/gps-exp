@@ -40,7 +40,7 @@ def dataFrameWithLowestRounds(columnInput, columnOutput):
     checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 50])
     checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 90])
     checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 99])
-    return pd.DataFrame(out, index=INDEX_LIST, columns=[columnOutput])
+    return pd.DataFrame(out, index = INDEX_LIST, columns = [columnOutput])
 
 # Append empty string if the dataframe if empty
 def checkEmptyDataFrame(out, df):

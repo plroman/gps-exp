@@ -207,6 +207,9 @@ def callGNuplot(fileName)
 end
 
 
+# Map file name -> [title, isPriority]
+$filesData = {}
+
 # Common args between plots of the same type
 $commonArgs = {
     "dissemination" => {
@@ -231,29 +234,18 @@ $commonArgs = {
     },
 }
 
-# Map file name -> title
-$filesData = {
-    "n" => ["N", false],
-    "d" => ["Dup", true],
-    "h" => ["Hop", true],
-}
-[1, 10, 100].each { |size|
-    suffixN = "#{size}k"
-    $filesData["n_#{suffixN}"] = ["#{suffixN} N", false]
-
-    [0.5, 0.1, 0.01].each { |density|
-        suffixP = "#{size}k_#{density}d"
-        $filesData["d_#{suffixP}"] = ["#{suffixP} Dup", true]
-        $filesData["h_#{suffixP}"] = ["#{suffixP} Hop", true]
-    }
-}
 
 def plotAll()
-    [1, 10, 100].each { |size|
-        [0.5, 0.1, 0.01].each { |density|
-            ["dissemination", "latencies"].each { |type|
-                suffixN = "#{size}k"
+    ["dissemination", "latencies"].each { |type|
+        [1, 10, 100, 1000].each { |size|
+            suffixN = "#{size}k"
+            $filesData["n_#{suffixN}"] = ["#{suffixN} Norm", false]
+
+            [0.5, 0.1, 0.01].each { |density|
                 suffixP = "#{size}k_#{density}d"
+                $filesData["d_#{suffixP}"] = ["#{suffixP} Dup", true]
+                $filesData["h_#{suffixP}"] = ["#{suffixP} Hop", true]
+
                 producePlot({
                     :output => "#{type}_nd_#{suffixP}",
                     :files => ["n_#{suffixN}", "d_#{suffixP}"],
@@ -272,6 +264,10 @@ end
 plotAll()
 
 def plotDebug()
+    $filesData["n"] = ["Norm", false]
+    $filesData["d"] = ["Dup", true]
+    $filesData["h"] = ["Hop", true]
+
     ["dissemination", "latencies"].each { |type|
         producePlot({
             :output => "#{type}_nd",
