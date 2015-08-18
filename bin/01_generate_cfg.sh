@@ -194,7 +194,6 @@ cat >> "${pathConfig}" <<EOF
 #######################################
 include.control                     ${rps} stats
 
-#random.seed                         1234567890
 simulation.endtime                  ${endTime}
 network.size                        ${nodes}
 
