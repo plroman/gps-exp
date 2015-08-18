@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 
 
-# Index list for the dataframe
-INDEX_LIST = ["First node", "50% nodes", "90% nodes", "99% nodes"]
+# Index list for the latency dataframe
+INDEX_LIST = ["First node", "50% nodes", "99% nodes"]
 
 
 def usage():
@@ -38,7 +38,6 @@ def dataFrameWithLowestRounds(df, columnInput, columnOutput):
     out = []
     checkEmptyDataFrame(out, df[df[columnInput] >   0])
     checkEmptyDataFrame(out, df[df[columnInput] >= 50])
-    checkEmptyDataFrame(out, df[df[columnInput] >= 90])
     checkEmptyDataFrame(out, df[df[columnInput] >= 99])
     return pd.DataFrame(out, index = INDEX_LIST, columns = [columnOutput])
 
