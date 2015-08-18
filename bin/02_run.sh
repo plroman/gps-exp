@@ -10,7 +10,7 @@ cd "${OLDPWD}"
 ##### Script options
 compile=false
 foreground=false
-runs=10
+runs=25
 start=1
 #####
 
@@ -29,13 +29,17 @@ Script options:
         display this message
     -c, --compile
         compile the simulator
+        default: false
     -f, --foreground
         run the job in foreground (while still logging the output)
+        default: false
     --runs INTEGER
         number of times the simulator has to be run
+        default: 25
     --start INTEGER
         identifier of the first run, can be useful if launching runs in
         several steps (not all at once)\
+        default: 1
 "
 
     echo "${message}" >&2
