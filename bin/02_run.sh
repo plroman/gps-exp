@@ -11,6 +11,7 @@ cd "${OLDPWD}"
 compile=false
 foreground=false
 runs=10
+start=1
 #####
 
 
@@ -31,7 +32,10 @@ Script options:
     -f, --foreground
         run the job in foreground (while still logging the output)
     --runs INTEGER
-        number of times the simulator has to be run\
+        number of times the simulator has to be run
+    --start INTEGER
+        identifier of the first run, can be useful if launching runs in
+        several steps (not all at once)\
 "
 
     echo "${message}" >&2
@@ -63,6 +67,7 @@ while [[ "$#" != 0 ]] ; do
     case "$1" in
         # Script options
         --runs)          runs="$2";        shift 1;;
+        --start)         start="$2";       shift 1;;
         -c|--compile)    compile=true             ;;
         -f|--foreground) foreground=true          ;;
         -h|--help)
@@ -101,12 +106,15 @@ fileNameConfig=$(basename "${pathConfig}")
 fileNameLogRoot=$(basename "${pathConfig}" .cfg)
 pathLogRoot=$(dirname "${pathConfig}")/"${fileNameLogRoot}"
 
+# Compute the last run identifier
+end=$((start+runs-1))
+
 # Run the simulator and display the log file path
 if [[ "${foreground}" == "true" ]] ; then
     echo "Starting job(s), resulting log files: ${pathLogRoot}.out.*, ${pathLogRoot}.err.*"
     echo "=========="
 
-    for run in $(seq -f '%03.f' 1 "${runs}"); do
+    for run in $(seq -f '%03.f' ${start} "${end}"); do
         { { time java peersim.Simulator "${fileNameConfig}"; } \
              > >(tee -a "${fileNameLogRoot}.out.${run}"); } \
             2> >(tee -a "${fileNameLogRoot}.err.${run}")
@@ -114,7 +122,7 @@ if [[ "${foreground}" == "true" ]] ; then
 else
     echo "Starting job(s), resulting log files: ${pathLogRoot}.out.*, ${pathLogRoot}.err.*"
     echo "tail -f ${pathLogRoot}.err.*"
-    for run in $(seq -f '%03.f' 1 "${runs}"); do
+    for run in $(seq -f '%03.f' ${start} "${end}"); do
         { time java peersim.Simulator "${fileNameConfig}"; } \
              >> "${fileNameLogRoot}.out.${run}" \
             2>> "${fileNameLogRoot}.err.${run}" &
