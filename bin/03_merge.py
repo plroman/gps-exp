@@ -34,12 +34,12 @@ Script options:
     sys.exit(2)
 
 # Return a dataframe with the latencies for one column of the csv
-def dataFrameWithLowestRounds(columnInput, columnOutput):
+def dataFrameWithLowestRounds(df, columnInput, columnOutput):
     out = []
-    checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >   0])
-    checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 50])
-    checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 90])
-    checkEmptyDataFrame(out, dfAgg[dfAgg[columnInput] >= 99])
+    checkEmptyDataFrame(out, df[df[columnInput] >   0])
+    checkEmptyDataFrame(out, df[df[columnInput] >= 50])
+    checkEmptyDataFrame(out, df[df[columnInput] >= 90])
+    checkEmptyDataFrame(out, df[df[columnInput] >= 99])
     return pd.DataFrame(out, index = INDEX_LIST, columns = [columnOutput])
 
 # Append empty string if the dataframe if empty
@@ -48,6 +48,13 @@ def checkEmptyDataFrame(out, df):
         out.append("")
     else:
         out.append(df.head(1).index[0])
+
+# Compute the mean of the given array and tolerates empty values
+def meanAcceptingEmpty(a):
+    for v in a:
+        if v == "":
+            return ""
+    return np.mean(a)
 
 
 # First check if only the help is asked
@@ -61,22 +68,25 @@ latenciesFileName = re.sub('\.rounds\.csv', '.latencies.csv', mergedFileName)
 
 # Load all the input files into one big dataframe, and merge them to have one
 # averaged file containing the rounds data
-dfList = [pd.read_csv(file) for file in inputFileNames]
-dfConcat = pd.concat(dfList)
-dfGrouped = dfConcat.groupby("round")
-dfAgg = dfGrouped.aggregate(np.average)
+dfListInput = [pd.read_csv(file) for file in inputFileNames]
+dfGrouped = pd.concat(dfListInput).groupby("round")
+dfAgg = dfGrouped.aggregate(np.mean)
 
-# Prepare the field for the insertions: create a dataframe with indexes only
-dfLat = pd.DataFrame(index = INDEX_LIST)
+# Fill the latencies dataframe, get the latencies for each simulation run,
+# and average them
+dfListLat = []
 isPrimaryGossip = (dfAgg.loc[0, "nodesS"] != 0)
+for df in dfListInput:
+    dfTmp = pd.DataFrame(index=INDEX_LIST)
+    if isPrimaryGossip:
+        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecv", "P+S"))
+        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecvP", "P"))
+        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecvS", "S"))
+    else:
+        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecv", "Norm"))
+    dfListLat.append(dfTmp)
 
-# Fill the latencies dataframe
-if isPrimaryGossip:
-    dfLat = dfLat.join(dataFrameWithLowestRounds("nodesRecv", "P+S"))
-    dfLat = dfLat.join(dataFrameWithLowestRounds("nodesRecvP", "P"))
-    dfLat = dfLat.join(dataFrameWithLowestRounds("nodesRecvS", "S"))
-else:
-    dfLat = dfLat.join(dataFrameWithLowestRounds("nodesRecv", "Norm"))
+dfLat = pd.concat(dfListLat).groupby(level=0, sort=False).aggregate(meanAcceptingEmpty)
 
 # Write the dataframes to the csv files
 dfAgg.to_csv(mergedFileName)
