@@ -34,12 +34,12 @@ Script options:
     sys.exit(2)
 
 # Return a dataframe with the latencies for one column of the csv
-def dataFrameWithLowestRounds(df, columnInput, columnOutput):
+def dataFrameWithLowestRounds(df, column):
     out = []
-    checkEmptyDataFrame(out, df[df[columnInput] >   0])
-    checkEmptyDataFrame(out, df[df[columnInput] >= 50])
-    checkEmptyDataFrame(out, df[df[columnInput] >= 99])
-    return pd.DataFrame(out, index = INDEX_LIST, columns = [columnOutput])
+    checkEmptyDataFrame(out, df[df[column] >   0])
+    checkEmptyDataFrame(out, df[df[column] >= 50])
+    checkEmptyDataFrame(out, df[df[column] >= 99])
+    return pd.DataFrame(out, index = INDEX_LIST, columns = [column])
 
 # Append empty string if the dataframe if empty
 def checkEmptyDataFrame(out, df):
@@ -62,35 +62,62 @@ if len(sys.argv) == 1 or sys.argv[1] in ["-h", "--help", "help"]:
 
 # Compute the output filenames from the first input file
 inputFileNames = sys.argv[1:]
-mergedFileName = re.sub('\.out\.[0-9]+', '.rounds.csv', inputFileNames[0])
-latenciesFileName = re.sub('\.rounds\.csv', '.latencies.csv', mergedFileName)
+mergedFileName = re.sub('\.out\.[0-9]+', '.merged.csv', inputFileNames[0])
+disseminationFileName = re.sub('\.merged\.csv', '.dissemination.csv', mergedFileName)
+latenciesFileName = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
 
 # Load all the input files into one big dataframe, and merge them to have one
 # averaged file containing the rounds data
 dfListInput = [pd.read_csv(file) for file in inputFileNames]
 dfGrouped = pd.concat(dfListInput).groupby("round")
-dfAgg = dfGrouped.aggregate(np.mean)
+dfMerged = dfGrouped.aggregate(np.mean)
 
-# Fill the latencies dataframe, get the latencies for each simulation run,
-# and average them
+# Extract different columns if it's a normal/priority gossip
+isPrimaryGossip = (dfMerged.loc[0, "nodesS"] != 0)
+columsNames = [("nodesRecv", "Norm")]
+if isPrimaryGossip:
+    columsNames = [("nodesRecv", "P+S"), ("nodesRecvP", "P"), ("nodesRecvS", "S")]
+
+# Create the dataframe needed for the dissemination CDF plot with means and
+# standard deviations
+dfDiss = pd.DataFrame(index = dfMerged.index)
+for column, name in columsNames:
+    mean = dfGrouped.mean().loc[:, column]
+    mean.name = name + " mean"
+    dfDiss = dfDiss.join(mean)
+
+    std = dfGrouped.std().loc[:, column]
+    std.name = name + " std"
+    dfDiss = dfDiss.join(std)
+
+# Fill the grouped latencies dataframe, get the latencies for each run
 dfListLat = []
-isPrimaryGossip = (dfAgg.loc[0, "nodesS"] != 0)
 for df in dfListInput:
-    dfTmp = pd.DataFrame(index=INDEX_LIST)
-    if isPrimaryGossip:
-        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecv", "P+S"))
-        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecvP", "P"))
-        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecvS", "S"))
-    else:
-        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, "nodesRecv", "Norm"))
+    dfTmp = pd.DataFrame(index = INDEX_LIST)
+    for column, name in columsNames:
+        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, column))
     dfListLat.append(dfTmp)
+dfLatGrouped = pd.concat(dfListLat).groupby(level = 0, sort = False)
 
-dfLat = pd.concat(dfListLat).groupby(level=0, sort=False).aggregate(meanAcceptingEmpty)
+# TODO: function with this chunk of duplicated code
+# Create the dataframe needed for the latencies plot weth means and standard
+# deviations
+dfLat = pd.DataFrame(index = INDEX_LIST)
+for column, name in columsNames:
+    mean = dfLatGrouped.mean().loc[:, column]
+    mean.name = name + " mean"
+    dfLat = dfLat.join(mean)
+
+    std = dfLatGrouped.std().loc[:, column]
+    std.name = name + " std"
+    dfLat = dfLat.join(std)
 
 # Write the dataframes to the csv files
-dfAgg.to_csv(mergedFileName)
+dfMerged.to_csv(mergedFileName)
+dfDiss.to_csv(disseminationFileName)
 dfLat.to_csv(latenciesFileName)
 
 print('Generated ' + mergedFileName)
+print('Generated ' + disseminationFileName)
 print('Generated ' + latenciesFileName)
 sys.exit(0)
