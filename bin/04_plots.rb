@@ -41,7 +41,6 @@ set terminal pdf linewidth 5 size 6,4 font ',18'
 set datafile separator \",\"
 set pointsize 0.9
 set border linewidth 0.3
-set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Titles suffixes for priority gossip
@@ -54,6 +53,9 @@ class << $colors
     attr_accessor :color
     def next()
         @color += 1
+        current()
+    end
+    def current()
         "linecolor rgb '#{self[@color - 1]}'"
     end
 end
@@ -63,6 +65,7 @@ end
 def producePlot(userArgs)
     # Default values for args
     args = {
+        :withErrorBars  => false,
         :plotType       => "",
         :inputExtension => "",
         :output         => "graph",
@@ -122,11 +125,10 @@ def producePlotCurves(args)
     $filesData.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    format = "every ::1 with linespoints pointinterval #{args[:xtics]}"
-
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for curves plots"
+        out.puts "set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\""
         out.puts "set termoption dashed"
         out.puts ""
         out.puts "plot \\"
@@ -134,23 +136,43 @@ def producePlotCurves(args)
         args[:files].map { |file|
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
-            range = [*8..8]
+            range = *(2..2).step(2)
             if ($filesData[file][1]) then
                 isPriorityGossip = true
-                range = [*8..10]
+                range = *(2..6).step(2)
             end
 
-            range.each_with_index { |column, i|
+            range.each_with_index { |meanCol, i|
+                stdCol = meanCol + 1
+
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
                 if isPriorityGossip
                     title += $titlesSuffixes[i]
                 end
 
-                out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                    " using 1:#{column} #{format}" +
-                    " #{args[:colors].next()}" +
-                    " title '#{title}', \\"
+                # Add error bars?
+                if (args[:withErrorBars]) then
+                    format1 = "every ::1 with lines"
+                    format2 = "every ::1 with yerrorbars pointinterval #{args[:xtics]}"
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using 1:#{meanCol} #{format1}" +
+                        " #{args[:colors].next()}" +
+                        " notitle" +
+                        ", \\"
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using 1:#{meanCol}:#{stdCol} #{format2}" +
+                        " #{args[:colors].current()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                else
+                    format = "every ::1 with linespoints pointinterval #{args[:xtics]}"
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using 1:#{meanCol}:#{stdCol} #{format}" +
+                        " #{args[:colors].next()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                end
             }
         }
     end
@@ -165,35 +187,67 @@ def producePlotBars(args)
     $filesData.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
+    # Somehow the boxwidth behaves differently with errorbars
+    boxWidth = 1
+    if (args[:withErrorBars]) then
+        boxWidth = 0.15
+    end
+
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for bars plots"
+        out.puts "set grid y linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\""
         out.puts "set style data histogram"
-        out.puts "set style histogram cluster gap 1"
-        out.puts "set style fill solid border"
+        out.puts "set style fill pattern border"
+        out.puts ""
+        out.puts "# Variables for the box width and spaces between them"
+        out.puts "bw = #{boxWidth}"
+        out.puts "space = bw/5"
+        out.puts "set boxwidth bw"
         out.puts ""
         out.puts "plot \\"
+
+        plotCounter = -1
 
         args[:files].map { |file|
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
-            range = [*2..2]
+            range = *(2..2).step(2)
             if ($filesData[file][1]) then
                 isPriorityGossip = true
-                range = [*2..4]
+                range = *(2..6).step(2)
             end
+            range.each_with_index { |meanCol, i|
+                stdCol = meanCol + 1
 
-            range.each_with_index { |column, i|
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
                 if isPriorityGossip
                     title += $titlesSuffixes[i]
                 end
 
-                out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                    " using #{column}:xtic(1)" +
-                    " #{args[:colors].next()}" +
-                    " title '#{title}', \\"
+                # Add xtic(1) only for the first plot line
+                xtic = ""
+                plotCounter += 1
+                if (plotCounter == 0) then
+                    xtic = ":xtic(1)"
+                end
+
+                # Add error bars?
+                if (args[:withErrorBars]) then
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using ($0+#{plotCounter}*(space+bw)):#{meanCol}:#{stdCol}#{xtic}" +
+                        " with boxerrorbars " +
+                        " #{args[:colors].next()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                else
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using #{meanCol}#{xtic}" +
+                        " #{args[:colors].next()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                end
             }
         }
     end
@@ -214,7 +268,7 @@ $filesData = {}
 $commonArgs = {
     "dissemination" => {
         :plotType       => "curves",
-        :inputExtension => ".rounds.csv",
+        :inputExtension => ".dissemination.csv",
         :xlabel         => "Time (\#rounds)",
         :ylabel         => "CDF dissemination",
         :xrange         => "[0:10]",
@@ -229,6 +283,7 @@ $commonArgs = {
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
         :ylabel         => "Latency (\#rounds)",
+        :xrange         => "[0:4]",
         :yrange         => "[0:10]",
         :yFormat        => "%.0f",
     },
