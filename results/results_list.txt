@@ -37,3 +37,10 @@
     - indeed it achieves 100% dissemination for 1000k nodes, compared to
       99% with a fanout of 10
     - simulations took 4-5 minutes each on a server
+
+012_same_number_messages
+    - how does pgossipdup behaves when he uses as many messages as ngossip?
+    - well it doesn't really change the result, ngossip converges a bit faster
+    - for normal: fanout = 11
+      pgossiphop: fanout = 11
+      pgossipdup: fanout = 10, d = 0.1
