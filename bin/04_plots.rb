@@ -65,7 +65,7 @@ end
 def producePlot(userArgs)
     # Default values for args
     args = {
-        :withErrorBars  => false,
+        :withErrorBars  => true,
         :plotType       => "",
         :inputExtension => "",
         :output         => "graph",
@@ -168,7 +168,7 @@ def producePlotCurves(args)
                 else
                     format = "every ::1 with linespoints pointinterval #{args[:xtics]}"
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{meanCol}:#{stdCol} #{format}" +
+                        " using 1:#{meanCol} #{format}" +
                         " #{args[:colors].next()}" +
                         " title '#{title}'" +
                         ", \\"
