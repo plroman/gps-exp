@@ -44,3 +44,9 @@
     - for normal: fanout = 11
       pgossiphop: fanout = 11
       pgossipdup: fanout = 10, d = 0.1
+
+013_high_densities
+    - to check if the formula for the latency of S in pgossipdup is right, we
+      try with high densities (0.9, 0.99, 0.99) and we see that the secondary
+      nodes reach 99% dissemination before the primary nodes
+    - the results match the formula
