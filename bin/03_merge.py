@@ -1,8 +1,7 @@
-#! /usr/bin/env python2
+#! /usr/bin/env python3
 # Merge input csv files into one averaged csv file and create the csv file
 # for the latencies bar plot
 
-from __future__ import print_function
 import os
 import re
 import sys
