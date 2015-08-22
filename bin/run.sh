@@ -21,4 +21,7 @@ for jar in "${dirProject}"/lib/*.jar; do
     [[ $? -ne 0 ]] && export CLASSPATH="${CLASSPATH}:${jar}"
 done
 
-time java peersim.Simulator "$1"
+# Heapsize of 8G and GC on a single thread so that a run takes only 1 thread
+jvmOptions="-Xms8G -Xmx8G -XX:+UseSerialGC"
+
+time java ${jvmOptions} peersim.Simulator "$1"
