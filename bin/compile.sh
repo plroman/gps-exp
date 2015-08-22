@@ -1,9 +1,9 @@
 #! /bin/bash
 # Compile the simulator
 
-# Global constants and functions
-cd $(dirname "$0")
-. global.sh
+# Find the project directory absolute path
+cd "$(dirname $0)"/..
+dirProject="${PWD}"
 cd "${OLDPWD}"
 
-javac -extdirs "${dirLib}"/ "${dirSrc}"/*/*.java
+time javac -extdirs "${dirProject}"/lib $(find "${dirProject}"/src -name '*.java')
