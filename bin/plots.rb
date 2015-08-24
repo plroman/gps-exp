@@ -292,7 +292,7 @@ $commonArgs = {
 
 def plotAll()
     ["dissemination", "latencies"].each { |type|
-        [1, 10, 100, 1000].each { |size|
+        [1000].each { |size|
             suffixN = "#{size}k"
             $filesData["n_#{suffixN}"] = ["#{suffixN} Norm", false]
 

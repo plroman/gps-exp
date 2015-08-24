@@ -45,7 +45,7 @@ shift
 commonOptions="$@"
 
 # Generate all the cfg
-for size in 1 10 100; do
+for size in 1000; do
     "${scriptGenerateCfg}" "${pathDir}" "normal"    "n_${size}k" ${commonOptions} \
         --nodes $((size*1000))
 
