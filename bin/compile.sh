@@ -6,4 +6,4 @@ cd "$(dirname $0)"/..
 dirProject="${PWD}"
 cd "${OLDPWD}"
 
-time javac -extdirs "${dirProject}"/lib $(find "${dirProject}"/src -name '*.java')
+javac -extdirs "${dirProject}"/lib $(find "${dirProject}"/src -name '*.java')
