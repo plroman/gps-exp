@@ -1,10 +1,10 @@
 #! /usr/bin/env python3
-# Merge input csv files into one averaged csv file and create the csv file
-# for the latencies bar plot
+# Merge several .out csv files into one averaged csv file and create a csv
+# for each plot
 
+import argparse
 import os
 import re
-import sys
 
 import numpy as np
 import pandas as pd
@@ -14,23 +14,18 @@ import pandas as pd
 INDEX_LIST = ["First node", "50% nodes", "99% nodes"]
 
 
-def usage():
-    message = """
-Usage: {} <.out from simulation run>+
-Merge input csv files into one averaged csv file and create the csv file
-for the latencies bar plot
-
-Parameters:
-    <csv from simulation runs>+
-        a list of csv files to merge (ex: simulationId.out.*)
-
-Script options:
-    -h, --help
-        display this message
-""".format(os.path.basename(__file__))
-
-    print(message, file = sys.stderr)
-    sys.exit(2)
+# Read the arguments from the command line, use default value if none given
+def initArgParser():
+    description = ("Merge several .out csv files into one averaged csv file"
+        " and create a csv for each plot")
+    parser = argparse.ArgumentParser(description = description)
+    parser.add_argument(
+        "outs",
+        metavar = ".out file",
+        help    = "list of .out csv files to merge (ex: simulationId.out.*)",
+        nargs   = "+",
+        )
+    return parser.parse_args()
 
 # Return a dataframe with the latencies for one column of the csv
 def dataFrameWithLowestRounds(df, column):
@@ -74,19 +69,24 @@ def functionAcceptingEmpty(a, function):
     return function(a)
 
 
-# First check if only the help is asked
-if len(sys.argv) == 1 or sys.argv[1] in ["-h", "--help", "help"]:
-    usage()
+# Read the arguments from the command line
+args = initArgParser()
+
+# Check if all the given files exist and have the good name format (*.out.*)
+for out in args.outs:
+    if not os.path.isfile(out):
+        raise Exception("File doesn't exist: " + out)
+    if not re.match('^.*\.out\.[0-9]+$', out):
+        raise Exception("File doesn't contain \'.out.\' in its name: " + out)
 
 # Compute the output filenames from the first input file
-inputFileNames = sys.argv[1:]
-mergedFileName = re.sub('\.out\.[0-9]+', '.merged.csv', inputFileNames[0])
+mergedFileName = re.sub('\.out\.[0-9]+', '.merged.csv', args.outs[0])
 disseminationFileName = re.sub('\.merged\.csv', '.dissemination.csv', mergedFileName)
 latenciesFileName = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
 
 # Load all the input files into one big dataframe, and merge them to have one
 # merged dataframe containing the averaged rounds data
-dfListInput = [pd.read_csv(file) for file in inputFileNames]
+dfListInput = [pd.read_csv(file) for file in args.outs]
 dfGrouped = pd.concat(dfListInput).groupby("round")
 dfMerged = dfGrouped.aggregate(np.mean)
 
@@ -123,4 +123,3 @@ dfLat.to_csv(latenciesFileName)
 print('Generated ' + mergedFileName)
 print('Generated ' + disseminationFileName)
 print('Generated ' + latenciesFileName)
-sys.exit(0)

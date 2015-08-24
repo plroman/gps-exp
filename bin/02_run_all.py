@@ -78,7 +78,7 @@ args = initArgParser()
 for cfg in args.cfgs:
     if not os.path.isfile(cfg):
         raise Exception("File doesn't exist: " + cfg)
-    if not re.match('^.*.cfg$', cfg):
+    if not re.match('^.*\.cfg$', cfg):
         raise Exception("File doesn't end by \'.cfg\': " + cfg)
 
 # Get the absolute path of the bin directory
