@@ -1,12 +1,6 @@
 #! /bin/bash
 # Once the runs are over, makes everything necessary to produce the plots
 
-# Global constants and functions
-cd $(dirname "$0")
-. global.sh
-cd "${OLDPWD}"
-
-
 function usage() {
     message="\
 Usage: $(basename $0) <directory> [options...]
@@ -25,6 +19,12 @@ Script options:
     exit 2
 }
 
+# Display the error message and exits the script
+function error() {
+    [[ -n "$1" ]] && echo "$1" >&2
+    exit 2
+}
+
 
 # First check if only the help is asked
 case "$1" in
@@ -35,6 +35,12 @@ esac
 if [[ $# -lt 1 ]]; then
     error "Missing at least one argument out of: directory"
 fi
+
+# Find the absolute path of the scripts
+cd "$(dirname $0)"
+scriptMerge="${PWD}/merge.py"
+scriptPlots="${PWD}/plots.rb"
+cd "${OLDPWD}"
 
 # Assign the firsts arguments
 pathDir="$1"

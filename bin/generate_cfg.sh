@@ -1,12 +1,6 @@
 #! /bin/bash
 # Generate a config file to perform one simulation under the given parameters
 
-# Global constants and functions
-cd $(dirname "$0")
-. global.sh
-cd "${OLDPWD}"
-
-
 ##### Config options
 simulationId=willBeFilled
 protocol=willBeFilled
@@ -86,6 +80,12 @@ Simulation options:
 "
 
     echo "${message}" >&2
+    exit 2
+}
+
+# Display the error message and exits the script
+function error() {
+    [[ -n "$1" ]] && echo "$1" >&2
     exit 2
 }
 

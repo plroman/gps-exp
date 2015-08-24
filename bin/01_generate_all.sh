@@ -1,12 +1,6 @@
 #! /bin/bash
 # Generate all the config files needed to plot all the graphs and run them all
 
-# Global constants and functions
-cd $(dirname "$0")
-. global.sh
-cd "${OLDPWD}"
-
-
 function usage() {
     message="\
 Usage: $(basename $0) <directory> [options...]
@@ -28,6 +22,12 @@ Script options:
     exit 2
 }
 
+# Display the error message, a generic message and exits the script
+function error() {
+    [[ -n "$1" ]] && echo "$1" >&2
+    exit 2
+}
+
 
 # First check if only the help is asked
 case "$1" in
@@ -38,6 +38,11 @@ esac
 if [[ $# -lt 1 ]]; then
     error "Missing at least one argument out of: directory"
 fi
+
+# Find the absolute path of the script that generates cfg
+cd "$(dirname $0)"
+scriptGenerateCfg="${PWD}/generate_cfg.sh"
+cd "${OLDPWD}"
 
 # Assign the firsts arguments
 pathDir="$1"
