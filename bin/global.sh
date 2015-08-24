@@ -39,7 +39,7 @@ dirSrc="${dirProject}/src"
 
 # Scripts
 scriptCompile="${dirBin}/compile.sh"
-scriptGenerateCfg="${dirBin}/01_generate_cfg.sh"
-scriptRun="${dirBin}/02_run.sh"
-scriptMerge="${dirBin}/03_merge.py"
-scriptPlots="${dirBin}/04_plots.rb"
+scriptGenerateCfg="${dirBin}/generate_cfg.sh"
+scriptRun="${dirBin}/run.sh"
+scriptMerge="${dirBin}/merge.py"
+scriptPlots="${dirBin}/plots.rb"
