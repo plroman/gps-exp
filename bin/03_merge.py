@@ -16,7 +16,7 @@ INDEX_LIST = ["First node", "50% nodes", "99% nodes"]
 
 def usage():
     message = """
-Usage: {} <csv from simulation runs>+
+Usage: {} <.out from simulation run>+
 Merge input csv files into one averaged csv file and create the csv file
 for the latencies bar plot
 
