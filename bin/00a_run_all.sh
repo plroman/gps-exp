@@ -56,11 +56,3 @@ for size in 1 10 100; do
         --nodes $((size*1000)) --density "${density}"
     done
 done
-
-# Compile the simulator
-"${scriptCompile}"
-
-# Run all the generated cfg
-for cfg in "${pathDir}"/*.cfg; do
-    "${scriptRun}" "${cfg}" -f
-done
