@@ -6,7 +6,7 @@ import os
 import re
 import subprocess
 
-from multiprocessing import cpu_count, Pool, RawValue
+from multiprocessing import cpu_count, Pool, Value
 
 
 # Read the arguments from the command line, use default value if none given
@@ -48,6 +48,7 @@ def initArgParser():
     return parser.parse_args()
 
 # Run a command in a subprocess and redirect the output to the log files
+# command needs to be an list, i.e.: ["/bin/ls", "--all", "-l"]
 def runCommand(command, logOut = None, logErr = None):
     logOutFile = None
     logErrFile = None
@@ -62,13 +63,21 @@ def runCommand(command, logOut = None, logErr = None):
             raise Exception("command {} returned result {}".format(command, res))
 
     finally:
-        logOutFile.close()
-        logErrFile.close()
+        if logOutFile != None:
+            logOutFile.close()
+        if logErrFile != None:
+            logErrFile.close()
 
 # Launch the run script with the given cfg and logfiles
 def runPeersim(cfg, logOut, logErr):
     cmd = [dirBin + "/run.sh", cfg]
     runCommand(cmd, logOut, logErr)
+
+# Print the number of simulations done
+def callback(result):
+    runsDone.value += 1
+    doneLocal = runsDone.value
+    print("Runs done: {}/{}".format(doneLocal, runsMax))
 
 
 # Read the arguments from the command line
@@ -86,20 +95,22 @@ dirBin = os.path.abspath(os.path.dirname(__file__))
 
 # Compile the simulator if asked
 if args.compile:
-    runCommand(dirBin + "/compile.sh")
+    runCommand([dirBin + "/compile.sh"])
     print("Compilation done")
 
-# Create one tuple for each run to give to runPeersim()
-allRunsParams = []
+# Variables to display the progress of the pool execution
+runsDone = Value("i", 0)
+runsMax = len(args.cfgs) * args.runs
+
+# Create the thread pool and fill it
+poule = Pool(args.cores)
 for cfg in args.cfgs:
     for i in range(args.first, args.first+args.runs):
         logOut = re.sub('.cfg$', '.out.{:03}'.format(i), cfg)
         logErr = re.sub('.cfg$', '.err.{:03}'.format(i), cfg)
-        allRunsParams.append((cfg, logOut, logErr))
+        poule.apply_async(runPeersim, args = (cfg, logOut, logErr), callback = callback)
 
-# Create the pool with the asked number of cores, start it and close it
-poule = Pool(args.cores)
-poule.starmap_async(runPeersim, allRunsParams)
+# Close the pool and wait for it to finish
 poule.close()
 poule.join()
 
