@@ -21,17 +21,16 @@ public class Message {
     private int hop;
 
 
-    public Message(Node src, MessageContent content) {
+    public Message(Node src, MessageContent content, int tag) {
         this.path = factoryPathEmpty();
         this.path.add(src);
         this.content = content;
-        this.tag = TAG_NONE;
+        this.tag = tag;
         this.hop = 0;
     }
 
-    public Message(Node src, MessageContent content, int tag) {
-        this(src, content);
-        this.tag = tag;
+    public Message(Node src, MessageContent content) {
+        this(src, content, TAG_NONE);
     }
 
     // Constructor by copy
