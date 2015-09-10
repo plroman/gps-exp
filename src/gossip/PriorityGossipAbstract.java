@@ -1,6 +1,5 @@
-package priority;
+package gossip;
 
-import normal.GossipAbstract;
 import peersim.config.Configuration;
 import peersim.core.Linkable;
 import peersim.core.Node;

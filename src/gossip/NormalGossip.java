@@ -1,4 +1,4 @@
-package normal;
+package gossip;
 
 import others.Message;
 import peersim.core.Node;

@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import gossip.PriorityGossipAbstract;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
-import priority.PriorityGossipAbstract;
 
 public class PrimarySetter implements Control {
     // Parameters from config file

@@ -1,4 +1,4 @@
-package priority;
+package gossip;
 
 import others.Message;
 import peersim.config.Configuration;

@@ -1,11 +1,10 @@
 package controls;
 
-import normal.GossipAbstract;
+import gossip.GossipAbstract;
+import gossip.PriorityGossipAbstract;
 import peersim.config.Configuration;
-import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
-import priority.PriorityGossipAbstract;
 
 public class FirstSenderSetter implements Control {
     // Parameters from config file

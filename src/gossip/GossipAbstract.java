@@ -1,4 +1,4 @@
-package normal;
+package gossip;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -14,7 +14,6 @@ import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
-import priority.PriorityGossipAbstract;
 
 public abstract class GossipAbstract implements CDProtocol, EDProtocol{
     // Parameters from config file

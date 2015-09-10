@@ -1,13 +1,13 @@
 package controls;
 
-import normal.GossipAbstract;
-import normal.NormalGossip;
+import gossip.GossipAbstract;
+import gossip.NormalGossip;
+import gossip.PriorityGossipAbstract;
 import others.Global;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
-import priority.PriorityGossipAbstract;
 
 // TODO: remove percentageSent? (always the same as percentageReceived)
 
