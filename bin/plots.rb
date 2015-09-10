@@ -122,7 +122,7 @@ end
 def producePlotCurves(args)
     # Overwrite default titles
     titles = {}
-    $filesData.each { |k, v| titles[k] = v[0] }
+    $isFilePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
     File.open("#{args[:output]}.plot", "a") do |out|
@@ -137,7 +137,7 @@ def producePlotCurves(args)
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(2)
-            if ($filesData[file][1]) then
+            if ($isFilePriority[file][1]) then
                 isPriorityGossip = true
                 range = *(2..6).step(2)
             end
@@ -184,7 +184,7 @@ end
 def producePlotBars(args)
     # Overwrite default titles
     titles = {}
-    $filesData.each { |k, v| titles[k] = v[0] }
+    $isFilePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
     # Somehow the boxwidth behaves differently with errorbars
@@ -213,7 +213,7 @@ def producePlotBars(args)
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(2)
-            if ($filesData[file][1]) then
+            if ($isFilePriority[file][1]) then
                 isPriorityGossip = true
                 range = *(2..6).step(2)
             end
@@ -262,7 +262,7 @@ end
 
 
 # Map file name -> [title, isPriority]
-$filesData = {}
+$isFilePriority = {}
 
 # Common args between plots of the same type
 $commonArgs = {
@@ -294,12 +294,12 @@ def plotAll()
     ["dissemination", "latencies"].each { |type|
         [1000].each { |size|
             suffixN = "#{size}k"
-            $filesData["n_#{suffixN}"] = ["#{suffixN} Norm", false]
+            $isFilePriority["n_#{suffixN}"] = ["#{suffixN} Norm", false]
 
             [0.5, 0.1, 0.01].each { |density|
                 suffixP = "#{size}k_#{density}d"
-                $filesData["d_#{suffixP}"] = ["#{suffixP} Dup", true]
-                $filesData["h_#{suffixP}"] = ["#{suffixP} Hop", true]
+                $isFilePriority["d_#{suffixP}"] = ["#{suffixP} Dup", true]
+                $isFilePriority["h_#{suffixP}"] = ["#{suffixP} Hop", true]
 
                 producePlot({
                     :output => "#{type}_nd_#{suffixP}",
@@ -319,9 +319,9 @@ end
 plotAll()
 
 def plotDebug()
-    $filesData["n"] = ["Norm", false]
-    $filesData["d"] = ["Dup", true]
-    $filesData["h"] = ["Hop", true]
+    $isFilePriority["n"] = ["Norm", false]
+    $isFilePriority["d"] = ["Dup", true]
+    $isFilePriority["h"] = ["Hop", true]
 
     ["dissemination", "latencies"].each { |type|
         producePlot({
