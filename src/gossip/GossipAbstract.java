@@ -15,7 +15,7 @@ import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
 
-public abstract class GossipAbstract implements CDProtocol, EDProtocol{
+public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Parameters from config file
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";

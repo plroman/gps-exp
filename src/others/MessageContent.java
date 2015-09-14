@@ -1,9 +1,9 @@
 package others;
 
 public class MessageContent {
-    private String content;
+    private Object content;
 
-    public MessageContent(String content) {
+    public MessageContent(Object content) {
         this.content = content;
     }
 
@@ -11,11 +11,11 @@ public class MessageContent {
         this("");
     }
 
-    public String getContent() {
+    public Object getContent() {
         return content;
     }
 
-    public void setContent(String content) {
+    public void setContent(Object content) {
         this.content = content;
     }
 
