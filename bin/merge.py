@@ -45,24 +45,17 @@ def checkEmptyDataFrame(out, df):
 # Fill a dataframe needed for a plot
 def fillPlotDataframe(df, dfGrouped, columsNames):
     for column, name in columsNames:
-        mean = dfGrouped.aggregate(meanAcceptingEmpty).loc[:, column]
+        mean = dfGrouped.aggregate(toleratesEmpty(np.mean)).loc[:, column]
         mean.name = name + " mean"
         df = df.join(mean)
 
-        std = dfGrouped.aggregate(stdAcceptingEmpty).loc[:, column]
+        std = dfGrouped.aggregate(toleratesEmpty(np.std)).loc[:, column]
         std.name = name + " std"
         df = df.join(std)
     return df
 
-# Compute the mean of the given array and tolerates empty values
-def meanAcceptingEmpty(a):
-    return functionAcceptingEmpty(a, np.mean)
-
-# Compute the standard deviation of the given array and tolerates empty values
-def stdAcceptingEmpty(a):
-    return functionAcceptingEmpty(a, np.std)
-
-def functionAcceptingEmpty(a, function):
+# Apply the function to the arry and tolerates empty values
+def toleratesEmpty(a, function):
     for v in a:
         if v == "":
             return ""
