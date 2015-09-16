@@ -119,7 +119,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
         // Initial message
         if (isFirstSender()) {
-            sendNewMessage(new MessageContent("0xdeadbeef"));
+            Integer random = CommonState.r.nextInt(100);
+            sendNewMessage(random);
         }
     }
 
@@ -129,7 +130,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     }
 
     // Create a message from the given content, and gossip it
-    private void sendNewMessage(MessageContent content) {
+    public void sendNewMessage(Object content) {
         Message msg = new Message(self, content);
         msg.setMessageId(messagesSentAsSourceCounter);
         updateReceivedMessages(msg);

@@ -16,12 +16,12 @@ public class Message {
     // Path contains the list of senders, the source is at index 0
     private List<Node> path;
     private long messageId;
-    private MessageContent content;
+    private Object content;
     private int tag;
     private int hop;
 
 
-    public Message(Node src, MessageContent content, int tag) {
+    public Message(Node src, Object content, int tag) {
         this.path = factoryPathEmpty();
         this.path.add(src);
         this.content = content;
@@ -29,7 +29,7 @@ public class Message {
         this.hop = 0;
     }
 
-    public Message(Node src, MessageContent content) {
+    public Message(Node src, Object content) {
         this(src, content, TAG_NONE);
     }
 
@@ -90,7 +90,7 @@ public class Message {
         path.add(node);
     }
 
-    public MessageContent getContent() {
+    public Object getContent() {
         return content;
     }
 
