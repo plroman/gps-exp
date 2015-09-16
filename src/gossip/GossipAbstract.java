@@ -5,7 +5,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import others.MessageContent;
+import applicationLayer.DataType;
+import applicationLayer.Query;
+import applicationLayer.Update;
+import applicationLayer.UpdateQuery;
 import others.Message;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -37,6 +40,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Transport transport;
     private Linkable neighboursP;
 
+    // Application layer: consistent-ish object
+    UpdateQuery replicatedData;
+
 
     // Default constructor, used to create the first instance of this class, the
     // other instances are created by cloning
@@ -54,6 +60,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.self = null;
         this.transport = null;
         this.neighboursP = null;
+        this.replicatedData = null;
     }
 
     // Constructor by copy
@@ -71,6 +78,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.self = dolly.self;
         this.transport = dolly.transport;
         this.neighboursP = dolly.neighboursP;
+        this.replicatedData = dolly.replicatedData;
     }
 
     // Redefine clone() to have no compilation error
@@ -117,10 +125,13 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         transport = (Transport) node.getProtocol(transportId);
         neighboursP = (Linkable) node.getProtocol(linkableIdP);
 
+        // Create the application-layer consistency object
+        replicatedData = new UpdateQuery(self.getID(), this);
+
         // Initial message
         if (isFirstSender()) {
             Integer random = CommonState.r.nextInt(100);
-            sendNewMessage(random);
+            replicatedData.update(new Update(new DataType(random)));
         }
     }
 
@@ -174,8 +185,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return receivedCounter;
     }
 
-    // Deliver the message to the application (simply print for now)
+    // Deliver the message to the application (or print to debug)
     protected void deliver(Message msg) {
+        replicatedData.onReceive(msg.getContent());
+
         // NOTE: comment to debug
         if (true) return;
 
