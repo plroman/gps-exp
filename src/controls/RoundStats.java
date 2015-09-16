@@ -9,8 +9,6 @@ import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
 
-// TODO: remove percentageSent? (always the same as percentageReceived)
-
 public class RoundStats implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";

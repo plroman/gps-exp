@@ -12,6 +12,7 @@ latency=1
 step=1
 stepRps=$((step*10))
 
+senders=1
 alpha=0
 beta=${alpha}
 density=0.1
@@ -55,6 +56,9 @@ Simulation options:
     --stepRps INTEGER
         number of rounds between two activations of the Random Peer Sampler
         default: step * 10
+    --senders INTEGER
+        number of nodes that send an initial message
+        default: 1
     --alpha INTEGER
         number of S nodes included in the P neighbourhoods (diversity mechanism)
         default: 0
@@ -134,6 +138,7 @@ while [[ $# != 0 ]] ; do
         --latency)       latency="$2";       shift 1;;
         --step)          step="$2";          shift 1;;
         --stepRps)       stepRps="$2";       shift 1;;
+        --senders)       senders="$2";       shift 1;;
         --alpha)         alpha="$2";         shift 1;;
         --beta)          beta="$2";          shift 1;;
         --density)       density="$2";       shift 1;;
@@ -203,6 +208,7 @@ init.sch.protocol                   ${protocol}
 
 init.send                           FirstSenderSetter
 init.send.protocol                  ${protocol}
+init.send.numberSenders             ${senders}
 
 control.stats                       RoundStats
 control.stats.step                  ${step}

@@ -1,7 +1,6 @@
 package controls;
 
 import gossip.GossipAbstract;
-import gossip.PriorityGossipAbstract;
 import peersim.config.Configuration;
 import peersim.core.Control;
 import peersim.core.Network;
@@ -9,11 +8,14 @@ import peersim.core.Network;
 public class FirstSenderSetter implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
+    private static final String PAR_NUMBER_SENDERS = "numberSenders";
     private final int protocolId;
+    private final int numberSenders;
 
 
     public FirstSenderSetter(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        this.numberSenders = Configuration.getInt(prefix + "." + PAR_NUMBER_SENDERS);
     }
 
     /*
@@ -22,31 +24,17 @@ public class FirstSenderSetter implements Control {
 
     @Override
     public boolean execute() {
-        // Set all the nodes as non first sender
+        // Set only "numberSenders" nodes as first senders
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i)
                     .getProtocol(protocolId);
-            ga.setFirstSender(false);
-        }
 
-        GossipAbstract ga = (GossipAbstract) Network.get(0)
-                .getProtocol(protocolId);
-        if (ga instanceof PriorityGossipAbstract) {
-            // Priority gossip: first sender is the first node in P
-            for (int i = 0; i < Network.size(); i++) {
-                PriorityGossipAbstract pga = (PriorityGossipAbstract)
-                        Network.get(i).getProtocol(protocolId);
-                if (pga.isPrimary()) {
-                    pga.setFirstSender(true);
-                    break;
-                }
+            if (i < numberSenders) {
+                ga.setFirstSender(true);
+            } else {
+                ga.setFirstSender(false);
             }
-        } else {
-            // Normal gossip: first sender is the first node
-            ga.setFirstSender(true);
         }
-
-        // Continue the simulation
         return false;
     }
 
