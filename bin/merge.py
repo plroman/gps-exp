@@ -11,7 +11,7 @@ import pandas as pd
 
 
 # Index list for the latency dataframe
-INDEX_LIST = ["First node", "50% nodes", "99% nodes"]
+INDEX_LIST = ["10% nodes", "50% nodes", "99% nodes"]
 
 
 # Read the arguments from the command line, use default value if none given
@@ -30,7 +30,7 @@ def initArgParser():
 # Return a dataframe with the latencies for one column of the csv
 def dataFrameWithLowestRounds(df, column):
     out = []
-    checkEmptyDataFrame(out, df[df[column] >   0])
+    checkEmptyDataFrame(out, df[df[column] >= 10])
     checkEmptyDataFrame(out, df[df[column] >= 50])
     checkEmptyDataFrame(out, df[df[column] >= 99])
     return pd.DataFrame(out, index = INDEX_LIST, columns = [column])
