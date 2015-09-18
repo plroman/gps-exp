@@ -1,5 +1,8 @@
 package controls;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import gossip.GossipAbstract;
 import gossip.NormalGossip;
 import gossip.PriorityGossipAbstract;
@@ -28,7 +31,8 @@ public class RoundStats implements Control {
                 + "nodesRecv,nodesRecvP,nodesRecvS,"
                 + "msgSent,msgSentP,msgSentS,"
                 + "msgRecv,msgRecvP,msgRecvS,"
-                + "msgInfect,msgInfectP,msgInfectS");
+                + "msgInfect,msgInfectP,msgInfectS,"
+                + "consist,consistP,consistS");
     }
 
     /*
@@ -38,7 +42,13 @@ public class RoundStats implements Control {
     // Compute some round stats
     @Override
     public boolean execute() {
-        // Gather the informations from the nodes
+        // If it's normal gossip, nullify the weight of the secondary nodes
+        if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
+                instanceof NormalGossip) {
+            density = 1;
+        }
+
+        // Gather the messages informations from the nodes
         long primary = 0;
         long secondary = 0;
         long messagesSentByPrimary = 0;
@@ -63,17 +73,17 @@ public class RoundStats implements Control {
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
                 if (sent > 0) primaryWhoSent++ ;
-                if (recv > 0) primaryWhoReceived++ ;
+                if (recv > 0) primaryWhoReceived++;
             } else {
                 secondary++;
                 messagesSentBySecondary += sent;
                 messagesReceivedBySecondary += recv;
                 if (sent > 0) secondaryWhoSent++ ;
-                if (recv > 0) secondaryWhoReceived++ ;
+                if (recv > 0) secondaryWhoReceived++;
             }
         }
 
-        // Compute all the things, avoid divisions by zero
+        // Compute all the messages stats, avoid divisions by zero
         double percentagePrimarySent = 0;
         double percentageSecondarySent = 0;
         double percentagePrimaryReceived = 0;
@@ -98,10 +108,54 @@ public class RoundStats implements Control {
                     messagesReceivedBySecondary / secondaryWhoReceived;
         }
 
-        // If it's normal gossip, nullify the weight of the secondary nodes
-        if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
-                instanceof NormalGossip) {
-            density = 1;
+        // Gather the consistency informations from the nodes
+        Map<Long, Long> mapHashHitInPrimary = new HashMap<>();
+        Map<Long, Long> mapHashHitInSecondary = new HashMap<>();
+        for (int i = 0; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i).
+                    getProtocol(protocolId);
+
+            // Ignore when data isn't received yet
+            if (ga.getReplicatedData() == null ||
+                    ga.getReplicatedData().query(null) == null) {
+                continue;
+            }
+
+            // One map for primary nodes, on for secondaries
+            Map<Long, Long> map;
+            if (ga instanceof NormalGossip
+                    || ((PriorityGossipAbstract) ga).isPrimary()) {
+                map = mapHashHitInPrimary;
+            } else {
+                map = mapHashHitInSecondary;
+            }
+
+            // Update the map for every node
+            long hash = ga.getReplicatedData().query(null).hashCode();
+            if (map.containsKey(hash)) {
+                long hit = map.get(hash) + 1;
+                map.put(hash, hit);
+            } else {
+                map.put(hash, 0L);
+            }
+        }
+
+        // Compute the consistency stats
+        long topHitInPrimary = 0;
+        long topHitInSecondary = 0;
+        double percentagePrimaryConsistent = 0;
+        double percentageSecondaryConsistent = 0;
+        for (Long hit: mapHashHitInPrimary.values()) {
+            topHitInPrimary = Math.max(topHitInPrimary, hit);
+        }
+        for (Long hit: mapHashHitInSecondary.values()) {
+            topHitInSecondary = Math.max(topHitInSecondary, hit);
+        }
+        if (primary > 0) {
+            percentagePrimaryConsistent = 100.0 * topHitInPrimary / primary;
+        }
+        if (secondary > 0) {
+            percentageSecondaryConsistent = 100.0 *  topHitInSecondary / secondary;
         }
 
         // Compute the weighted sums
@@ -116,6 +170,9 @@ public class RoundStats implements Control {
         double ratioMessagesPerInfectionAll =
                 ratioMessagesPerInfectionPrimary * density
                 + ratioMessagesPerInfectionSecondary * (1-density);
+        double percentageAllConsistent =
+                percentagePrimaryConsistent * density
+                + percentageSecondaryConsistent * (1 - density);
 
         // Print the round data as a csv line
         System.out.println(Global.format("%02d,"
@@ -124,6 +181,7 @@ public class RoundStats implements Control {
                 + "%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
+                + "%f,%f,%f,"
                 + "%f,%f,%f",
                 CommonState.getIntTime(),
 
@@ -149,7 +207,11 @@ public class RoundStats implements Control {
 
                 ratioMessagesPerInfectionAll,
                 ratioMessagesPerInfectionPrimary,
-                ratioMessagesPerInfectionSecondary
+                ratioMessagesPerInfectionSecondary,
+
+                percentageAllConsistent,
+                percentagePrimaryConsistent,
+                percentageSecondaryConsistent
                 ));
 
         return false;

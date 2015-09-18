@@ -41,7 +41,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Linkable neighboursP;
 
     // Application layer: consistent-ish object
-    UpdateQuery replicatedData;
+    private UpdateQuery replicatedData;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -241,6 +241,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public void setFirstSender(boolean firstSender) {
         this.firstSender = firstSender;
+    }
+
+    public UpdateQuery getReplicatedData() {
+        return replicatedData;
     }
 
 }
