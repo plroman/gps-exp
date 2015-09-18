@@ -10,7 +10,7 @@ import gossip.GossipAbstract;
 public class UpdateQuery {
     private long clock;
     private SortedSet<ApplicationMessage> updates;
-    private DataType initialState;
+    private DataType initialState; // TODO: constructor parameter?
 
     private long self;
     private GossipAbstract network;
@@ -19,8 +19,10 @@ public class UpdateQuery {
     public UpdateQuery(long id, GossipAbstract network) {
         this.self = id;
         this.network = network;
+
         this.clock = 0;
         this.updates = new TreeSet<>();
+        this.initialState = null;
     }
 
     public void update(Update update) {
