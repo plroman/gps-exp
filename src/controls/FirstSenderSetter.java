@@ -25,15 +25,15 @@ public class FirstSenderSetter implements Control {
     @Override
     public boolean execute() {
         // Set only "numberSenders" nodes as first senders
-        for (int i = 0; i < Network.size(); i++) {
+        for (int i = 0; i < numberSenders && i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i)
                     .getProtocol(protocolId);
-
-            if (i < numberSenders) {
-                ga.setFirstSender(true);
-            } else {
-                ga.setFirstSender(false);
-            }
+            ga.setFirstSender(true);
+        }
+        for (int i = numberSenders; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i)
+                    .getProtocol(protocolId);
+            ga.setFirstSender(false);
         }
         return false;
     }
