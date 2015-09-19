@@ -6,7 +6,8 @@ import java.util.TreeSet;
 
 import gossip.GossipAbstract;
 
-// Algorithm 1: UC[infinity]
+// Algorithm 1: UC[infinity], algorithm from Matthieu Perrin 2015-04-14
+// Tried to stick to the algo and variables' names
 public class UpdateQuery {
     private long clock;
     private SortedSet<ApplicationMessage> updates;
@@ -37,9 +38,9 @@ public class UpdateQuery {
         Iterator<ApplicationMessage> iterator = updates.iterator();
         while (iterator.hasNext()) {
             ApplicationMessage item = iterator.next();
-            state = Common.transition(state, item.getUpdate());
+            state = transition(state, item.getUpdate());
         }
-        return state;
+        return generation(state, input);
     }
 
     // Expected to receive an ApplicationMessage = (clock, source, update)
@@ -53,9 +54,19 @@ public class UpdateQuery {
         updates.add(msg);
     }
 
+
     public void broadcast(long clock, long source, Update update) {
         ApplicationMessage msg = new ApplicationMessage(clock, source, update);
         network.sendNewMessage(msg);
     }
 
+    // T: S x U -> S
+    public static DataType transition(DataType state, Update update) {
+        return update.getNewValue();
+    }
+
+    // G: S x Qi -> Qo
+    public static DataType generation(DataType state, Query input) {
+        return state;
+    }
 }
