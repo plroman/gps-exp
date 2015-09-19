@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import applicationLayer.DataType;
-import applicationLayer.Query;
 import applicationLayer.Update;
+import applicationLayer.UpdateConsistentObject;
 import applicationLayer.UpdateQuery;
 import others.Message;
 import peersim.cdsim.CDProtocol;
@@ -41,7 +41,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Linkable neighboursP;
 
     // Application layer: consistent-ish object
-    private UpdateQuery replicatedData;
+    private UpdateConsistentObject replicatedData;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -247,7 +247,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.firstSender = firstSender;
     }
 
-    public UpdateQuery getReplicatedData() {
+    public UpdateConsistentObject getReplicatedData() {
         return replicatedData;
     }
 

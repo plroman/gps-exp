@@ -8,7 +8,7 @@ import gossip.GossipAbstract;
 
 // Algorithm 1: UC[infinity], algorithm from Matthieu Perrin 2015-04-14
 // Tried to stick to the algo and variables' names
-public class UpdateQuery {
+public class UpdateQuery implements UpdateConsistentObject {
     private long clock;
     private SortedSet<ApplicationMessage> updates;
     private DataType initialState; // TODO: constructor parameter?
