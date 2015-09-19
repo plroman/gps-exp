@@ -144,9 +144,13 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     public void sendNewMessage(Object content) {
         Message msg = new Message(self, content);
         msg.setMessageId(messagesSentAsSourceCounter);
-        updateReceivedMessages(msg);
         messagesSentAsSourceCounter++;
+
+        // Add it to the received messages set, to not disseminate it again when
+        // received from another node
+        updateReceivedMessages(msg);
         gossip(msg, neighboursP);
+        deliver(msg);
     }
 
     // Send the given message to the given neighbours with given tag
@@ -172,7 +176,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         gossip(msg, neighboursP);
     }
 
-    // Update the number of times a message has been received
+    // Increment by 1 the number of times a message has been received
     protected long updateReceivedMessages(Message msg) {
         long hash = Objects.hash(msg.getSource(), msg.getMessageId());
 
