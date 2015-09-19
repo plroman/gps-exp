@@ -1,6 +1,6 @@
 package gossip;
 
-import others.Message;
+import others.NetworkMessage;
 import peersim.core.Node;
 
 public class NormalGossip extends GossipAbstract {
@@ -27,7 +27,7 @@ public class NormalGossip extends GossipAbstract {
     // On receive
     @Override
     public void processEvent(Node node, int protocolId, Object event) {
-        Message msg = (Message) event;
+        NetworkMessage msg = (NetworkMessage) event;
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);

@@ -1,6 +1,6 @@
 package gossip;
 
-import others.Message;
+import others.NetworkMessage;
 import peersim.config.Configuration;
 import peersim.core.Linkable;
 import peersim.core.Node;
@@ -52,7 +52,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     // On receive
     @Override
     public void processEvent(Node node, int protocolId, Object event) {
-        Message msg = (Message) event;
+        NetworkMessage msg = (NetworkMessage) event;
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);

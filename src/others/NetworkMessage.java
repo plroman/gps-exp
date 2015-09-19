@@ -6,7 +6,7 @@ import java.util.List;
 
 import peersim.core.Node;
 
-public class Message {
+public class NetworkMessage {
     private static final String tags[] =
         {"TAG_NONE", "TAG_TO_PRIMARY", "TAG_TO_SECONDARY"};
     public static final int TAG_NONE = 0;
@@ -21,7 +21,7 @@ public class Message {
     private int hop;
 
 
-    public Message(Node src, Object content, int tag) {
+    public NetworkMessage(Node src, Object content, int tag) {
         this.path = factoryPathEmpty();
         this.path.add(src);
         this.content = content;
@@ -29,12 +29,12 @@ public class Message {
         this.hop = 0;
     }
 
-    public Message(Node src, Object content) {
+    public NetworkMessage(Node src, Object content) {
         this(src, content, TAG_NONE);
     }
 
     // Constructor by copy
-    public Message(Message dolly) {
+    public NetworkMessage(NetworkMessage dolly) {
         this.path = factoryPath(dolly.path);
         this.messageId = dolly.messageId;
         this.content = dolly.content;
@@ -45,7 +45,7 @@ public class Message {
     // Redefine clone() to have proper collection cloning and no exception
     @Override
     public Object clone() {
-        return new Message(this);
+        return new NetworkMessage(this);
     }
 
     @Override
