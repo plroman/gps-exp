@@ -64,7 +64,8 @@ public class RoundStats implements Control {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
             long sent = ga.getNumberOfMessagesSent();
-            long recv = ga.getNumberOfMessagesReceived();
+            long recv = ga.getNumberOfMessagesReceived()
+                    - ga.getNumberOfMessagesSentAsSource();
 
             // Nodes in normal gossip are considered as primary
             if (ga instanceof NormalGossip
