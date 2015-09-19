@@ -8,7 +8,7 @@ import gossip.GossipAbstract;
 
 // Algorithm 1: UC[infinity], algorithm from Matthieu Perrin 2015-04-14
 // Tried to stick to the algo and variables' names
-public class UpdateQuery implements UpdateConsistentObject {
+public class UCInfinity implements UpdateConsistentObject {
     private long clock;
     private SortedSet<ApplicationMessage> updates;
     private DataType initialState; // TODO: constructor parameter?
@@ -17,7 +17,7 @@ public class UpdateQuery implements UpdateConsistentObject {
     private GossipAbstract network;
 
 
-    public UpdateQuery(long id, GossipAbstract network) {
+    public UCInfinity(long id, GossipAbstract network) {
         this.self = id;
         this.network = network;
 
@@ -48,14 +48,14 @@ public class UpdateQuery implements UpdateConsistentObject {
     }
 
     // Expected to receive an ApplicationMessage = (clock, source, update)
-    public void onReceive(Object objMsg) {
-        if (!(objMsg instanceof ApplicationMessage)) {
+    public void onReceive(Object msg) {
+        if (!(msg instanceof ApplicationMessage)) {
             throw new RuntimeException("Error: " + this.getClass().getName()
                     + ".onReceive(): the message is not of the right class");
         }
-        ApplicationMessage msg = (ApplicationMessage) objMsg;
-        this.clock = Math.max(this.clock, msg.getClock());
-        updates.add(msg);
+        ApplicationMessage appMsg = (ApplicationMessage) msg;
+        this.clock = Math.max(this.clock, appMsg.getClock());
+        updates.add(appMsg);
     }
 
     /*

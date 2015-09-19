@@ -8,7 +8,7 @@ import java.util.Objects;
 import applicationLayer.DataType;
 import applicationLayer.Update;
 import applicationLayer.UpdateConsistentObject;
-import applicationLayer.UpdateQuery;
+import applicationLayer.UCInfinity;
 import others.Message;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -126,7 +126,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         neighboursP = (Linkable) node.getProtocol(linkableIdP);
 
         // Create the application-layer consistency object
-        replicatedData = new UpdateQuery(self.getID(), this);
+        replicatedData = new UCInfinity(self.getID(), this);
 
         // Initial message
         if (isFirstSender()) {
