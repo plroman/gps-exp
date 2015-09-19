@@ -26,6 +26,10 @@ public class UpdateQuery implements UpdateConsistentObject {
         this.initialState = null;
     }
 
+    /*
+     * Implementation of interfaces
+     */
+
     public void update(Update update) {
         this.clock++;
         broadcast(this.clock, this.self, update);
@@ -54,19 +58,22 @@ public class UpdateQuery implements UpdateConsistentObject {
         updates.add(msg);
     }
 
+    /*
+     * Private/Protected methods
+     */
 
-    public void broadcast(long clock, long source, Update update) {
+    private void broadcast(long clock, long source, Update update) {
         ApplicationMessage msg = new ApplicationMessage(clock, source, update);
         network.sendNewMessage(msg);
     }
 
     // T: S x U -> S
-    public static DataType transition(DataType state, Update update) {
+    private static DataType transition(DataType state, Update update) {
         return update.getNewValue();
     }
 
     // G: S x Qi -> Qo
-    public static DataType generation(DataType state, Query input) {
+    private static DataType generation(DataType state, Query input) {
         return state;
     }
 }
