@@ -136,7 +136,7 @@ public class RoundStats implements Control {
                 long hit = map.get(hash) + 1;
                 map.put(hash, hit);
             } else {
-                map.put(hash, 0L);
+                map.put(hash, 1L);
             }
         }
 
