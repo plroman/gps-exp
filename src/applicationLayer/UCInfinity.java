@@ -9,21 +9,21 @@ import gossip.GossipAbstract;
 // Algorithm 1: UC[infinity], algorithm from Matthieu Perrin 2015-04-14
 // Tried to stick to the algo and variables' names
 public class UCInfinity implements UpdateConsistentObject {
+    private Object initialState;
     private long clock;
     private SortedSet<ApplicationMessage> updates;
-    private DataType initialState; // TODO: constructor parameter?
 
     private long self;
     private GossipAbstract network;
 
 
-    public UCInfinity(long id, GossipAbstract network) {
+    public UCInfinity(long id, GossipAbstract network, Object initialState) {
         this.self = id;
         this.network = network;
+        this.initialState = initialState;
 
         this.clock = 0;
         this.updates = new TreeSet<>();
-        this.initialState = null;
     }
 
     /*
@@ -32,19 +32,19 @@ public class UCInfinity implements UpdateConsistentObject {
 
     public void update(Update update) {
         this.clock++;
-        broadcast(this.clock, this.self, update);
+        broadcast(new ApplicationMessage(this.clock, this.self, update));
     }
 
-    public DataType query(Query input) {
+    public Object query(Query input) {
         this.clock++;
-        DataType state = initialState;
+        Object state = initialState;
 
         Iterator<ApplicationMessage> iterator = updates.iterator();
         while (iterator.hasNext()) {
             ApplicationMessage item = iterator.next();
-            state = transition(state, item.getUpdate());
+            state = DataType.transition(state, item.getUpdate());
         }
-        return generation(state, input);
+        return DataType.generation(state, input);
     }
 
     // Expected to receive an ApplicationMessage = (clock, source, update)
@@ -62,18 +62,8 @@ public class UCInfinity implements UpdateConsistentObject {
      * Private/Protected methods
      */
 
-    private void broadcast(long clock, long source, Update update) {
-        ApplicationMessage msg = new ApplicationMessage(clock, source, update);
+    private void broadcast(Object msg) {
         network.sendNewMessage(msg);
     }
 
-    // T: S x U -> S
-    private static DataType transition(DataType state, Update update) {
-        return update.getNewValue();
-    }
-
-    // G: S x Qi -> Qo
-    private static DataType generation(DataType state, Query input) {
-        return state;
-    }
 }

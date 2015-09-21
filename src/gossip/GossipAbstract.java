@@ -126,7 +126,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         neighboursP = (Linkable) node.getProtocol(linkableIdP);
 
         // Create the application-layer consistency object
-        replicatedData = new UCInfinity(self.getID(), this);
+        replicatedData = new UCInfinity(self.getID(), this, null);
 
         // Initial message
         if (isFirstSender()) {
