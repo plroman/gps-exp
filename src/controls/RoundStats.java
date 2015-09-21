@@ -42,6 +42,12 @@ public class RoundStats implements Control {
     // Compute some round stats
     @Override
     public boolean execute() {
+        // This control is executed before the protocol, so nothing is ever
+        // seen by this control at round 0
+        if (CommonState.getIntTime() == 0) {
+            return false;
+        }
+
         // If it's normal gossip, nullify the weight of the secondary nodes
         if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
                 instanceof NormalGossip) {
@@ -184,7 +190,9 @@ public class RoundStats implements Control {
                 + "%d,%d,%d,"
                 + "%f,%f,%f,"
                 + "%f,%f,%f",
-                CommonState.getIntTime(),
+                CommonState.getIntTime() - 1,
+                // -1 because executed before protocol (it's actually the stats
+                // of the previous round)
 
                 primary+secondary,
                 primary,
