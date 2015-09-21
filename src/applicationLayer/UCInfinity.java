@@ -47,15 +47,13 @@ public class UCInfinity implements UpdateConsistentObject {
         return DataType.generation(state, input);
     }
 
-    // Expected to receive an ApplicationMessage = (clock, source, update)
     public void onReceive(Object msg) {
-        if (!(msg instanceof ApplicationMessage)) {
+        if (msg instanceof ApplicationMessage) {
+            onReceiveMessage((ApplicationMessage) msg);
+        } else {
             throw new RuntimeException("Error: " + this.getClass().getName()
                     + ".onReceive(): the message is not of the right class");
         }
-        ApplicationMessage appMsg = (ApplicationMessage) msg;
-        clock = Math.max(clock, appMsg.getClock());
-        updates.add(appMsg);
     }
 
     /*
@@ -66,4 +64,9 @@ public class UCInfinity implements UpdateConsistentObject {
         network.sendNewMessage(msg);
     }
 
+    // Expected to receive an ApplicationMessage = (clock, source, update)
+    private void onReceiveMessage(ApplicationMessage msg) {
+        clock = Math.max(clock, msg.getClock());
+        updates.add(msg);
+    }
 }
