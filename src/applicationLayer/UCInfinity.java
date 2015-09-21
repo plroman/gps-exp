@@ -31,12 +31,12 @@ public class UCInfinity implements UpdateConsistentObject {
      */
 
     public void update(Update update) {
-        this.clock++;
-        broadcast(new ApplicationMessage(this.clock, this.self, update));
+        clock++;
+        broadcast(new ApplicationMessage(clock, self, update));
     }
 
     public Object query(Query input) {
-        this.clock++;
+        clock++;
         Object state = initialState;
 
         Iterator<ApplicationMessage> iterator = updates.iterator();
@@ -54,7 +54,7 @@ public class UCInfinity implements UpdateConsistentObject {
                     + ".onReceive(): the message is not of the right class");
         }
         ApplicationMessage appMsg = (ApplicationMessage) msg;
-        this.clock = Math.max(this.clock, appMsg.getClock());
+        clock = Math.max(clock, appMsg.getClock());
         updates.add(appMsg);
     }
 

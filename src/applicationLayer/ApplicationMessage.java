@@ -3,12 +3,14 @@ package applicationLayer;
 public class ApplicationMessage implements Comparable<ApplicationMessage> {
     private long clock;
     private long source;
+    private int sourceInt;
     private Update update;
 
 
     public ApplicationMessage(long clock, long source, Update update) {
         this.clock = clock;
         this.source = source;
+        this.sourceInt = (int) source;
         this.update = update;
     }
 
@@ -36,6 +38,10 @@ public class ApplicationMessage implements Comparable<ApplicationMessage> {
 
     public long getSource() {
         return source;
+    }
+
+    public int getSourceInt() {
+        return sourceInt;
     }
 
     public Update getUpdate() {
