@@ -1,5 +1,6 @@
 package applicationLayer;
 
+// Used in algos 1 (UCInfinity) and 2 (UCZero)
 public class ApplicationMessage implements Comparable<ApplicationMessage> {
     private long clock;
     private long source;

@@ -6,9 +6,10 @@ import java.util.Map;
 import java.util.Objects;
 
 import applicationLayer.DataType;
+import applicationLayer.UCInfinity;
+import applicationLayer.UCZero;
 import applicationLayer.Update;
 import applicationLayer.UpdateConsistentObject;
-import applicationLayer.UCInfinity;
 import others.NetworkMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
