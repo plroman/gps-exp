@@ -25,7 +25,7 @@ public class UCZero implements UpdateConsistentObject {
         this.network = network;
         this.state = initialState;
 
-        // clocks <-_[0, .., 0]
+        // clocks <- [0, .., 0]
         this.clocks = new long[Network.size()];
         for (int i = 0; i < Network.size(); i++) {
             this.clocks[i] = 0;
@@ -66,7 +66,7 @@ public class UCZero implements UpdateConsistentObject {
         network.sendNewMessage(msg);
     }
 
-    // Expected to receive an ApplicationMessage = (clock, source, update)
+    // Expected to receive: (clock, source, update)
     private void onReceiveMessage1(ApplicationMessage msg) {
         if (msg.getClock() > clocks[msg.getSourceInt()]) {
             pendings.add(msg);
@@ -77,11 +77,11 @@ public class UCZero implements UpdateConsistentObject {
             ApplicationMessage item = iterator.next();
 
             // FIFO-deliver messages
-            if (msg.getClock() == clocks[msg.getSourceInt()] + 1) {
+            if (item.getClock() == clocks[item.getSourceInt()] + 1) {
                 // Apply the update and remove it from the pendings set
                 iterator.remove();
-                clocks[msg.getSourceInt()] = msg.getClock();
-                state = DataType.transition(state, msg.getUpdate());
+                clocks[item.getSourceInt()] = item.getClock();
+                state = DataType.transition(state, item.getUpdate());
                 leader = self;
 
                 broadcast(new ApplicationMessage2(clocks, self, state));
@@ -89,35 +89,31 @@ public class UCZero implements UpdateConsistentObject {
         }
     }
 
-    // Expected to receive an ApplicationMessage2 = (clocks[], source, state)
+    // Expected to receive: (clocks[], source, state)
     private void onReceiveMessage2(ApplicationMessage2 msg) {
-        long[] cl = msg.getClocks();
-        long j = msg.getSource();
-        int jInt = msg.getSourceInt();
-        Object s = msg.getState();
-
         // not (j < leader)
-        if (j >= leader) {
+        if (msg.getSource() >= leader) {
             return;
         }
 
         // not (\forall k, clock[k] <= cl[k])
+        long[] cl = msg.getClocks();
         for (int k = 0; k < clocks.length; k++) {
             if (clocks[k] > cl[k]) {
                 return;
             }
         }
 
-        // j becomes the new leader
-        leader = j;
-        clocks = cl;
-        state = s;
+        // The source becomes the new leader
+        leader = msg.getSource();
+        clocks = msg.getClocks();
+        state = msg.getState();
 
-        // drop out-of-date non-delivered messages
+        // Drop out-of-date non-delivered messages
         Iterator<ApplicationMessage> iterator = pendings.iterator();
         while (iterator.hasNext()) {
             ApplicationMessage item = iterator.next();
-            if (item.getClock() <= clocks[jInt]) {
+            if (item.getClock() <= clocks[msg.getSourceInt()]) {
                 iterator.remove();
             }
         }

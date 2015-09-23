@@ -64,9 +64,10 @@ public class UCInfinity implements UpdateConsistentObject {
         network.sendNewMessage(msg);
     }
 
-    // Expected to receive an ApplicationMessage = (clock, source, update)
+    // Expected to receive: (clock, source, update)
     private void onReceiveMessage(ApplicationMessage msg) {
         clock = Math.max(clock, msg.getClock());
         updates.add(msg);
     }
+
 }
