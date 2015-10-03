@@ -11,7 +11,7 @@ import gossip.GossipAbstract;
 public class UCInfinity implements UpdateConsistentObject {
     private Object initialState;
     private long clock;
-    private SortedSet<ApplicationMessage> updates;
+    private SortedSet<MessageUpdate> updates;
 
     private long self;
     private GossipAbstract network;
@@ -32,24 +32,24 @@ public class UCInfinity implements UpdateConsistentObject {
 
     public void update(Update update) {
         clock++;
-        broadcast(new ApplicationMessage(clock, self, update));
+        broadcast(new MessageUpdate(clock, self, update));
     }
 
     public Object query(Query input) {
         clock++;
         Object state = initialState;
 
-        Iterator<ApplicationMessage> iterator = updates.iterator();
+        Iterator<MessageUpdate> iterator = updates.iterator();
         while (iterator.hasNext()) {
-            ApplicationMessage item = iterator.next();
+            MessageUpdate item = iterator.next();
             state = DataType.transition(state, item.getUpdate());
         }
         return DataType.generation(state, input);
     }
 
     public void onReceive(Object msg) {
-        if (msg instanceof ApplicationMessage) {
-            onReceiveMessage((ApplicationMessage) msg);
+        if (msg instanceof MessageUpdate) {
+            onReceiveMessage((MessageUpdate) msg);
         } else {
             throw new RuntimeException("Error: " + this.getClass().getName()
                     + ".onReceive(): the message is not of the right class");
@@ -65,7 +65,7 @@ public class UCInfinity implements UpdateConsistentObject {
     }
 
     // Expected to receive: (clock, source, update)
-    private void onReceiveMessage(ApplicationMessage msg) {
+    private void onReceiveMessage(MessageUpdate msg) {
         clock = Math.max(clock, msg.getClock());
         updates.add(msg);
     }

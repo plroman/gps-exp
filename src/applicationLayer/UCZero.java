@@ -12,7 +12,7 @@ public class UCZero implements UpdateConsistentObject {
     private Object state;
     private long[] clocks;
     private long leader;
-    private SortedSet<ApplicationMessage> pendings;
+    private SortedSet<MessageUpdate> pendings;
 
     private long self;
     private int selfInt;
@@ -40,7 +40,7 @@ public class UCZero implements UpdateConsistentObject {
 
     public void update(Update update) {
         clocks[selfInt]++;
-        broadcast(new ApplicationMessage(clocks[selfInt], self, update));
+        broadcast(new MessageUpdate(clocks[selfInt], self, update));
     }
 
     public Object query(Query input) {
@@ -48,10 +48,10 @@ public class UCZero implements UpdateConsistentObject {
     }
 
     public void onReceive(Object msg) {
-        if (msg instanceof ApplicationMessage) {
-            onReceiveMessage1((ApplicationMessage) msg);
-        } else if (msg instanceof ApplicationMessage2) {
-            onReceiveMessage2((ApplicationMessage2) msg);
+        if (msg instanceof MessageUpdate) {
+            onReceiveMessageUpdate((MessageUpdate) msg);
+        } else if (msg instanceof MessageCorrect) {
+            onReceiveMessageCorrect((MessageCorrect) msg);
         } else {
             throw new RuntimeException("Error: " + this.getClass().getName()
                     + ".onReceive(): the message is not of the right class");
@@ -67,14 +67,14 @@ public class UCZero implements UpdateConsistentObject {
     }
 
     // Expected to receive: (clock, source, update)
-    private void onReceiveMessage1(ApplicationMessage msg) {
+    private void onReceiveMessageUpdate(MessageUpdate msg) {
         if (msg.getClock() > clocks[msg.getSourceInt()]) {
             pendings.add(msg);
         }
 
-        Iterator<ApplicationMessage> iterator = pendings.iterator();
+        Iterator<MessageUpdate> iterator = pendings.iterator();
         while (iterator.hasNext()) {
-            ApplicationMessage item = iterator.next();
+            MessageUpdate item = iterator.next();
 
             // FIFO-deliver messages
             if (item.getClock() == clocks[item.getSourceInt()] + 1) {
@@ -84,13 +84,13 @@ public class UCZero implements UpdateConsistentObject {
                 state = DataType.transition(state, item.getUpdate());
                 leader = self;
 
-                broadcast(new ApplicationMessage2(clocks, self, state));
+                broadcast(new MessageCorrect(clocks, self, state));
             }
         }
     }
 
     // Expected to receive: (clocks[], source, state)
-    private void onReceiveMessage2(ApplicationMessage2 msg) {
+    private void onReceiveMessageCorrect(MessageCorrect msg) {
         // not (j < leader)
         if (msg.getSource() >= leader) {
             return;
@@ -110,9 +110,9 @@ public class UCZero implements UpdateConsistentObject {
         state = msg.getState();
 
         // Drop out-of-date non-delivered messages
-        Iterator<ApplicationMessage> iterator = pendings.iterator();
+        Iterator<MessageUpdate> iterator = pendings.iterator();
         while (iterator.hasNext()) {
-            ApplicationMessage item = iterator.next();
+            MessageUpdate item = iterator.next();
             if (item.getClock() <= clocks[msg.getSourceInt()]) {
                 iterator.remove();
             }

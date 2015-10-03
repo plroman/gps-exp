@@ -1,20 +1,23 @@
 package applicationLayer;
 
-// Used in algo 2 (UCZero)
-public class ApplicationMessage2 {
+// Used in UCZero (algo 2) as message2
+public class MessageCorrect {
     private long[] clocks;
     private long source;
     private int sourceInt;
     private Object state;
 
 
-    public ApplicationMessage2(long[] clocks, long source, Object state) {
+    public MessageCorrect(long[] clocks, long source, Object state) {
         this.clocks = clocks;
         this.source = source;
         this.sourceInt = (int) source;
         this.state = state;
     }
 
+    /*
+     * Getters & setters
+     */
 
     public long[] getClocks() {
         return clocks;

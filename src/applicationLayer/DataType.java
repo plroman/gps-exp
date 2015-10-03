@@ -7,10 +7,6 @@ public class DataType {
         this.value = initialState;
     }
 
-    public Object getValue() {
-        return value;
-    }
-
     // T: S x U -> S
     public static Object transition(Object state, Update update) {
         return update.getNewValue();
@@ -19,6 +15,10 @@ public class DataType {
     // G: S x Qi -> Qo
     public static Object generation(Object state, Query input) {
         return state;
+    }
+
+    public Object getValue() {
+        return value;
     }
 
 }
