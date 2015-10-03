@@ -44,29 +44,63 @@ def checkEmptyDataFrame(out, df):
 
 # Fill a dataframe needed for a plot
 def fillPlotDataframe(df, dfGrouped, columsNames):
+    # Dataframe contains: mean, std, min, 1st guarter, median, 3rd quarter, max
+    # mean, std: for errorbars (assuming gaussian distribution)
+    # minimum, 1st/2nd/3rd quarter, maximum: for box and whiskerbars
     for column, name in columsNames:
-        mean = dfGrouped.aggregate(meanAcceptingEmpty).loc[:, column]
+        mean = dfGrouped.aggregate(meanEmpty).loc[:, column]
         mean.name = name + " mean"
         df = df.join(mean)
 
-        std = dfGrouped.aggregate(stdAcceptingEmpty).loc[:, column]
+        std = dfGrouped.aggregate(stdEmpty).loc[:, column]
         std.name = name + " std"
         df = df.join(std)
+
+        mini = dfGrouped.aggregate(minEmpty).loc[:, column]
+        mini.name = name + " min"
+        df = df.join(mini)
+
+        q1 = dfGrouped.aggregate(firstQuarterEmpty).loc[:, column]
+        q1.name = name + " q1"
+        df = df.join(q1)
+
+        median = dfGrouped.aggregate(medianEmpty).loc[:, column]
+        median.name = name + " median"
+        df = df.join(median)
+
+        q3 = dfGrouped.aggregate(thirdQuarterEmpty).loc[:, column]
+        q3.name = name + " q3"
+        df = df.join(q3)
+
+        maxi = dfGrouped.aggregate(maxEmpty).loc[:, column]
+        maxi.name = name + " max"
+        df = df.join(maxi)
     return df
 
-# Compute the mean of the given array and tolerates empty values
-def meanAcceptingEmpty(a):
+def meanEmpty(a):
     return functionAcceptingEmpty(a, np.mean)
-
-# Compute the standard deviation of the given array and tolerates empty values
-def stdAcceptingEmpty(a):
+def stdEmpty(a):
     return functionAcceptingEmpty(a, np.std)
+def minEmpty(a):
+    return functionAcceptingEmpty(a, min)
+def firstQuarterEmpty(a):
+    return functionAcceptingEmpty(a, np.percentile, 25)
+def medianEmpty(a):
+    return functionAcceptingEmpty(a, np.percentile, 50)
+def thirdQuarterEmpty(a):
+    return functionAcceptingEmpty(a, np.percentile, 75)
+def maxEmpty(a):
+    return functionAcceptingEmpty(a, max)
 
-def functionAcceptingEmpty(a, function):
+# Apply the function to the array and tolerates empty values
+def functionAcceptingEmpty(a, function, percent = None):
     for v in a:
         if v == "":
             return ""
-    return function(a)
+    if percent == None:
+        return function(a)
+    else:
+        return function(a, percent)
 
 
 # Read the arguments from the command line

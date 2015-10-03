@@ -41,6 +41,7 @@ set terminal pdf linewidth 5 size 6,4 font ',18'
 set datafile separator \",\"
 set pointsize 0.9
 set border linewidth 0.3
+set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Titles suffixes for priority gossip
@@ -65,7 +66,7 @@ end
 def producePlot(userArgs)
     # Default values for args
     args = {
-        :withErrorBars  => true,
+        :withWhiskerBars=> true,
         :plotType       => "",
         :inputExtension => "",
         :output         => "graph",
@@ -111,15 +112,15 @@ def producePlot(userArgs)
         out.puts "set ytics    #{args[:ytics]}"
     end
 
-    if args[:plotType] == 'curves' then
-        producePlotCurves(args)
+    if args[:plotType] == 'dissemination' then
+        producePlotDissemination(args)
     else
-        producePlotBars(args)
+        producePlotLatencies(args)
     end
 end
 
 # Called to create the dissemination plots
-def producePlotCurves(args)
+def producePlotDissemination(args)
     # Overwrite default titles
     titles = {}
     $isFilePriority.each { |k, v| titles[k] = v[0] }
@@ -128,22 +129,27 @@ def producePlotCurves(args)
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for curves plots"
-        out.puts "set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\""
         out.puts "set termoption dashed"
+        out.puts "set boxwidth 0.3"
         out.puts ""
         out.puts "plot \\"
 
         args[:files].map { |file|
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
-            range = *(2..2).step(2)
+            range = *(2..2).step(7)
             if ($isFilePriority[file][1]) then
                 isPriorityGossip = true
-                range = *(2..6).step(2)
+                range = *(2..16).step(7)
             end
 
-            range.each_with_index { |meanCol, i|
-                stdCol = meanCol + 1
+            range.each_with_index { |colMean, i|
+                colStd    = colMean + 1
+                colMin    = colMean + 2
+                colQ1     = colMean + 3
+                colMedian = colMean + 4
+                colQ3     = colMean + 5
+                colMax    = colMean + 6
 
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
@@ -151,24 +157,31 @@ def producePlotCurves(args)
                     title += $titlesSuffixes[i]
                 end
 
-                # Add error bars?
-                if (args[:withErrorBars]) then
-                    format1 = "every ::1 with lines"
-                    format2 = "every ::1 with yerrorbars pointinterval #{args[:xtics]}"
+                # Add the plot line with the given level of details
+                if (args[:withWhiskerBars]) then
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{meanCol} #{format1}" +
+                        " using 1:#{colMedian}" +
+                        " every ::1 with lines" +
                         " #{args[:colors].next()}" +
-                        " notitle" +
-                        ", \\"
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{meanCol}:#{stdCol} #{format2}" +
-                        " #{args[:colors].current()}" +
                         " title '#{title}'" +
                         ", \\"
-                else
-                    format = "every ::1 with linespoints pointinterval #{args[:xtics]}"
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{meanCol} #{format}" +
+                        " using 1:#{colQ1}:#{colMin}:#{colMax}:#{colQ3}" +
+                        " with candlesticks" +
+                        " #{args[:colors].current()}" +
+                        " notitle" +
+                        " whiskerbars" +
+                        ", \\"
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using 1:#{colMedian}:#{colMedian}:#{colMedian}:#{colMedian}" +
+                        " with candlesticks" +
+                        " #{args[:colors].current()}" +
+                        " notitle" +
+                        ", \\"
+                else
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using 1:#{colMean}" +
+                        " every ::1 with linespoints pointinterval #{args[:xtics]}" +
                         " #{args[:colors].next()}" +
                         " title '#{title}'" +
                         ", \\"
@@ -181,22 +194,21 @@ def producePlotCurves(args)
 end
 
 # Called to create the latencies plots
-def producePlotBars(args)
+def producePlotLatencies(args)
     # Overwrite default titles
     titles = {}
     $isFilePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    # Somehow the boxwidth behaves differently with errorbars
+    # Somehow the boxwidth behaves differently with errorbars/whiskerbars
     boxWidth = 1
-    if (args[:withErrorBars]) then
+    if (args[:withWhiskerBars]) then
         boxWidth = 0.15
     end
 
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for bars plots"
-        out.puts "set grid y linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\""
         out.puts "set style data histogram"
         out.puts "set style fill pattern border"
         out.puts ""
@@ -212,13 +224,19 @@ def producePlotBars(args)
         args[:files].map { |file|
             # The column range is not the same for normal and priority gossip
             isPriorityGossip = false
-            range = *(2..2).step(2)
+            range = *(2..2).step(7)
             if ($isFilePriority[file][1]) then
                 isPriorityGossip = true
-                range = *(2..6).step(2)
+                range = *(2..16).step(7)
             end
-            range.each_with_index { |meanCol, i|
-                stdCol = meanCol + 1
+
+            range.each_with_index { |colMean, i|
+                colStd    = colMean + 1
+                colMin    = colMean + 2
+                colQ1     = colMean + 3
+                colMedian = colMean + 4
+                colQ3     = colMean + 5
+                colMax    = colMean + 6
 
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
@@ -233,17 +251,24 @@ def producePlotBars(args)
                     xtic = ":xtic(1)"
                 end
 
-                # Add error bars?
-                if (args[:withErrorBars]) then
+                # Add the plot line with the given level of details
+                if (args[:withWhiskerBars]) then
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+#{plotCounter}*(space+bw)):#{meanCol}:#{stdCol}#{xtic}" +
-                        " with boxerrorbars " +
+                        " using ($0+#{plotCounter}*(space+bw)):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
+                        " with candlesticks" +
                         " #{args[:colors].next()}" +
                         " title '#{title}'" +
+                        " whiskerbars" +
+                        ", \\"
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using ($0+#{plotCounter}*(space+bw)):#{colMedian}:#{colMedian}:#{colMedian}:#{colMedian}" +
+                        " with candlesticks" +
+                        " #{args[:colors].current()}" +
+                        " notitle" +
                         ", \\"
                 else
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using #{meanCol}#{xtic}" +
+                        " using #{colMean}#{xtic}" +
                         " #{args[:colors].next()}" +
                         " title '#{title}'" +
                         ", \\"
@@ -267,9 +292,9 @@ $isFilePriority = {}
 # Common args between plots of the same type
 $commonArgs = {
     "dissemination" => {
-        :plotType       => "curves",
+        :plotType       => "dissemination",
         :inputExtension => ".dissemination.csv",
-        :xlabel         => "Time (\#rounds)",
+        :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
         :xrange         => "[0:10]",
         :yrange         => "[0:100]",
@@ -279,10 +304,10 @@ $commonArgs = {
     },
 
     "latencies" => {
-        :plotType       => "bars",
+        :plotType       => "latencies",
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
-        :ylabel         => "Latency (\#rounds)",
+        :ylabel         => "Latency (rounds)",
         :xrange         => "[0:4]",
         :yrange         => "[0:10]",
         :yFormat        => "%.0f",
