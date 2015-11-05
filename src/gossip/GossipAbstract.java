@@ -35,8 +35,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private long messagesSentCounter;
     private Map<Long, Long> receivedMessages;
 
-    // firstSender is set by the Control FirstSenderSetter
-    private boolean firstSender;
+    // source is set by the Control SourceSetter
+    private boolean source;
 
     // Peersim own internal stuff
     private int protocolId;
@@ -137,7 +137,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         // replicatedData = new UCk(self.getID(), this, null, 10);
 
         // Initial message
-        if (isFirstSender()) {
+        if (isSource()) {
             Integer random = CommonState.r.nextInt(100);
             replicatedData.update(new Update(new DataType(random)));
         }
@@ -251,12 +251,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return messagesSentAsSourceCounter;
     }
 
-    public boolean isFirstSender() {
-        return firstSender;
+    public boolean isSource() {
+        return source;
     }
 
-    public void setFirstSender(boolean firstSender) {
-        this.firstSender = firstSender;
+    public void setSource(boolean source) {
+        this.source = source;
     }
 
     public UpdateConsistentObject getReplicatedData() {

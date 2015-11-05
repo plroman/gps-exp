@@ -5,17 +5,17 @@ import peersim.config.Configuration;
 import peersim.core.Control;
 import peersim.core.Network;
 
-public class FirstSenderSetter implements Control {
+public class SourceSetter implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
-    private static final String PAR_NUMBER_SENDERS = "numberSenders";
+    private static final String PAR_NUMBER_SOURCES = "numberSources";
     private final int protocolId;
-    private final int numberSenders;
+    private final int numberSources;
 
 
-    public FirstSenderSetter(String prefix) {
+    public SourceSetter(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.numberSenders = Configuration.getInt(prefix + "." + PAR_NUMBER_SENDERS);
+        this.numberSources = Configuration.getInt(prefix + "." + PAR_NUMBER_SOURCES);
     }
 
     /*
@@ -24,16 +24,16 @@ public class FirstSenderSetter implements Control {
 
     @Override
     public boolean execute() {
-        // Set only "numberSenders" nodes as first senders
-        for (int i = 0; i < numberSenders && i < Network.size(); i++) {
+        // Set only "numberSources" nodes as first senders
+        for (int i = 0; i < numberSources && i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i)
                     .getProtocol(protocolId);
-            ga.setFirstSender(true);
+            ga.setSource(true);
         }
-        for (int i = numberSenders; i < Network.size(); i++) {
+        for (int i = numberSources; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i)
                     .getProtocol(protocolId);
-            ga.setFirstSender(false);
+            ga.setSource(false);
         }
         return false;
     }

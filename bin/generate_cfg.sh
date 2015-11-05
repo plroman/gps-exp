@@ -12,7 +12,7 @@ latency=1
 step=1
 stepRps=$((step*10))
 
-senders=1
+sources=1
 alpha=0
 beta=${alpha}
 density=0.1
@@ -57,7 +57,7 @@ Simulation options:
     --stepRps INTEGER
         number of rounds between two activations of the Random Peer Sampler
         default: step * 10
-    --senders INTEGER
+    --sources INTEGER
         number of nodes that send an initial message
         default: 1
     --alpha INTEGER
@@ -74,7 +74,7 @@ Simulation options:
         default: 10
     --rpsViewSize INTEGER
         number of nodes to store in the view of the Random Peer Sampling
-        default: 100
+        default: fanout * 10
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
         X < hopThreshold1 < Y < hopThreshold2 < Z
@@ -142,7 +142,7 @@ while [[ $# != 0 ]] ; do
         --latency)       latency="$2";       shift 1;;
         --step)          step="$2";          shift 1;;
         --stepRps)       stepRps="$2";       shift 1;;
-        --senders)       senders="$2";       shift 1;;
+        --sources)       sources="$2";       shift 1;;
         --alpha)         alpha="$2";         shift 1;;
         --beta)          beta="$2";          shift 1;;
         --density)       density="$2";       shift 1;;
@@ -211,9 +211,9 @@ init.sch                            CDScheduler
 init.sch.protocol                   ${protocol}
 #init.sch.randstart
 
-init.send                           FirstSenderSetter
-init.send.protocol                  ${protocol}
-init.send.numberSenders             ${senders}
+init.src                            SourceSetter
+init.src.protocol                   ${protocol}
+init.src.numberSources              ${sources}
 
 control.stats                       RoundStats
 control.stats.step                  ${step}
