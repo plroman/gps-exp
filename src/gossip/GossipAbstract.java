@@ -11,11 +11,11 @@ import applicationLayer.UCZero;
 import applicationLayer.UCk;
 import applicationLayer.Update;
 import applicationLayer.UpdateConsistentObject;
+import others.NeighboursLinkable;
 import others.NetworkMessage;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
-import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
@@ -24,8 +24,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Parameters from config file
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";
+    private static final String PAR_FANOUT = "fanout";
     private final int transportId;
     private final int linkableIdP;
+    private final int fanout;
 
     // Variables for the algorithm
     private boolean init;
@@ -40,7 +42,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private int protocolId;
     private Node self;
     private Transport transport;
-    private Linkable neighboursP;
+    private NeighboursLinkable neighboursP;
 
     // Application layer: consistent-ish object
     private UpdateConsistentObject replicatedData;
@@ -51,6 +53,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     protected GossipAbstract(String prefix) {
         this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
+        this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
 
         this.init = true;
         this.messagesSentAsSourceCounter = 0;
@@ -69,6 +72,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     protected GossipAbstract(GossipAbstract dolly) {
         this.transportId = dolly.transportId;
         this.linkableIdP = dolly.linkableIdP;
+        this.fanout = dolly.fanout;
 
         this.init = dolly.init;
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
@@ -125,7 +129,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         self = node;
         this.protocolId = protocolId;
         transport = (Transport) node.getProtocol(transportId);
-        neighboursP = (Linkable) node.getProtocol(linkableIdP);
+        neighboursP = (NeighboursLinkable) node.getProtocol(linkableIdP);
 
         // Create the application-layer consistency object
         replicatedData = new UCInfinity(self.getID(), this, null);
@@ -157,9 +161,13 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         deliver(msg);
     }
 
-    // Send the given message to the given neighbours with given tag
-    protected void gossip(NetworkMessage msg, Linkable neighbours, int tag) {
-        for (int i = 0; i < neighbours.degree(); i++) {
+    // Send the given message to "fanout" nodes in the given neighbours with given tag
+    protected void gossip(NetworkMessage msg, NeighboursLinkable neighbours, int tag) {
+        // Pick "fanout" nodes randomly from the RPS view by shuffling the view
+        // and taking the firsts "fanout" nodes from it
+        neighbours.shuffle();
+
+        for (int i = 0; i < fanout; i++) {
             Node node = neighbours.getNeighbor(i);
             // Duplicate the message so that different nodes have different
             // instances of the same message
@@ -170,12 +178,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         }
     }
 
-    // Send the given message to the given neighbours with default tag
-    protected void gossip(NetworkMessage msg, Linkable neighbours) {
+    // Send the given message to "fanout" nodes in the given neighbours with default tag
+    protected void gossip(NetworkMessage msg, NeighboursLinkable neighbours) {
         gossip(msg, neighbours, NetworkMessage.TAG_NONE);
     }
 
-    // Send the given message to the default neighbours
+    // Send the given message to "fanout" nodes in the default neighbours
     protected void gossip(NetworkMessage msg) {
         gossip(msg, neighboursP);
     }
@@ -223,7 +231,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return linkableIdP;
     }
 
-    protected Linkable getNeighboursP() {
+    protected NeighboursLinkable getNeighboursP() {
         return neighboursP;
     }
 

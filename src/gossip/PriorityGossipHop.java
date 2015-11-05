@@ -1,8 +1,8 @@
 package gossip;
 
+import others.NeighboursLinkable;
 import others.NetworkMessage;
 import peersim.config.Configuration;
-import peersim.core.Linkable;
 import peersim.core.Node;
 
 public class PriorityGossipHop extends PriorityGossipAbstract {
@@ -15,7 +15,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     private final int hopThreshold2;
 
     // Peersim own internal stuff
-    private Linkable neighboursPS;
+    private NeighboursLinkable neighboursPS;
 
 
     public PriorityGossipHop(String prefix) {
@@ -87,7 +87,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     // Some initialisation needed on the first round
     @Override
     protected void init(Node node, int protocolId) {
-        neighboursPS = (Linkable) node.getProtocol(linkableIdPS);
+        neighboursPS = (NeighboursLinkable) node.getProtocol(linkableIdPS);
 
         // Initialise other stuff and send the initial message
         super.init(node, protocolId);

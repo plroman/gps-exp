@@ -1,8 +1,8 @@
 package gossip;
 
+import others.NeighboursLinkable;
 import others.NetworkMessage;
 import peersim.config.Configuration;
-import peersim.core.Linkable;
 import peersim.core.Node;
 
 public class PriorityGossipDuplicate extends PriorityGossipAbstract {
@@ -89,7 +89,7 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
 
     // Send the given message to the given neighbours with the tag associated
     // to each neighbourhood (if tags are activated)
-    protected void gossip(NetworkMessage msg, Linkable neighbours) {
+    protected void gossip(NetworkMessage msg, NeighboursLinkable neighbours) {
         // Use TAG_NONE by default (desactivate the tags)
         int tag = NetworkMessage.TAG_NONE;
 

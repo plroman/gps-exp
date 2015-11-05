@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import peersim.core.CommonState;
 import peersim.core.Linkable;
 import peersim.core.Node;
 import peersim.core.Protocol;
@@ -25,6 +26,10 @@ public class NeighboursLinkable implements Protocol, Linkable {
     @Override
     public Object clone() {
         return new NeighboursLinkable(this);
+    }
+
+    public void shuffle() {
+        Collections.shuffle(neighbours, CommonState.r);
     }
 
     /*

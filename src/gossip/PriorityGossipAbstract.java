@@ -1,7 +1,7 @@
 package gossip;
 
+import others.NeighboursLinkable;
 import peersim.config.Configuration;
-import peersim.core.Linkable;
 import peersim.core.Node;
 
 public abstract class PriorityGossipAbstract extends GossipAbstract {
@@ -12,7 +12,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     // primary is set by the Control PrimarySetter
     private boolean primary;
 
-    private Linkable neighboursS;
+    private NeighboursLinkable neighboursS;
 
 
     protected PriorityGossipAbstract(String prefix) {
@@ -41,7 +41,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Some initialisation needed on the first round
     @Override
     protected void init(Node node, int protocolId) {
-        neighboursS = (Linkable) node.getProtocol(linkableIdS);
+        neighboursS = (NeighboursLinkable) node.getProtocol(linkableIdS);
 
         // Initialise other stuff and send the initial message
         super.init(node, protocolId);
@@ -59,7 +59,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
         this.primary = primary;
     }
 
-    protected Linkable getNeighboursS() {
+    protected NeighboursLinkable getNeighboursS() {
         return neighboursS;
     }
 
