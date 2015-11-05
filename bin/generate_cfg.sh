@@ -17,7 +17,7 @@ alpha=0
 beta=${alpha}
 density=0.1
 fanout=10
-rpsView=$((fanout*10))
+rpsViewSize=$((fanout*10))
 hopThreshold1=willBeFilled
 hopThreshold2=willBeFilled
 useTags=true
@@ -72,7 +72,7 @@ Simulation options:
     --fanout INTEGER
         number of nodes to send messages to at each retransmission
         default: 10
-    --rpsView INTEGER
+    --rpsViewSize INTEGER
         number of nodes to store in the view of the Random Peer Sampling
         default: 100
     --hopThreshold1 INTEGER
@@ -147,7 +147,7 @@ while [[ $# != 0 ]] ; do
         --beta)          beta="$2";          shift 1;;
         --density)       density="$2";       shift 1;;
         --fanout)        fanout="$2";        shift 1;;
-        --rpsView)       rpsView="$2";       shift 1;;
+        --rpsViewSize)   rpsViewSize="$2";   shift 1;;
         --hopThreshold1) hopThreshold1="$2"; shift 1;;
         --hopThreshold2) hopThreshold2="$2"; shift 1;;
         --notags)        useTags=false;             ;;
@@ -237,7 +237,7 @@ if [[ "${protocol}" == "ngossip" ]]; then
 ################
 control.nrps                        NormalRandomPeerSampler
 control.nrps.step                   ${stepRps}
-control.nrps.degree                 ${rpsView}
+control.nrps.viewSize               ${rpsViewSize}
 control.nrps.linkableP              neighboursP
 
 protocol.ngossip                    NormalGossip
@@ -261,7 +261,7 @@ init.prim.density                   ${density}
 
 control.prps                        PriorityRandomPeerSampler
 control.prps.step                   ${stepRps}
-control.prps.degree                 ${rpsView}
+control.prps.viewSize               ${rpsViewSize}
 control.prps.protocol               ${protocol}
 control.prps.linkableP              neighboursP
 control.prps.linkableS              neighboursS

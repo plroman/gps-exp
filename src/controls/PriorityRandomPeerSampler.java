@@ -83,10 +83,10 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
     // Fill neighboursP, neighboursS and neighboursPS with random nodes
     // Take alpha and beta into account
     private void fillAllNeighbourhoods() {
-        // If the fanout is an odd number, round up the number of P nodes in
+        // If the view size is an odd number, round up the number of P nodes in
         // neighboursPS
-        int ratioP = (getDegree() + 1) / 2;
-        int ratioS = getDegree() / 2;
+        int ratioP = (getViewSize() + 1) / 2;
+        int ratioS = getViewSize() / 2;
 
         for (int i = 0; i < Network.size(); i++) {
             // Get the linkables from the ids
@@ -97,17 +97,17 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
             NeighboursLinkable neighboursPS = (NeighboursLinkable)
                     Network.get(i).getProtocol(linkableIdPS);
 
-            // Fill neighboursP with (fanout - alpha) P nodes and alpha S nodes
+            // Fill neighboursP with (viewSize - alpha) P nodes and alpha S nodes
             fillOneNeighbourhood(neighboursP, alpha);
-            // Fill neighboursS with beta P nodes and (fanout - beta) S nodes
-            fillOneNeighbourhood(neighboursS, getDegree() - beta);
+            // Fill neighboursS with beta P nodes and (viewSize - beta) S nodes
+            fillOneNeighbourhood(neighboursS, getViewSize() - beta);
 
             // Fill neighboursPS (half P, half S)
             neighboursPS.resetNeighbours();
-            for (int j = 0; j < ratioP && j < neighboursP.degree(); j++) {
+            for (int j = 0; j < ratioP && j < neighboursP.getSize(); j++) {
                 neighboursPS.addNeighbor(neighboursP.getNeighbor(j));
             }
-            for (int j = 0; j < ratioS && j < neighboursS.degree(); j++) {
+            for (int j = 0; j < ratioS && j < neighboursS.getSize(); j++) {
                 neighboursPS.addNeighbor(neighboursS.getNeighbor(j));
             }
             checkNeigboursSize(neighboursPS);
@@ -120,9 +120,9 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         Set<Integer> indexSet;
         neighbours.resetNeighbours();
 
-        // Add (fanout - sNodes) P nodes in neighbours
+        // Add (viewSize - sNodes) P nodes in neighbours
         indexSet = new HashSet<>();
-        for (int i = 0; i < (getDegree() - sNodes) && i < primaryNodes.size(); i++) {
+        for (int i = 0; i < (getViewSize() - sNodes) && i < primaryNodes.size(); i++) {
             int random;
             do {
                 random = CommonState.r.nextInt(primaryNodes.size());

@@ -12,14 +12,14 @@ import peersim.core.Network;
 public class NormalRandomPeerSampler implements Control {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_P = "linkableP";
-    private static final String PAR_DEGREE = "degree";
+    private static final String PAR_VIEW_SIZE = "viewSize";
     private final int linkableIdP;
-    private final int degree;
+    private final int viewSize;
 
 
     public NormalRandomPeerSampler(String prefix) {
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
-        this.degree = Configuration.getInt(prefix + "." + PAR_DEGREE);
+        this.viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
     }
 
     /*
@@ -37,7 +37,7 @@ public class NormalRandomPeerSampler implements Control {
             // The indexSet is used because it has a fast contains()
             Set<Integer> indexSet = new HashSet<>();
             neighboursP.resetNeighbours();
-            for (int j = 0; j < getDegree() && j < Network.size(); j++) {
+            for (int j = 0; j < getViewSize() && j < Network.size(); j++) {
                 int random;
                 do {
                     random = CommonState.r.nextInt(Network.size());
@@ -58,9 +58,9 @@ public class NormalRandomPeerSampler implements Control {
 
     // Make sure the neighbours are of the right size (not too big)
     protected void checkNeigboursSize(NeighboursLinkable neighbours) {
-        if (neighbours.degree() > getDegree()) {
-            String msg = "Wrong size of neighbours. Is " + neighbours.degree()
-                    + " instead of " + getDegree();
+        if (neighbours.getSize() > getViewSize()) {
+            String msg = "Wrong size of neighbours. Is " + neighbours.getSize()
+            + " instead of " + getViewSize();
             throw new RuntimeException(msg);
         }
     }
@@ -73,8 +73,8 @@ public class NormalRandomPeerSampler implements Control {
         return linkableIdP;
     }
 
-    protected int getDegree() {
-        return degree;
+    protected int getViewSize() {
+        return viewSize;
     }
 
 }

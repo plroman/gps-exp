@@ -67,9 +67,14 @@ public class NeighboursLinkable implements Protocol, Linkable {
         return neighbours.contains(neighbour);
     }
 
+    // Rename degree() -> getSize(), more natural in our case
+    public int getSize() {
+        return neighbours.size();
+    }
+
     @Override
     public int degree() {
-        return neighbours.size();
+        return getSize();
     }
 
     @Override
