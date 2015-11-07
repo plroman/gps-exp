@@ -50,14 +50,11 @@ shift
 commonOptions="$@"
 
 # Generate all the cfg
-for size in 1000; do
-    "${scriptGenerateCfg}" "${pathDir}" "simple"    "s_${size}k" ${commonOptions} \
-        --nodes $((size*1000))
+"${scriptGenerateCfg}" "${pathDir}" "simple" "simple" ${commonOptions}
 
-    for density in 0.5 0.1 0.01; do
-    "${scriptGenerateCfg}" "${pathDir}" "duplicate" "d_${size}k_${density}d" ${commonOptions} \
-        --nodes $((size*1000)) --density "${density}"
-    "${scriptGenerateCfg}" "${pathDir}" "hop"       "h_${size}k_${density}d" ${commonOptions} \
-        --nodes $((size*1000)) --density "${density}"
-    done
+for density in 0.1 0.01 0.001; do
+    "${scriptGenerateCfg}" "${pathDir}" "duplicate" "dup_${density}d" \
+        --density "${density}" ${commonOptions}
+    # "${scriptGenerateCfg}" "${pathDir}" "hop"       "hop_${density}d" \
+    #     --density "${density}" ${commonOptions}
 done

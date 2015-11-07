@@ -317,51 +317,26 @@ $commonArgs = {
 
 def plotAll()
     ["dissemination", "latencies"].each { |type|
-        [1000].each { |size|
-            suffixS = "#{size}k"
-            $isFilePriority["s_#{suffixS}"] = ["#{suffixS} Simple", false]
+        $isFilePriority["simple"] = ["Simple", false]
 
-            [0.5, 0.1, 0.01].each { |density|
-                suffixP = "#{size}k_#{density}d"
-                $isFilePriority["d_#{suffixP}"] = ["#{suffixP} Dup", true]
-                $isFilePriority["h_#{suffixP}"] = ["#{suffixP} Hop", true]
+        [0.1, 0.01, 0.001].each { |density|
+            suffixPrio = "#{density}d"
+            $isFilePriority["dup_#{suffixPrio}"] = ["#{suffixPrio} Dup", true]
+            $isFilePriority["hop_#{suffixPrio}"] = ["#{suffixPrio} Hop", true]
 
-                producePlot({
-                    :output => "#{type}_sd_#{suffixP}",
-                    :files => ["s_#{suffixS}", "d_#{suffixP}"],
-                    }.merge($commonArgs["#{type}"])
-                    )
+            producePlot({
+                :output => "#{type}_sd_#{suffixPrio}",
+                :files => ["simple", "dup_#{suffixPrio}"],
+                }.merge($commonArgs["#{type}"])
+                )
 
-                producePlot({
-                    :output => "#{type}_sh_#{suffixP}",
-                    :files => ["s_#{suffixS}", "h_#{suffixP}"],
-                    }.merge($commonArgs["#{type}"])
-                    )
-            }
+        #     producePlot({
+        #         :output => "#{type}_sh_#{suffixPrio}",
+        #         :files => ["simple", "hop_#{suffixPrio}"],
+        #         }.merge($commonArgs["#{type}"])
+        #         )
+
         }
     }
 end
 plotAll()
-
-def plotDebug()
-    $isFilePriority["s"] = ["Simple", false]
-    $isFilePriority["d"] = ["Dup", true]
-    $isFilePriority["h"] = ["Hop", true]
-
-    ["dissemination", "latencies"].each { |type|
-        producePlot({
-            :output => "#{type}_sd",
-            :files => ["s", "d"]
-            }
-            .merge($commonArgs["#{type}"])
-            )
-
-        producePlot({
-            :output => "#{type}_sh",
-            :files => ["s", "h"]
-            }
-            .merge($commonArgs["#{type}"])
-            )
-    }
-end
-# plotDebug()

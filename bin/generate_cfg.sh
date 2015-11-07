@@ -6,7 +6,7 @@ simulationId=willBeFilled
 protocol=willBeFilled
 rps=willBeFilled
 
-nodes=1000
+nodes=1000000
 endTime=20
 latency=1
 step=1
@@ -44,7 +44,7 @@ Script options:
 Simulation options:
     --nodes INTEGER
         number of nodes in the network
-        default: 1000
+        default: 1000000
     --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
         default: 20
