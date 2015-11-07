@@ -9,7 +9,7 @@ import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
 
-public class NormalRandomPeerSampler implements Control {
+public class SimpleRandomPeerSampler implements Control {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_VIEW_SIZE = "viewSize";
@@ -17,7 +17,7 @@ public class NormalRandomPeerSampler implements Control {
     private final int viewSize;
 
 
-    public NormalRandomPeerSampler(String prefix) {
+    public SimpleRandomPeerSampler(String prefix) {
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
         this.viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
     }

@@ -135,7 +135,7 @@ def producePlotDissemination(args)
         out.puts "plot \\"
 
         args[:files].map { |file|
-            # The column range is not the same for normal and priority gossip
+            # The column range is not the same for simple and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(7)
             if ($isFilePriority[file][1]) then
@@ -222,7 +222,7 @@ def producePlotLatencies(args)
         plotCounter = -1
 
         args[:files].map { |file|
-            # The column range is not the same for normal and priority gossip
+            # The column range is not the same for simple and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(7)
             if ($isFilePriority[file][1]) then
@@ -318,8 +318,8 @@ $commonArgs = {
 def plotAll()
     ["dissemination", "latencies"].each { |type|
         [1000].each { |size|
-            suffixN = "#{size}k"
-            $isFilePriority["n_#{suffixN}"] = ["#{suffixN} Norm", false]
+            suffixS = "#{size}k"
+            $isFilePriority["s_#{suffixS}"] = ["#{suffixS} Simple", false]
 
             [0.5, 0.1, 0.01].each { |density|
                 suffixP = "#{size}k_#{density}d"
@@ -327,14 +327,14 @@ def plotAll()
                 $isFilePriority["h_#{suffixP}"] = ["#{suffixP} Hop", true]
 
                 producePlot({
-                    :output => "#{type}_nd_#{suffixP}",
-                    :files => ["n_#{suffixN}", "d_#{suffixP}"],
+                    :output => "#{type}_sd_#{suffixP}",
+                    :files => ["s_#{suffixS}", "d_#{suffixP}"],
                     }.merge($commonArgs["#{type}"])
                     )
 
                 producePlot({
-                    :output => "#{type}_nh_#{suffixP}",
-                    :files => ["n_#{suffixN}", "h_#{suffixP}"],
+                    :output => "#{type}_sh_#{suffixP}",
+                    :files => ["s_#{suffixS}", "h_#{suffixP}"],
                     }.merge($commonArgs["#{type}"])
                     )
             }
@@ -344,21 +344,21 @@ end
 plotAll()
 
 def plotDebug()
-    $isFilePriority["n"] = ["Norm", false]
+    $isFilePriority["s"] = ["Simple", false]
     $isFilePriority["d"] = ["Dup", true]
     $isFilePriority["h"] = ["Hop", true]
 
     ["dissemination", "latencies"].each { |type|
         producePlot({
-            :output => "#{type}_nd",
-            :files => ["n", "d"]
+            :output => "#{type}_sd",
+            :files => ["s", "d"]
             }
             .merge($commonArgs["#{type}"])
             )
 
         producePlot({
-            :output => "#{type}_nh",
-            :files => ["n", "h"]
+            :output => "#{type}_sh",
+            :files => ["s", "h"]
             }
             .merge($commonArgs["#{type}"])
             )

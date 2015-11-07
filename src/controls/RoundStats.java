@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import gossip.GossipAbstract;
-import gossip.NormalGossip;
+import gossip.SimpleGossip;
 import gossip.PriorityGossipAbstract;
 import others.Global;
 import peersim.config.Configuration;
@@ -48,9 +48,9 @@ public class RoundStats implements Control {
             return false;
         }
 
-        // If it's normal gossip, nullify the weight of the secondary nodes
+        // If it's simple gossip, nullify the weight of the secondary nodes
         if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
-                instanceof NormalGossip) {
+                instanceof SimpleGossip) {
             density = 1;
         }
 
@@ -73,19 +73,19 @@ public class RoundStats implements Control {
             long recv = ga.getNumberOfMessagesReceived()
                     - ga.getNumberOfMessagesSentAsSource();
 
-            // Nodes in normal gossip are considered as primary
-            if (ga instanceof NormalGossip
+            // Nodes in simple gossip are considered as primary
+            if (ga instanceof SimpleGossip
                     || ((PriorityGossipAbstract) ga).isPrimary()) {
                 primary++;
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
-                if (sent > 0) primaryWhoSent++ ;
+                if (sent > 0) primaryWhoSent++;
                 if (recv > 0) primaryWhoReceived++;
             } else {
                 secondary++;
                 messagesSentBySecondary += sent;
                 messagesReceivedBySecondary += recv;
-                if (sent > 0) secondaryWhoSent++ ;
+                if (sent > 0) secondaryWhoSent++;
                 if (recv > 0) secondaryWhoReceived++;
             }
         }
@@ -130,7 +130,7 @@ public class RoundStats implements Control {
 
             // One map for primary nodes, on for secondaries
             Map<Long, Long> map;
-            if (ga instanceof NormalGossip
+            if (ga instanceof SimpleGossip
                     || ((PriorityGossipAbstract) ga).isPrimary()) {
                 map = mapHashHitInPrimary;
             } else {
@@ -223,6 +223,7 @@ public class RoundStats implements Control {
                 percentageSecondaryConsistent
                 ));
 
+        // Continue the simulation
         return false;
     }
 

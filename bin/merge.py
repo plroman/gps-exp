@@ -124,9 +124,9 @@ dfListInput = [pd.read_csv(file) for file in args.outs]
 dfGrouped = pd.concat(dfListInput).groupby("round")
 dfMerged = dfGrouped.aggregate(np.mean)
 
-# Extract different columns if it's a normal or priority gossip
+# Extract different columns if it's a simple or priority gossip
 isPrimaryGossip = (dfMerged.loc[0, "nodesS"] != 0)
-columsNames = [("nodesRecv", "Norm")]
+columsNames = [("nodesRecv", "Simple")]
 if isPrimaryGossip:
     columsNames = [("nodesRecv", "P+S"), ("nodesRecvP", "P"), ("nodesRecvS", "S")]
 

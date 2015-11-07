@@ -33,7 +33,7 @@ Parameters:
     <directory>
         directory to put the generated cfg in
     <protocol>
-        possible values: n|normal, d|duplicate, h|hop
+        possible values: s|simple, d|dup|duplicate, h|hop
     <simulation id>
         unique id to differentiate the simulations results (1 <= length <= 53)
 
@@ -120,7 +120,7 @@ fi
 
 # Verify the protocol value and rename it to fill the peersim cfg file
 case "${protocol}" in
-    n|normal)        protocol="ngossip";;
+    s|simple)        protocol="sgossip";;
     d|dup|duplicate) protocol="pgossipdup";;
     h|hop)           protocol="pgossiphop";;
     *) error "The given protocol has an unexpected value: ${protocol}";;
@@ -169,7 +169,7 @@ done
 
 # Knowing which protocol is used, we determine the RPS to use
 case "${protocol}" in
-    ngossip)               rps="nrps";;
+    sgossip)               rps="srps";;
     pgossipdup|pgossiphop) rps="prps";;
 esac
 
@@ -200,7 +200,7 @@ touch "${pathConfig}"
 # Add the common chunk of the file
 cat >> "${pathConfig}" <<EOF
 #######################################
-# Common to normal and priority gossip
+# Common to simple and priority gossip
 #######################################
 include.control                     ${rps} stats
 
@@ -229,22 +229,22 @@ protocol.neighboursPS               NeighboursLinkable
 
 EOF
 
-# Add the chunk specific to normal gossip
-if [[ "${protocol}" == "ngossip" ]]; then
+# Add the chunk specific to simple gossip
+if [[ "${protocol}" == "sgossip" ]]; then
     cat >> "${pathConfig}" <<EOF
 ################
-# Normal gossip
+# Simple gossip
 ################
-control.nrps                        NormalRandomPeerSampler
-control.nrps.step                   ${stepRps}
-control.nrps.viewSize               ${rpsViewSize}
-control.nrps.linkableP              neighboursP
+control.srps                        SimpleRandomPeerSampler
+control.srps.step                   ${stepRps}
+control.srps.viewSize               ${rpsViewSize}
+control.srps.linkableP              neighboursP
 
-protocol.ngossip                    NormalGossip
-protocol.ngossip.step               ${step}
-protocol.ngossip.linkableP          neighboursP
-protocol.ngossip.transport          transport
-protocol.ngossip.fanout             ${fanout}
+protocol.sgossip                    SimpleGossip
+protocol.sgossip.step               ${step}
+protocol.sgossip.linkableP          neighboursP
+protocol.sgossip.transport          transport
+protocol.sgossip.fanout             ${fanout}
 
 EOF
 fi

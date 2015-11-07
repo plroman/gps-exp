@@ -51,7 +51,7 @@ commonOptions="$@"
 
 # Generate all the cfg
 for size in 1000; do
-    "${scriptGenerateCfg}" "${pathDir}" "normal"    "n_${size}k" ${commonOptions} \
+    "${scriptGenerateCfg}" "${pathDir}" "simple"    "s_${size}k" ${commonOptions} \
         --nodes $((size*1000))
 
     for density in 0.5 0.1 0.01; do

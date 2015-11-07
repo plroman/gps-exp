@@ -12,7 +12,7 @@ import peersim.core.CommonState;
 import peersim.core.Network;
 import peersim.core.Node;
 
-public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
+public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_LINKABLE_ID_S = "linkableS";
@@ -65,7 +65,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
      * Private/Protected methods
      */
 
-    // Fill the primary/secondary nodes collections
+    // Fill the primary/secondary nodes collections (to know which nodes are P or S)
     private void fillNodesCollections() {
         for (int i = 0; i < Network.size(); i++) {
             Node node = Network.get(i);
@@ -93,9 +93,9 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
             NeighboursLinkable neighboursP = (NeighboursLinkable)
                     Network.get(i).getProtocol(getLinkableIdP());
             NeighboursLinkable neighboursS = (NeighboursLinkable)
-                    Network.get(i).getProtocol(linkableIdS);
+                    Network.get(i).getProtocol(getLinkableIdS());
             NeighboursLinkable neighboursPS = (NeighboursLinkable)
-                    Network.get(i).getProtocol(linkableIdPS);
+                    Network.get(i).getProtocol(getLinkableIdPS());
 
             // Fill neighboursP with (viewSize - alpha) P nodes and alpha S nodes
             fillOneNeighbourhood(neighboursP, alpha);
@@ -114,7 +114,7 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
         }
     }
 
-    // Fill the given neighbours with random P nodes and sNodes random S ndoes
+    // Fill the given neighbours with random P nodes and sNodes random S nodes
     private void fillOneNeighbourhood(NeighboursLinkable neighbours, int sNodes) {
         // The indexSet is used because it has a fast contains()
         Set<Integer> indexSet;
@@ -144,5 +144,17 @@ public class PriorityRandomPeerSampler extends NormalRandomPeerSampler {
 
         // Make sure we didn't put too many in it
         checkNeigboursSize(neighbours);
+    }
+
+    /*
+     * Getters & setters
+     */
+
+    protected int getLinkableIdS() {
+        return linkableIdS;
+    }
+
+    protected int getLinkableIdPS() {
+        return linkableIdPS;
     }
 }
