@@ -219,6 +219,7 @@ control.stats                       RoundStats
 control.stats.step                  ${step}
 control.stats.protocol              ${protocol}
 control.stats.density               ${density}
+control.stats.sources               ${sources}
 
 protocol.transport                  ReliableTransport
 protocol.transport.latency          ${latency}

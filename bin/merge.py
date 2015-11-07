@@ -126,9 +126,9 @@ dfMerged = dfGrouped.aggregate(np.mean)
 
 # Extract different columns if it's a simple or priority gossip
 isPrimaryGossip = (dfMerged.loc[0, "nodesS"] != 0)
-columsNames = [("nodesRecv", "Simple")]
+columsNames = [("recvAll", "Simple")]
 if isPrimaryGossip:
-    columsNames = [("nodesRecv", "P+S"), ("nodesRecvP", "P"), ("nodesRecvS", "S")]
+    columsNames = [("recvAll", "P+S"), ("recvAllP", "P"), ("recvAllS", "S")]
 
 # Create the dataframe needed for the dissemination CDF plot with means and
 # standard deviations

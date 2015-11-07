@@ -16,23 +16,26 @@ public class RoundStats implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
+    private static final String PAR_SOURCES = "sources";
     private final int protocolId;
     private double density;
+    private int sources;
 
 
     public RoundStats(String prefix) {
         this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
+        this.sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
 
         // Print the csv header
         System.out.println("round,"
                 + "nodes,nodesP,nodesS,"
-                + "nodesSent,nodesSentP,nodesSentS,"
-                + "nodesRecv,nodesRecvP,nodesRecvS,"
+                + "recvOne,recvOneP,recvOneS,"
+                + "recvAll,recvAllP,recvAllS,"
                 + "msgSent,msgSentP,msgSentS,"
                 + "msgRecv,msgRecvP,msgRecvS,"
-                + "msgInfect,msgInfectP,msgInfectS,"
-                + "consist,consistP,consistS");
+                + "consist,consistP,consistS,"
+                );
     }
 
     /*
@@ -61,10 +64,10 @@ public class RoundStats implements Control {
         long messagesSentBySecondary= 0;
         long messagesReceivedByPrimary = 0;
         long messagesReceivedBySecondary = 0;
-        long primaryWhoSent = 0;
-        long secondaryWhoSent = 0;
-        long primaryWhoReceived = 0;
-        long secondaryWhoReceived = 0;
+        long primaryWhoReceivedOneMsg = 0;
+        long secondaryWhoReceivedOneMsg = 0;
+        long primaryWhoReceivedAllMsg = 0;
+        long secondaryWhoReceivedAllMsg = 0;
 
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
@@ -72,6 +75,7 @@ public class RoundStats implements Control {
             long sent = ga.getNumberOfMessagesSent();
             long recv = ga.getNumberOfMessagesReceived()
                     - ga.getNumberOfMessagesSentAsSource();
+            long recvDiff = ga.getNumberOfDifferentMessagesReceived();
 
             // Nodes in simple gossip are considered as primary
             if (ga instanceof SimpleGossip
@@ -79,40 +83,30 @@ public class RoundStats implements Control {
                 primary++;
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
-                if (sent > 0) primaryWhoSent++;
-                if (recv > 0) primaryWhoReceived++;
+                if (recv > 0) primaryWhoReceivedOneMsg++;
+                if (recvDiff == sources) primaryWhoReceivedAllMsg++;
             } else {
                 secondary++;
                 messagesSentBySecondary += sent;
                 messagesReceivedBySecondary += recv;
-                if (sent > 0) secondaryWhoSent++;
-                if (recv > 0) secondaryWhoReceived++;
+                if (recv > 0) secondaryWhoReceivedOneMsg++;
+                if (recvDiff == sources) secondaryWhoReceivedAllMsg++;
             }
         }
 
         // Compute all the messages stats, avoid divisions by zero
-        double percentagePrimarySent = 0;
-        double percentageSecondarySent = 0;
-        double percentagePrimaryReceived = 0;
-        double percentageSecondaryReceived = 0;
-        double ratioMessagesPerInfectionPrimary = 0;
-        double ratioMessagesPerInfectionSecondary = 0;
+        double percentagePrimaryReceivedOneMsg = 0;
+        double percentageSecondaryReceivedOneMsg = 0;
+        double percentagePrimaryReceivedAllMsg = 0;
+        double percentageSecondaryReceivedAllMsg = 0;
 
         if (primary > 0) {
-            percentagePrimarySent = 100.0 * primaryWhoSent / primary;
-            percentagePrimaryReceived = 100.0 * primaryWhoReceived / primary;
+            percentagePrimaryReceivedOneMsg = 100.0 * primaryWhoReceivedOneMsg / primary;
+            percentagePrimaryReceivedAllMsg = 100.0 * primaryWhoReceivedAllMsg / primary;
         }
         if (secondary > 0) {
-            percentageSecondarySent = 100.0 * secondaryWhoSent / secondary;
-            percentageSecondaryReceived = 100.0 * secondaryWhoReceived / secondary;
-        }
-        if (primaryWhoReceived > 0) {
-            ratioMessagesPerInfectionPrimary =
-                    messagesReceivedByPrimary / primaryWhoReceived;
-        }
-        if (secondaryWhoReceived > 0) {
-            ratioMessagesPerInfectionSecondary =
-                    messagesReceivedBySecondary / secondaryWhoReceived;
+            percentageSecondaryReceivedOneMsg = 100.0 * secondaryWhoReceivedOneMsg / secondary;
+            percentageSecondaryReceivedAllMsg = 100.0 * secondaryWhoReceivedAllMsg / secondary;
         }
 
         // Gather the consistency informations from the nodes
@@ -166,17 +160,14 @@ public class RoundStats implements Control {
         }
 
         // Compute the weighted sums
-        double percentageAllSent = percentagePrimarySent * density
-                + percentageSecondarySent * (1-density);
-        double percentageAllReceived = percentagePrimaryReceived * density
-                + percentageSecondaryReceived * (1-density);
+        double percentageAllReceivedOneMsg = percentagePrimaryReceivedOneMsg * density
+                + percentageSecondaryReceivedOneMsg * (1-density);
+        double percentageAllReceivedAllMsg = percentagePrimaryReceivedAllMsg * density
+                + percentageSecondaryReceivedAllMsg * (1-density);
         long messagesSentByAll =
                 messagesSentByPrimary + messagesSentBySecondary;
         long messagesReceivedByAll =
                 messagesReceivedByPrimary + messagesReceivedBySecondary;
-        double ratioMessagesPerInfectionAll =
-                ratioMessagesPerInfectionPrimary * density
-                + ratioMessagesPerInfectionSecondary * (1-density);
         double percentageAllConsistent =
                 percentagePrimaryConsistent * density
                 + percentageSecondaryConsistent * (1 - density);
@@ -188,7 +179,6 @@ public class RoundStats implements Control {
                 + "%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
-                + "%f,%f,%f,"
                 + "%f,%f,%f",
                 CommonState.getIntTime() - 1,
                 // -1 because executed before protocol (it's actually the stats
@@ -198,13 +188,13 @@ public class RoundStats implements Control {
                 primary,
                 secondary,
 
-                percentageAllSent,
-                percentagePrimarySent,
-                percentageSecondarySent,
+                percentageAllReceivedOneMsg,
+                percentagePrimaryReceivedOneMsg,
+                percentageSecondaryReceivedOneMsg,
 
-                percentageAllReceived,
-                percentagePrimaryReceived,
-                percentageSecondaryReceived,
+                percentageAllReceivedAllMsg,
+                percentagePrimaryReceivedAllMsg,
+                percentageSecondaryReceivedAllMsg,
 
                 messagesSentByAll,
                 messagesSentByPrimary,
@@ -213,10 +203,6 @@ public class RoundStats implements Control {
                 messagesReceivedByAll,
                 messagesReceivedByPrimary,
                 messagesReceivedBySecondary,
-
-                ratioMessagesPerInfectionAll,
-                ratioMessagesPerInfectionPrimary,
-                ratioMessagesPerInfectionSecondary,
 
                 percentageAllConsistent,
                 percentagePrimaryConsistent,

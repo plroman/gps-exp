@@ -247,6 +247,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return out;
     }
 
+    public long getNumberOfDifferentMessagesReceived() {
+        return receivedMessages.size();
+    }
+
     public long getNumberOfMessagesSentAsSource() {
         return messagesSentAsSourceCounter;
     }
