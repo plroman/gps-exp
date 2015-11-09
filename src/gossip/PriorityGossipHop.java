@@ -89,7 +89,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     protected void init(Node node, int protocolId) {
         neighboursPS = (NeighboursLinkable) node.getProtocol(linkableIdPS);
 
-        // Initialise other stuff and send the initial message
+        // Initialise other stuff
         super.init(node, protocolId);
     }
 }

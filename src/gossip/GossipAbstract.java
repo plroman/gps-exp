@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.PriorityQueue;
 
 import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
@@ -15,6 +16,7 @@ import applicationLayer.Update;
 import applicationLayer.UpdateConsistentObject;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
+import others.TupleUpdate;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -39,9 +41,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private long messagesSentCounter;
     private Map<Long, Long> receivedMessages;
 
-    // source is set by the Control SourceSetter
-    private boolean source;
-
     // Peersim own internal stuff
     private int protocolId;
     private Node self;
@@ -50,6 +49,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Application layer: consistent-ish object
     private List<UpdateConsistentObject> replicatedDatas;
+    // Contains a list of updates to apply on the specified round
+    private PriorityQueue<TupleUpdate> updates;
     private Object initialState;
 
 
@@ -73,6 +74,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.transport = null;
         this.neighboursP = null;
         this.replicatedDatas = null;
+        this.updates = null;
     }
 
     // Constructor by copy
@@ -94,6 +96,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.transport = dolly.transport;
         this.neighboursP = dolly.neighboursP;
         this.replicatedDatas = dolly.replicatedDatas;
+        this.updates = dolly.updates;
     }
 
     // Redefine clone() to have no compilation error
@@ -123,6 +126,16 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
             init = !init;
             init(node, protocolId);
         }
+
+        // Apply updates of the current round
+        TupleUpdate item = updates.peek();
+        while (item != null && item.getRound() <= CommonState.getIntTime()) {
+            replicatedDatas.get(item.getIndex()).update(item.getUpdate());
+            // Remove the update from the queue
+            updates.remove();
+            // Prepare for next iteration
+            item = updates.peek();
+        }
     }
 
     // On receive
@@ -148,12 +161,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
             // data = new UCZero(self.getID(), i, this, initialState); // TODO
             // data = new UCk(self.getID(), i, this, initialState, 10); // TODO
             replicatedDatas.add(data);
-        }
-
-        // Initial message
-        if (isSource()) {
-            Integer random = CommonState.r.nextInt(100);
-            replicatedDatas.get(0).update(new Update(random));
         }
     }
 
@@ -274,16 +281,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return messagesSentAsSourceCounter;
     }
 
-    public boolean isSource() {
-        return source;
-    }
-
-    public void setSource(boolean source) {
-        this.source = source;
-    }
-
     public List<UpdateConsistentObject> getReplicatedDatas() {
         return replicatedDatas;
+    }
+
+    public void setUpdates(PriorityQueue<TupleUpdate> updates) {
+        this.updates = updates;
     }
 
 }

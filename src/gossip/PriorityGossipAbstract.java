@@ -43,7 +43,7 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     protected void init(Node node, int protocolId) {
         neighboursS = (NeighboursLinkable) node.getProtocol(linkableIdS);
 
-        // Initialise other stuff and send the initial message
+        // Initialise other stuff
         super.init(node, protocolId);
     }
 

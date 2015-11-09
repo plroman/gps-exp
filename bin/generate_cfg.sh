@@ -17,6 +17,7 @@ fanout=10
 rpsViewSize=$((fanout*10))
 sources=1
 variables=${sources}
+delayUpdates=1
 alpha=0
 beta=${alpha}
 hopThreshold1=willBeFilled
@@ -73,6 +74,9 @@ Simulation options:
     --variables INTEGER
         number of replicated variables
         default: sources
+    --delayUpdates INTEGER
+        delay between each update
+        default: 1
     --alpha INTEGER
         number of S nodes included in the P neighbourhoods (diversity mechanism)
         default: 0
@@ -151,6 +155,7 @@ while [[ $# != 0 ]] ; do
         --density)       density="$2";       shift 1;;
         --sources)       sources="$2";       shift 1;;
         --variables)     variables="$2";     shift 1;;
+        --delayUpdates)  delayUpdates="$2";  shift 1;;
         --alpha)         alpha="$2";         shift 1;;
         --beta)          beta="$2";          shift 1;;
         --hopThreshold1) hopThreshold1="$2"; shift 1;;
@@ -218,7 +223,9 @@ init.sch.protocol                   ${protocol}
 
 init.src                            SourceSetter
 init.src.protocol                   ${protocol}
-init.src.numberSources              ${sources}
+init.src.sources                    ${sources}
+init.src.variables                  ${variables}
+init.src.delay                      ${delayUpdates}
 
 control.stats                       RoundStats
 control.stats.step                  ${step}
