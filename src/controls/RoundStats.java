@@ -1,11 +1,9 @@
 package controls;
 
-import java.util.HashMap;
-import java.util.Map;
-
+import applicationLayer.UpdateConsistentObject;
 import gossip.GossipAbstract;
-import gossip.SimpleGossip;
 import gossip.PriorityGossipAbstract;
+import gossip.SimpleGossip;
 import others.Global;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -110,53 +108,48 @@ public class RoundStats implements Control {
         }
 
         // Gather the consistency informations from the nodes
-        Map<Long, Long> mapHashHitInPrimary = new HashMap<>();
-        Map<Long, Long> mapHashHitInSecondary = new HashMap<>();
+        long consistentPrimary = 0;
+        long consistentSecondary = 0;
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
 
-            // One map for primary nodes, on for secondaries
-            Map<Long, Long> map;
-            if (ga instanceof SimpleGossip
-                    || ((PriorityGossipAbstract) ga).isPrimary()) {
-                map = mapHashHitInPrimary;
-            } else {
-                map = mapHashHitInSecondary;
+            // Detect inconsistency, is inconsistent when there is a 0 after a 1
+            int lastValue = 1;
+            boolean anomaly = false;
+            boolean onlyZeros = true;
+            for (UpdateConsistentObject data: ga.getReplicatedDatas()) {
+                int currentValue = (int) data.query(null);
+                if (lastValue == 0 && currentValue != 0) {
+                    anomaly = true;
+                }
+                if (currentValue != 0) {
+                    onlyZeros = false;
+                }
+                lastValue = currentValue;
             }
 
-            // Ignore when data isn't received yet
-            if (ga.getReplicatedDatas().get(0) == null ||
-                    ga.getReplicatedDatas().get(0).query(null) == null) {
-                continue;
-            }
-
-            // Update the map for every node
-            long hash = ga.getReplicatedDatas().get(0).query(null).hashCode();
-            if (map.containsKey(hash)) {
-                long hit = map.get(hash) + 1;
-                map.put(hash, hit);
-            } else {
-                map.put(hash, 1L);
+            // TODO: when only zeros, consider it consistent?
+            // if (!anomaly && !onlyZeros) {
+            if (!anomaly) {
+                // Nodes in simple gossip are considered as primary
+                if (ga instanceof SimpleGossip
+                        || ((PriorityGossipAbstract) ga).isPrimary()) {
+                    consistentPrimary++;
+                } else {
+                    consistentSecondary++;
+                }
             }
         }
 
         // Compute the consistency stats
-        long topHitInPrimary = 0;
-        long topHitInSecondary = 0;
         double percentagePrimaryConsistent = 0;
         double percentageSecondaryConsistent = 0;
-        for (Long hit: mapHashHitInPrimary.values()) {
-            topHitInPrimary = Math.max(topHitInPrimary, hit);
-        }
-        for (Long hit: mapHashHitInSecondary.values()) {
-            topHitInSecondary = Math.max(topHitInSecondary, hit);
-        }
         if (primary > 0) {
-            percentagePrimaryConsistent = 100.0 * topHitInPrimary / primary;
+            percentagePrimaryConsistent = 100.0 * consistentPrimary / primary;
         }
         if (secondary > 0) {
-            percentageSecondaryConsistent = 100.0 *  topHitInSecondary / secondary;
+            percentageSecondaryConsistent = 100.0 *  consistentSecondary / secondary;
         }
 
         // Compute the weighted sums
