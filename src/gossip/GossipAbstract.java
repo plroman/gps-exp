@@ -1,11 +1,13 @@
 package gossip;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import applicationLayer.DataType;
+import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
 import applicationLayer.UCZero;
 import applicationLayer.UCk;
@@ -25,9 +27,11 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_FANOUT = "fanout";
+    private static final String PAR_NUMBER_VARIABLES = "variables";
     private final int transportId;
     private final int linkableIdP;
     private final int fanout;
+    private final int numberVariables;
 
     // Variables for the algorithm
     private boolean init;
@@ -45,7 +49,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private NeighboursLinkable neighboursP;
 
     // Application layer: consistent-ish object
-    private UpdateConsistentObject replicatedData;
+    private List<UpdateConsistentObject> replicatedDatas;
+    private Object initialState;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -54,18 +59,20 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
         this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
         this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
+        this.numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
 
         this.init = true;
         this.messagesSentAsSourceCounter = 0;
         this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
+        this.initialState = 0;
 
         // These variables will be set later
         this.protocolId = -1;
         this.self = null;
         this.transport = null;
         this.neighboursP = null;
-        this.replicatedData = null;
+        this.replicatedDatas = null;
     }
 
     // Constructor by copy
@@ -73,18 +80,20 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.transportId = dolly.transportId;
         this.linkableIdP = dolly.linkableIdP;
         this.fanout = dolly.fanout;
+        this.numberVariables = dolly.numberVariables;
 
         this.init = dolly.init;
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
         this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
+        this.initialState = dolly.initialState;
 
         // Bad cloning but not important, these variables will be set later
         this.protocolId = dolly.protocolId;
         this.self = dolly.self;
         this.transport = dolly.transport;
         this.neighboursP = dolly.neighboursP;
-        this.replicatedData = dolly.replicatedData;
+        this.replicatedDatas = dolly.replicatedDatas;
     }
 
     // Redefine clone() to have no compilation error
@@ -131,15 +140,20 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         transport = (Transport) node.getProtocol(transportId);
         neighboursP = (NeighboursLinkable) node.getProtocol(linkableIdP);
 
-        // Create the application-layer consistency object
-        replicatedData = new UCInfinity(self.getID(), this, null);
-        // replicatedData = new UCZero(self.getID(), this, null);
-        // replicatedData = new UCk(self.getID(), this, null, 10);
+        // Initialize the UC-variables on each node
+        replicatedDatas = new ArrayList<>();
+        for (int i = 0; i < numberVariables; i++) {
+            UpdateConsistentObject data;
+            data = new UCInfinity(self.getID(), i, this, initialState);
+            // data = new UCZero(self.getID(), i, this, initialState); // TODO
+            // data = new UCk(self.getID(), i, this, initialState, 10); // TODO
+            replicatedDatas.add(data);
+        }
 
         // Initial message
         if (isSource()) {
             Integer random = CommonState.r.nextInt(100);
-            replicatedData.update(new Update(new DataType(random)));
+            replicatedDatas.get(0).update(new Update(random));
         }
     }
 
@@ -203,7 +217,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Deliver the message to the application (or print to debug)
     protected void deliver(NetworkMessage msg) {
-        replicatedData.onReceive(msg.getContent());
+        if (! (msg.getContent() instanceof PairAppMessageIndex)) {
+            throw new RuntimeException("Error: " + this.getClass().getName()
+                    + ".deliver(): the message is not of the right class");
+        }
+        PairAppMessageIndex pair = (PairAppMessageIndex) msg.getContent();
+        replicatedDatas.get(pair.getIndex()).onReceive(pair.getAppMessage());
 
         // NOTE: comment to debug
         if (true) return;
@@ -263,8 +282,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.source = source;
     }
 
-    public UpdateConsistentObject getReplicatedData() {
-        return replicatedData;
+    public List<UpdateConsistentObject> getReplicatedDatas() {
+        return replicatedDatas;
     }
 
 }

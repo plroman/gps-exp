@@ -116,12 +116,6 @@ public class RoundStats implements Control {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
 
-            // Ignore when data isn't received yet
-            if (ga.getReplicatedData() == null ||
-                    ga.getReplicatedData().query(null) == null) {
-                continue;
-            }
-
             // One map for primary nodes, on for secondaries
             Map<Long, Long> map;
             if (ga instanceof SimpleGossip
@@ -131,8 +125,14 @@ public class RoundStats implements Control {
                 map = mapHashHitInSecondary;
             }
 
+            // Ignore when data isn't received yet
+            if (ga.getReplicatedDatas().get(0) == null ||
+                    ga.getReplicatedDatas().get(0).query(null) == null) {
+                continue;
+            }
+
             // Update the map for every node
-            long hash = ga.getReplicatedData().query(null).hashCode();
+            long hash = ga.getReplicatedDatas().get(0).query(null).hashCode();
             if (map.containsKey(hash)) {
                 long hit = map.get(hash) + 1;
                 map.put(hash, hit);

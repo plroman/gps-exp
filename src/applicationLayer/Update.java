@@ -1,13 +1,13 @@
 package applicationLayer;
 
 public class Update {
-    private DataType newValue;
+    private Object newValue;
 
-    public Update(DataType newValue) {
+    public Update(Object newValue) {
         this.newValue = newValue;
     }
 
-    public DataType getNewValue() {
+    public Object getNewValue() {
         return newValue;
     }
 

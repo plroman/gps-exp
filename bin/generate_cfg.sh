@@ -12,12 +12,13 @@ latency=1
 step=1
 stepRps=$((step*10))
 
-sources=1
-alpha=0
-beta=${alpha}
 density=0.1
 fanout=10
 rpsViewSize=$((fanout*10))
+sources=1
+variables=${sources}
+alpha=0
+beta=${alpha}
 hopThreshold1=willBeFilled
 hopThreshold2=willBeFilled
 useTags=true
@@ -57,24 +58,27 @@ Simulation options:
     --stepRps INTEGER
         number of rounds between two activations of the Random Peer Sampler
         default: step * 10
-    --sources INTEGER
-        number of nodes that send an initial message
-        default: 1
-    --alpha INTEGER
-        number of S nodes included in the P neighbourhoods (diversity mechanism)
-        default: 0
-    --beta INTEGER
-        number of P nodes included in the S neighbourhoods (diversity mechanism)
-        default: alpha
-    --density FLOAT
-        ratio of primary nodes (ex: 0.1 = 10% of primary nodes)
-        default: 0.1
     --fanout INTEGER
         number of nodes to send messages to at each retransmission
         default: 10
     --rpsViewSize INTEGER
         number of nodes to store in the view of the Random Peer Sampling
         default: fanout * 10
+    --density FLOAT
+        ratio of primary nodes (ex: 0.1 = 10% of primary nodes)
+        default: 0.1
+    --sources INTEGER
+        number of nodes that send an initial message
+        default: 1
+    --variables INTEGER
+        number of replicated variables
+        default: sources
+    --alpha INTEGER
+        number of S nodes included in the P neighbourhoods (diversity mechanism)
+        default: 0
+    --beta INTEGER
+        number of P nodes included in the S neighbourhoods (diversity mechanism)
+        default: alpha
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
         X < hopThreshold1 < Y < hopThreshold2 < Z
@@ -142,12 +146,13 @@ while [[ $# != 0 ]] ; do
         --latency)       latency="$2";       shift 1;;
         --step)          step="$2";          shift 1;;
         --stepRps)       stepRps="$2";       shift 1;;
-        --sources)       sources="$2";       shift 1;;
-        --alpha)         alpha="$2";         shift 1;;
-        --beta)          beta="$2";          shift 1;;
-        --density)       density="$2";       shift 1;;
         --fanout)        fanout="$2";        shift 1;;
         --rpsViewSize)   rpsViewSize="$2";   shift 1;;
+        --density)       density="$2";       shift 1;;
+        --sources)       sources="$2";       shift 1;;
+        --variables)     variables="$2";     shift 1;;
+        --alpha)         alpha="$2";         shift 1;;
+        --beta)          beta="$2";          shift 1;;
         --hopThreshold1) hopThreshold1="$2"; shift 1;;
         --hopThreshold2) hopThreshold2="$2"; shift 1;;
         --notags)        useTags=false;             ;;
@@ -246,6 +251,7 @@ protocol.sgossip.step               ${step}
 protocol.sgossip.linkableP          neighboursP
 protocol.sgossip.transport          transport
 protocol.sgossip.fanout             ${fanout}
+protocol.sgossip.variables          ${variables}
 
 EOF
 fi
@@ -283,6 +289,7 @@ protocol.pgossipdup.linkableS       neighboursS
 protocol.pgossipdup.transport       transport
 protocol.pgossipdup.tagsActivated   ${useTags}
 protocol.pgossipdup.fanout          ${fanout}
+protocol.pgossipdup.variables       ${variables}
 
 EOF
 fi
@@ -299,6 +306,7 @@ protocol.pgossiphop.transport       transport
 protocol.pgossiphop.fanout          ${fanout}
 protocol.pgossiphop.hopThreshold1   ${hopThreshold1}
 protocol.pgossiphop.hopThreshold2   ${hopThreshold2}
+protocol.pgossiphop.variables       ${variables}
 
 EOF
 fi

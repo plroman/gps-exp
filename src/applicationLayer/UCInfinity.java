@@ -13,12 +13,17 @@ public class UCInfinity implements UpdateConsistentObject {
     private long clock;
     private SortedSet<MessageUpdate> updates;
 
+    // Node id
     private long self;
+    // Index in the data array
+    private int dataIndex;
+    // Network layer
     private GossipAbstract network;
 
 
-    public UCInfinity(long id, GossipAbstract network, Object initialState) {
+    public UCInfinity(long id, int dataIndex, GossipAbstract network, Object initialState) {
         this.self = id;
+        this.dataIndex = dataIndex;
         this.network = network;
         this.initialState = initialState;
 
@@ -30,11 +35,13 @@ public class UCInfinity implements UpdateConsistentObject {
      * Implementation of interfaces
      */
 
+    @Override
     public void update(Update update) {
         clock++;
         broadcast(new MessageUpdate(clock, self, update));
     }
 
+    @Override
     public Object query(Query input) {
         clock++;
         Object state = initialState;
@@ -47,6 +54,7 @@ public class UCInfinity implements UpdateConsistentObject {
         return DataType.generation(state, input);
     }
 
+    @Override
     public void onReceive(Object msg) {
         if (msg instanceof MessageUpdate) {
             onReceiveMessage((MessageUpdate) msg);
@@ -61,7 +69,7 @@ public class UCInfinity implements UpdateConsistentObject {
      */
 
     private void broadcast(Object msg) {
-        network.sendNewMessage(msg);
+        network.sendNewMessage(new PairAppMessageIndex(dataIndex, msg));
     }
 
     // Expected to receive: (clock, source, update)

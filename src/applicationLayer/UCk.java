@@ -21,16 +21,21 @@ public class UCk implements UpdateConsistentObject {
     private long leader;
     private boolean sent;
 
+    // Node id
     private long self;
     private int selfInt;
+    // Index in the data array
+    private int dataIndex;
+    // Network layer
     private GossipAbstract network;
 
 
-    public UCk(long id, GossipAbstract network, Object initialState, int k) {
+    public UCk(long id, int dataIndex, GossipAbstract network, Object initialState, int k) {
         this.k = k;
 
         this.self = id;
         this.selfInt = (int) id;
+        this.dataIndex = dataIndex;
         this.network = network;
         this.rstate = initialState;
 
@@ -56,11 +61,13 @@ public class UCk implements UpdateConsistentObject {
      * Implementation of interfaces
      */
 
+    @Override
     public void update(Update update) {
         vtime++;
         broadcast(new MessageUpdate2(vtime, clocks[selfInt], self, update));
     }
 
+    @Override
     public Object query(Query input) {
         Object state = rstate;
 
@@ -74,6 +81,7 @@ public class UCk implements UpdateConsistentObject {
         return DataType.generation(state, input);
     }
 
+    @Override
     public void onReceive(Object msg) {
         if (msg instanceof MessageUpdate2) {
             onReceiveMessageUpdate((MessageUpdate2) msg);
@@ -90,7 +98,7 @@ public class UCk implements UpdateConsistentObject {
      */
 
     private void broadcast(Object msg) {
-        network.sendNewMessage(msg);
+        network.sendNewMessage(new PairAppMessageIndex(dataIndex, msg));
     }
 
     // Expected to receive: (t, clock, source, update)
@@ -202,7 +210,8 @@ public class UCk implements UpdateConsistentObject {
                 iterator.remove();
                 clocks[item.getSourceInt()] = item.getClock();
                 vtime = Math.max(vtime, item.getVtime());
-                updates.add(new MessageUpdate(item.getVtime(), item.getSource(), item.getUpdate()));
+                updates.add(new MessageUpdate(item.getVtime(), item.getSource(),
+                        item.getUpdate()));
 
                 // conflict: update not in rstate
                 conflict = conflict || (item.getVtime() <= rvtime);

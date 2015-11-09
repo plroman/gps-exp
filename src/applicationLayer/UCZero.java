@@ -14,14 +14,19 @@ public class UCZero implements UpdateConsistentObject {
     private long leader;
     private SortedSet<MessageUpdate> pendings;
 
+    // Node id
     private long self;
     private int selfInt;
+    // Index in the data array
+    private int dataIndex;
+    // Network layer
     private GossipAbstract network;
 
 
-    public UCZero(long id, GossipAbstract network, Object initialState) {
+    public UCZero(long id, int dataIndex, GossipAbstract network, Object initialState) {
         this.self = id;
         this.selfInt = (int) id;
+        this.dataIndex = dataIndex;
         this.network = network;
         this.state = initialState;
 
@@ -38,15 +43,18 @@ public class UCZero implements UpdateConsistentObject {
      * Implementation of interfaces
      */
 
+    @Override
     public void update(Update update) {
         clocks[selfInt]++;
         broadcast(new MessageUpdate(clocks[selfInt], self, update));
     }
 
+    @Override
     public Object query(Query input) {
         return DataType.generation(state, input);
     }
 
+    @Override
     public void onReceive(Object msg) {
         if (msg instanceof MessageUpdate) {
             onReceiveMessageUpdate((MessageUpdate) msg);
@@ -63,7 +71,7 @@ public class UCZero implements UpdateConsistentObject {
      */
 
     private void broadcast(Object msg) {
-        network.sendNewMessage(msg);
+        network.sendNewMessage(new PairAppMessageIndex(dataIndex, msg));
     }
 
     // Expected to receive: (clock, source, update)
