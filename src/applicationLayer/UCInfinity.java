@@ -8,23 +8,15 @@ import gossip.GossipAbstract;
 
 // Algorithm 1: UC[infinity], algorithm from Matthieu Perrin 2015-04-14
 // Tried to stick to the algo and variables' names
-public class UCInfinity implements UpdateConsistentObject {
+public class UCInfinity extends UCAbstract  {
     private Object initialState;
     private long clock;
     private SortedSet<MessageUpdate> updates;
 
-    // Node id
-    private long self;
-    // Index in the data array
-    private int dataIndex;
-    // Network layer
-    private GossipAbstract network;
-
 
     public UCInfinity(long id, int dataIndex, GossipAbstract network, Object initialState) {
-        this.self = id;
-        this.dataIndex = dataIndex;
-        this.network = network;
+        super(id, dataIndex, network);
+
         this.initialState = initialState;
 
         this.clock = 0;
@@ -38,7 +30,7 @@ public class UCInfinity implements UpdateConsistentObject {
     @Override
     public void update(Update update) {
         clock++;
-        broadcast(new MessageUpdate(clock, self, update));
+        broadcast(new MessageUpdate(clock, getSelf(), update));
     }
 
     @Override
@@ -67,10 +59,6 @@ public class UCInfinity implements UpdateConsistentObject {
     /*
      * Private/Protected methods
      */
-
-    private void broadcast(Object msg) {
-        network.sendNewMessage(new PairAppMessageIndex(dataIndex, msg));
-    }
 
     // Expected to receive: (clock, source, update)
     private void onReceiveMessage(MessageUpdate msg) {

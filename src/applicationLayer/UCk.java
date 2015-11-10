@@ -8,7 +8,7 @@ import gossip.GossipAbstract;
 import peersim.core.Network;
 
 // Algorithm 3: UC[k], algorithm from Matthieu Perrin 2015-04-14
-public class UCk implements UpdateConsistentObject {
+public class UCk extends UCAbstract {
     private int k;
 
     private Object rstate;
@@ -21,27 +21,15 @@ public class UCk implements UpdateConsistentObject {
     private long leader;
     private boolean sent;
 
-    // Node id
-    private long self;
-    private int selfInt;
-    // Index in the data array
-    private int dataIndex;
-    // Network layer
-    private GossipAbstract network;
-
 
     public UCk(long id, int dataIndex, GossipAbstract network, Object initialState, int k) {
+        super(id, dataIndex, network);
+
         this.k = k;
-
-        this.self = id;
-        this.selfInt = (int) id;
-        this.dataIndex = dataIndex;
-        this.network = network;
         this.rstate = initialState;
-
         this.vtime = 0;
         this.rvtime = 0;
-        this.leader = self;
+        this.leader = getSelf();
         this.sent = false;
 
         this.pendings = new TreeSet<>();
@@ -64,7 +52,7 @@ public class UCk implements UpdateConsistentObject {
     @Override
     public void update(Update update) {
         vtime++;
-        broadcast(new MessageUpdate2(vtime, clocks[selfInt], self, update));
+        broadcast(new MessageUpdate2(vtime, clocks[getSelfInt()], getSelf(), update));
     }
 
     @Override
@@ -96,10 +84,6 @@ public class UCk implements UpdateConsistentObject {
     /*
      * Private/Protected methods
      */
-
-    private void broadcast(Object msg) {
-        network.sendNewMessage(new PairAppMessageIndex(dataIndex, msg));
-    }
 
     // Expected to receive: (t, clock, source, update)
     private void onReceiveMessageUpdate(MessageUpdate2 msg) {
@@ -177,9 +161,9 @@ public class UCk implements UpdateConsistentObject {
             FIFODeliver();
 
         } else if ((clocksGreater || (clocksEqual && leader < j))
-                && (j != self) && (!sent)) {
+                && (j != getSelf()) && (!sent)) {
             // current process' state is better
-            broadcast(new MessageCorrect2(rclocks, rvtime, self, rstate));
+            broadcast(new MessageCorrect2(rclocks, rvtime, getSelf(), rstate));
             sent = true;
         } else {
             // TODO
@@ -221,7 +205,7 @@ public class UCk implements UpdateConsistentObject {
         record(vtime);
 
         if (conflict) {
-            broadcast(new MessageCorrect2(rclocks, rvtime, self, rstate));
+            broadcast(new MessageCorrect2(rclocks, rvtime, getSelf(), rstate));
             sent = true;
         }
     }
@@ -241,7 +225,7 @@ public class UCk implements UpdateConsistentObject {
                 iterator.remove();
                 rstate = DataType.transition(rstate, item.getUpdate());
                 rclocks[item.getSourceInt()]++;
-                leader = self;
+                leader = getSelf();
                 sent = false;
             } else {
                 // TODO: we should be able to do a break if it is ordered?
