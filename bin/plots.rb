@@ -309,7 +309,7 @@ $commonArgs = {
         :xlabel         => "",
         :ylabel         => "Latency (rounds)",
         :xrange         => "[0:4]",
-        :yrange         => "[0:10]",
+        :yrange         => "[0:]",
         :yFormat        => "%.0f",
     },
 }

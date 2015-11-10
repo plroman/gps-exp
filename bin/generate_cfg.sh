@@ -7,7 +7,7 @@ protocol=willBeFilled
 rps=willBeFilled
 
 nodes=1000000
-endTime=20
+endTime=25
 latency=1
 step=1
 stepRps=$((step*10))
@@ -15,7 +15,7 @@ stepRps=$((step*10))
 density=0.1
 fanout=10
 rpsViewSize=$((fanout*10))
-sources=1
+sources=10
 variables=${sources}
 delayUpdates=1
 alpha=0
