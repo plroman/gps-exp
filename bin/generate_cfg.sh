@@ -198,6 +198,10 @@ if [[ "${hopThreshold2}" == "willBeFilled" ]]; then
     hopThreshold2=$((hopThreshold1+1))
 fi
 
+# Add 1 round to the simulation time because the stats are produced at the
+# beginning of each round and not at the end (see java code)
+endTime=$((endTime+1))
+
 # Generate the config file path and verify that it doesn't exist
 pathConfig="${pathDir}/${simulationId}.cfg"
 if [[ -e "${pathConfig}" ]]; then
