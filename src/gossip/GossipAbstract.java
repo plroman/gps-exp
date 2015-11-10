@@ -12,8 +12,7 @@ import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
 import applicationLayer.UCZero;
 import applicationLayer.UCk;
-import applicationLayer.Update;
-import applicationLayer.UpdateConsistentObject;
+import applicationLayer.UCObject;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
 import others.TupleUpdate;
@@ -48,7 +47,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private NeighboursLinkable neighboursP;
 
     // Application layer: consistent-ish object
-    private List<UpdateConsistentObject> replicatedDatas;
+    private List<UCObject> replicatedDatas;
     // Contains a list of updates to apply on the specified round
     private PriorityQueue<TupleUpdate> updates;
     private Object initialState;
@@ -156,7 +155,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         // Initialize the UC-variables on each node
         replicatedDatas = new ArrayList<>();
         for (int i = 0; i < numberVariables; i++) {
-            UpdateConsistentObject data;
+            UCObject data;
             data = new UCInfinity(self.getID(), i, this, initialState);
             // data = new UCZero(self.getID(), i, this, initialState); // TODO
             // data = new UCk(self.getID(), i, this, initialState, 10); // TODO
@@ -281,7 +280,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return messagesSentAsSourceCounter;
     }
 
-    public List<UpdateConsistentObject> getReplicatedDatas() {
+    public List<UCObject> getReplicatedDatas() {
         return replicatedDatas;
     }
 

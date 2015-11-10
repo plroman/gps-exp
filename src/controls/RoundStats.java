@@ -1,6 +1,6 @@
 package controls;
 
-import applicationLayer.UpdateConsistentObject;
+import applicationLayer.UCObject;
 import gossip.GossipAbstract;
 import gossip.PriorityGossipAbstract;
 import gossip.SimpleGossip;
@@ -118,7 +118,7 @@ public class RoundStats implements Control {
             int lastValue = 1;
             boolean anomaly = false;
             boolean onlyZeros = true;
-            for (UpdateConsistentObject data: ga.getReplicatedDatas()) {
+            for (UCObject data: ga.getReplicatedDatas()) {
                 int currentValue = (int) data.query(null);
                 if (lastValue == 0 && currentValue != 0) {
                     anomaly = true;
