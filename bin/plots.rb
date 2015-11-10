@@ -303,6 +303,17 @@ $commonArgs = {
         :yFormat        => "%.0f%%",
     },
 
+    "consistencies" => {
+        :plotType       => "consistencies",
+        :inputExtension => ".consistencies.csv",
+        :xlabel         => "Time (rounds)",
+        :ylabel         => "Consistency",
+        :xrange         => "[:]",
+        :yrange         => "[:]",
+        :yFormat        => "%.0f%%",
+        :keyPlace       => "right bottom reverse Left",
+    },
+
     "latencies" => {
         :plotType       => "latencies",
         :inputExtension => ".latencies.csv",
@@ -316,7 +327,7 @@ $commonArgs = {
 
 
 def plotAll()
-    ["dissemination", "latencies"].each { |type|
+    ["dissemination", "consistencies", "latencies"].each { |type|
         $isFilePriority["simple"] = ["Simple", false]
 
         [0.1, 0.01, 0.001].each { |density|

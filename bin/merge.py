@@ -117,6 +117,7 @@ for out in args.outs:
 mergedFileName = re.sub('\.out\.[0-9]+', '.merged.csv', args.outs[0])
 disseminationFileName = re.sub('\.merged\.csv', '.dissemination.csv', mergedFileName)
 latenciesFileName = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
+consistenciesFileName = re.sub('\.merged\.csv', '.consistencies.csv', mergedFileName)
 
 # Load all the input files into one big dataframe, and merge them to have one
 # merged dataframe containing the averaged rounds data
@@ -149,11 +150,23 @@ dfLatGrouped = pd.concat(dfListLat).groupby(level = 0, sort = False)
 dfLat = pd.DataFrame(index = INDEX_LIST)
 dfLat = fillPlotDataframe(dfLat, dfLatGrouped, columsNames)
 
+# Change the column names for the consistencies df
+columsNames = [("consist", "Simple")]
+if isPrimaryGossip:
+    columsNames = [("consist", "P+S"), ("consistP", "P"), ("consistS", "S")]
+
+# Create the dataframe needed for the dissemination CDF plot with means and
+# standard deviations
+dfCons = pd.DataFrame(index = dfMerged.index)
+dfCons = fillPlotDataframe(dfCons, dfGrouped, columsNames)
+
 # Write the dataframes to the csv files
 dfMerged.to_csv(mergedFileName)
 dfDiss.to_csv(disseminationFileName)
 dfLat.to_csv(latenciesFileName)
+dfCons.to_csv(consistenciesFileName)
 
 print('Generated ' + mergedFileName)
 print('Generated ' + disseminationFileName)
 print('Generated ' + latenciesFileName)
+print('Generated ' + consistenciesFileName)
