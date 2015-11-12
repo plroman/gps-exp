@@ -50,3 +50,13 @@
       try with high densities (0.9, 0.99, 0.99) and we see that the secondary
       nodes reach 99% dissemination before the primary nodes
     - the results match the formula
+
+014_old_rps
+015_new_rps
+    - in the old RPS, neighbourhoods contain fanout nodes, so each gossip
+      reaches the same nodes between two RPS calls
+    - in the new RPS, neighbourhood contain 10*fanout nodes, and fanout nodes
+      are picked from it randomly at each gossip
+    - now 100% of the nodes receive at least one message, but the percentage
+      of nodes receiving all the messages stay ~same
+    - plots now contain box and whiskers, 1M nodes, pgossiphop not used
