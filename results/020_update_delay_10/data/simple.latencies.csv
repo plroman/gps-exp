@@ -1,0 +1,4 @@
+,Simple mean,Simple std,Simple min,Simple q1,Simple median,Simple q3,Simple max
+10% nodes,95,0,95,95,95,95,95
+50% nodes,96,0,96,96,96,96,96
+99% nodes,97,0,97,97,97,97,97

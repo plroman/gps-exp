@@ -59,4 +59,19 @@
       are picked from it randomly at each gossip
     - now 100% of the nodes receive at least one message, but the percentage
       of nodes receiving all the messages stay ~same
-    - plots now contain box and whiskers, 1M nodes, pgossiphop not used
+    - by default: plots contain box and whiskers, 1M nodes, pgossiphop not used
+
+016_update_delay_00
+017_update_delay_01
+018_update_delay_03
+019_update_delay_05
+020_update_delay_10
+    - 10 updates in total, 1 every "delay" rounds, see the impact on consistency
+    - S nodes are more consistent than P nodes
+      P and simple are equivalent
+      the distribution of results of P is wider
+      consistency slowly decreases with time
+    => the higher the delay is, the more consistent the nodes are
+    => the more P nodes, the less P are inconsistent and the more S are consistent
+    - for delay = 0: ~0% consistency for one round for all nodes, it arrives
+      sooner for the P nodes
