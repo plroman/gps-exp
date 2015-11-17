@@ -20,9 +20,11 @@ variables=${sources}
 delayUpdates=1
 alpha=0
 beta=${alpha}
+useTags=true
+dupSendP=1
+dupSendS=$((dupSendP+1))
 hopThreshold1=willBeFilled
 hopThreshold2=willBeFilled
-useTags=true
 #####
 
 
@@ -83,16 +85,22 @@ Simulation options:
     --beta INTEGER
         number of P nodes included in the S neighbourhoods (diversity mechanism)
         default: alpha
+    --notags
+        in pgossipdup, desactivate the tags
+    --dupSendP INTEGER
+    --dupSendS INTEGER
+        in pgossipdup, send to P when received dupSendP identical messages
+                        and to S when received dupSendS identical messages
+        default: dupSendP = 1
+                 dupSendS = dupSendP + 1
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
-        X < hopThreshold1 < Y < hopThreshold2 < Z
+        in pgossiphop, X < hopThreshold1 < Y < hopThreshold2 < Z
         when a message hop equals X, the message is gossiped to P nodes
                                   Y,                            P nodes and S nodes
                                   Z,                            S nodes
         default: hopThreshold1 = ceil(log(nodes * density) / log(fanout))
-                 hopThreshold2 = hopThreshold1 + 1
-    --notags
-        desactivate the tags when using priority gossip with duplicates\
+                 hopThreshold2 = hopThreshold1 + 1\
 "
 
     echo "${message}" >&2
@@ -158,9 +166,11 @@ while [[ $# != 0 ]] ; do
         --delayUpdates)  delayUpdates="$2";  shift 1;;
         --alpha)         alpha="$2";         shift 1;;
         --beta)          beta="$2";          shift 1;;
+        --notags)        useTags=false;             ;;
+        --dupSendP)      dupSendP="$2";      shift 1;;
+        --dupSendS)      dupSendS="$2";      shift 1;;
         --hopThreshold1) hopThreshold1="$2"; shift 1;;
         --hopThreshold2) hopThreshold2="$2"; shift 1;;
-        --notags)        useTags=false;             ;;
 
         # Script options
         -h|--help)
@@ -298,8 +308,10 @@ protocol.pgossipdup.step            ${step}
 protocol.pgossipdup.linkableP       neighboursP
 protocol.pgossipdup.linkableS       neighboursS
 protocol.pgossipdup.transport       transport
-protocol.pgossipdup.tagsActivated   ${useTags}
 protocol.pgossipdup.fanout          ${fanout}
+protocol.pgossipdup.tagsActivated   ${useTags}
+protocol.pgossipdup.dupSendP        ${dupSendP}
+protocol.pgossipdup.dupSendS        ${dupSendS}
 protocol.pgossipdup.variables       ${variables}
 
 EOF
