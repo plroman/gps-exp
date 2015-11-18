@@ -48,7 +48,7 @@ def initArgParser():
     return parser.parse_args()
 
 # Run a command in a subprocess and redirect the output to the log files
-# command needs to be an list, i.e.: ["/bin/ls", "--all", "-l"]
+# command needs to be a list, i.e.: ["/bin/ls", "--all", "-l"]
 def runCommand(command, logOut = None, logErr = None):
     logOutFile = None
     logErrFile = None
@@ -77,7 +77,7 @@ def runPeersim(cfg, logOut, logErr):
 def callback(result):
     runsDone.value += 1
     doneLocal = runsDone.value
-    print("Runs done: {}/{}".format(doneLocal, runsMax))
+    print("{:03}/{:03} runs done".format(doneLocal, runsMax))
 
 
 # Read the arguments from the command line

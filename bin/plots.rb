@@ -112,15 +112,15 @@ def producePlot(userArgs)
         out.puts "set ytics    #{args[:ytics]}"
     end
 
-    if args[:plotType] == 'dissemination' then
-        producePlotDissemination(args)
+    if args[:plotType] == 'curves' then
+        producePlotCurves(args)
     else
-        producePlotLatencies(args)
+        producePlotBars(args)
     end
 end
 
-# Called to create the dissemination plots
-def producePlotDissemination(args)
+# Called to create plots with curves
+def producePlotCurves(args)
     # Overwrite default titles
     titles = {}
     $isFilePriority.each { |k, v| titles[k] = v[0] }
@@ -193,8 +193,8 @@ def producePlotDissemination(args)
     callGNuplot(args[:output])
 end
 
-# Called to create the latencies plots
-def producePlotLatencies(args)
+# Called to create plots with bars (histogram)
+def producePlotBars(args)
     # Overwrite default titles
     titles = {}
     $isFilePriority.each { |k, v| titles[k] = v[0] }
@@ -292,7 +292,7 @@ $isFilePriority = {}
 # Common args between plots of the same type
 $commonArgs = {
     "dissemination" => {
-        :plotType       => "dissemination",
+        :plotType       => "curves",
         :inputExtension => ".dissemination.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
@@ -304,18 +304,18 @@ $commonArgs = {
     },
 
     "consistencies" => {
-        :plotType       => "consistencies",
+        :plotType       => "curves",
         :inputExtension => ".consistencies.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Consistency",
         :xrange         => "[:]",
         :yrange         => "[:]",
-        :yFormat        => "%.0f%%",
+        :yFormat        => "%.3f%%",
         :keyPlace       => "right bottom reverse Left",
     },
 
     "latencies" => {
-        :plotType       => "latencies",
+        :plotType       => "bars",
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
         :ylabel         => "Latency (rounds)",
