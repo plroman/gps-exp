@@ -70,8 +70,8 @@
     - S nodes are more consistent than P nodes
       P and simple are equivalent
       the distribution of results of P is wider
-      consistency slowly decreases with time
+      consistency slowly decreases with time (as updates are spread)
     => the higher the delay is, the more consistent the nodes are
-    => the more P nodes, the less P are inconsistent and the more S are consistent
+    => the more P nodes, the less P are consistent and the more S are consistent
     - for delay = 0: ~0% consistency for one round for all nodes, it arrives
       sooner for the P nodes
