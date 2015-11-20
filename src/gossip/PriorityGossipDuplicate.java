@@ -52,7 +52,6 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);
-        msg.incrementHop();
 
         // Ignore too old messages
         if (receivedCounter > maxDup) {
@@ -64,8 +63,8 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
             deliver(msg);
         }
 
-        // Disseminate the message
-        addSelfToMsgPath(msg);
+        // The message is relevant, the node copies it and disseminates it
+        msg = copyMessage(msg);
 
         // Tags are not used, we use the simple algo
         if (msg.getTag() == NetworkMessage.TAG_NONE) {

@@ -161,11 +161,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         }
     }
 
-    // Self-explanatory name don't you think?
-    protected void addSelfToMsgPath(NetworkMessage msg) {
-        msg.addToPath(self);
-    }
-
     // Create a message from the given content, and gossip it
     public void sendNewMessage(Object content) {
         NetworkMessage msg = new NetworkMessage(self, content);
@@ -179,20 +174,30 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         deliver(msg);
     }
 
+    // Copy a message and update it with the current node's infos
+    protected NetworkMessage copyMessage(NetworkMessage msg) {
+        // Each receiving node will have the same message instance (to save space)
+        // and they duplicate the message only if they gossip it
+        // NOTE: check that no node modify messages before copying them
+        msg = new NetworkMessage(msg);
+
+        // Update message path and hop counter
+        msg.incrementHop();
+        msg.addToPath(self);
+
+        return msg;
+    }
+
     // Send the given message to "fanout" nodes in the given neighbours with given tag
     protected void gossip(NetworkMessage msg, NeighboursLinkable neighbours, int tag) {
+        msg.setTag(tag);
+
         // Pick "fanout" nodes randomly from the RPS view by shuffling the view
         // and taking the firsts "fanout" nodes from it
         neighbours.shuffle();
-
-        for (int i = 0; i < fanout; i++) {
-            Node node = neighbours.getNeighbor(i);
-            // Duplicate the message so that different nodes have different
-            // instances of the same message
-            msg = new NetworkMessage(msg);
-            msg.setTag(tag);
+        for (int i = 0; i < fanout && i < neighbours.getSize(); i++) {
             messagesSentCounter++;
-            transport.send(self, node, msg, protocolId);
+            transport.send(self, neighbours.getNeighbor(i), msg, protocolId);
         }
     }
 

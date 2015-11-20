@@ -55,7 +55,6 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);
-        msg.incrementHop();
 
         // Ignore if already received
         if (receivedCounter > 1) {
@@ -65,8 +64,9 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         // Deliver on first receipt
         deliver(msg);
 
-        // Disseminate the message
-        addSelfToMsgPath(msg);
+        // The message is relevant, the node copies it and disseminates it
+        msg = copyMessage(msg);
+
         if (msg.getHop() < hopThreshold1) {
             // Send to primary if new message
             gossip(msg, getNeighboursP());

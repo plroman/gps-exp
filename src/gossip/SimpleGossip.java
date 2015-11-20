@@ -31,7 +31,6 @@ public class SimpleGossip extends GossipAbstract {
 
         // Update the number of times the message has been received
         long receivedCounter = updateReceivedMessages(msg);
-        msg.incrementHop();
 
         // Ignore if already received
         if (receivedCounter > 1) {
@@ -41,8 +40,8 @@ public class SimpleGossip extends GossipAbstract {
         // Deliver on first receipt
         deliver(msg);
 
-        // Disseminate the message
-        addSelfToMsgPath(msg);
+        // The message is relevant, the node copies it and disseminates it
+        msg = copyMessage(msg);
         gossip(msg);
     }
 
