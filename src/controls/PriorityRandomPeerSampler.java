@@ -19,10 +19,10 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
     private static final String PAR_LINKABLE_ID_PS = "linkablePS";
     private static final String PAR_ALPHA = "alpha";
     private static final String PAR_BETA = "beta";
-    private final int protocolId;
-    private final int linkableIdS, linkableIdPS;
-    private final int alpha;
-    private final int beta;
+    private static int protocolId;
+    private static int linkableIdS, linkableIdPS;
+    private static int alpha;
+    private static int beta;
 
     private boolean init;
     private List<Node> primaryNodes;
@@ -31,12 +31,15 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
 
     public PriorityRandomPeerSampler(String prefix) {
         super(prefix);
-        this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
-        this.linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
-        this.alpha = Configuration.getInt(prefix + "." + PAR_ALPHA);
-        this.beta = Configuration.getInt(prefix + "." + PAR_BETA);
 
+        // Static variables
+        protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
+        linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
+        alpha = Configuration.getInt(prefix + "." + PAR_ALPHA);
+        beta = Configuration.getInt(prefix + "." + PAR_BETA);
+
+        // Local variables
         this.init = true;
         this.primaryNodes = new ArrayList<>();
         this.secondaryNodes = new ArrayList<>();

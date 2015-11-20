@@ -10,9 +10,9 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     private static final String PAR_LINKABLE_ID_PS = "linkablePS";
     private static final String PAR_HOP_THRESHOLD_1 = "hopThreshold1";
     private static final String PAR_HOP_THRESHOLD_2 = "hopThreshold2";
-    private final int linkableIdPS;
-    private final int hopThreshold1;
-    private final int hopThreshold2;
+    private static int linkableIdPS;
+    private static int hopThreshold1;
+    private static int hopThreshold2;
 
     // Peersim own internal stuff
     private NeighboursLinkable neighboursPS;
@@ -20,9 +20,11 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
 
     public PriorityGossipHop(String prefix) {
         super(prefix);
-        this.hopThreshold1 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_1);
-        this.hopThreshold2 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_2);
-        this.linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
+
+        // Static variables
+        hopThreshold1 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_1);
+        hopThreshold2 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_2);
+        linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
 
         // These variables will be set later
         this.neighboursPS = null;
@@ -31,9 +33,6 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     // Constructor by copy
     public PriorityGossipHop(PriorityGossipHop dolly) {
         super(dolly);
-        this.hopThreshold1 = dolly.hopThreshold1;
-        this.hopThreshold2 = dolly.hopThreshold2;
-        this.linkableIdPS = dolly.linkableIdPS;
 
         // Bad cloning but not important, these variables will be set later
         this.neighboursPS = dolly.neighboursPS;

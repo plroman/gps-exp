@@ -29,10 +29,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_FANOUT = "fanout";
     private static final String PAR_NUMBER_VARIABLES = "variables";
-    private final int transportId;
-    private final int linkableIdP;
-    private final int fanout;
-    private final int numberVariables;
+    private static int transportId;
+    private static int linkableIdP;
+    private static int fanout;
+    private static int numberVariables;
 
     // Variables for the algorithm
     private boolean init;
@@ -56,11 +56,13 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Default constructor, used to create the first instance of this class, the
     // other instances are created by cloning
     protected GossipAbstract(String prefix) {
-        this.transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
-        this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
-        this.fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
-        this.numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
+        // Static variables
+        transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
+        linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
+        fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
+        numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
 
+        // Local variables
         this.init = true;
         this.messagesSentAsSourceCounter = 0;
         this.messagesSentCounter = 0;
@@ -78,11 +80,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Constructor by copy
     protected GossipAbstract(GossipAbstract dolly) {
-        this.transportId = dolly.transportId;
-        this.linkableIdP = dolly.linkableIdP;
-        this.fanout = dolly.fanout;
-        this.numberVariables = dolly.numberVariables;
-
+        // Local variables
         this.init = dolly.init;
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
         this.messagesSentCounter = dolly.messagesSentCounter;

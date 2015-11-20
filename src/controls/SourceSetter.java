@@ -19,17 +19,17 @@ public class SourceSetter implements Control {
     private static final String PAR_NUMBER_SOURCES = "sources";
     private static final String PAR_NUMBER_VARIABLES = "variables";
     private static final String PAR_DELAY = "delay";
-    private final int protocolId;
-    private final int numberSources;
-    private final int numberVariables;
-    private final int delay;
+    private static int protocolId;
+    private static int numberSources;
+    private static int numberVariables;
+    private static int delay;
 
 
     public SourceSetter(String prefix) {
-        this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.numberSources = Configuration.getInt(prefix + "." + PAR_NUMBER_SOURCES);
-        this.numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
-        this.delay = Configuration.getInt(prefix + "." + PAR_DELAY);
+        protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        numberSources = Configuration.getInt(prefix + "." + PAR_NUMBER_SOURCES);
+        numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
+        delay = Configuration.getInt(prefix + "." + PAR_DELAY);
     }
 
     /*
@@ -49,7 +49,7 @@ public class SourceSetter implements Control {
             GossipAbstract ga = (GossipAbstract) Network.get(indexList.get(i))
                     .getProtocol(protocolId);
 
-            // Create updates,  UC-variable, every "delay" rounds
+            // Create updates, UC-variable, every "delay" rounds
             // If there are more sources than variables, apply updates in a
             // round robin style (see % numberVariables)
             PriorityQueue<TupleUpdate> updates = new PriorityQueue<>();

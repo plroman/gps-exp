@@ -7,7 +7,7 @@ import peersim.core.Node;
 public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_S = "linkableS";
-    private final int linkableIdS;
+    private static int linkableIdS;
 
     // primary is set by the Control PrimarySetter
     private boolean primary;
@@ -18,7 +18,8 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     protected PriorityGossipAbstract(String prefix) {
         super(prefix);
 
-        this.linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
+        // Static variables
+        linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
 
         // These variables will be set later
         this.neighboursS = null;
@@ -27,8 +28,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Constructor by copy
     protected PriorityGossipAbstract(PriorityGossipAbstract dolly) {
         super(dolly);
-
-        this.linkableIdS = dolly.linkableIdS;
 
         // Bad cloning but not important, these variables will be set later
         this.neighboursS = dolly.neighboursS;

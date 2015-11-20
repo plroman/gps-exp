@@ -15,15 +15,15 @@ public class RoundStats implements Control {
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
     private static final String PAR_SOURCES = "sources";
-    private final int protocolId;
-    private double density;
-    private int sources;
+    private static int protocolId;
+    private static double density;
+    private static int sources;
 
 
     public RoundStats(String prefix) {
-        this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
-        this.sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
+        protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
+        sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
 
         // Print the csv header
         System.out.println("round,"

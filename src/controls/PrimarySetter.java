@@ -14,13 +14,13 @@ public class PrimarySetter implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
-    private final int protocolId;
-    private final double density;
+    private static int protocolId;
+    private static double density;
 
 
     public PrimarySetter(String prefix) {
-        this.protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        this.density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
+        protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
     }
 
     /*

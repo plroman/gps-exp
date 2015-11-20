@@ -8,16 +8,15 @@ import peersim.transport.Transport;
 public class ReliableTransport implements Transport {
     // Parameters from the config file
     private static final String PAR_LATENCY = "latency";
-    private final int latency;
+    private static int latency;
 
 
     public ReliableTransport(String prefix) {
-        this.latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
+        latency = Configuration.getInt(prefix + "." + PAR_LATENCY);
     }
 
     // Constructor by copy
     public ReliableTransport(ReliableTransport dolly) {
-        this.latency = dolly.latency;
     }
 
     // Redefine clone() to have proper collection cloning and no exception
@@ -35,7 +34,10 @@ public class ReliableTransport implements Transport {
         EDSimulator.add(latency, msg, dest, pid);
     }
 
-    @Override
+    /*
+     * Getters & setters
+     */
+
     public long getLatency(Node src, Node dest) {
         return latency;
     }

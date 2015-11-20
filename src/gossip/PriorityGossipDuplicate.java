@@ -10,31 +10,29 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
     private static final String PAR_TAGS_ACTIVATED = "tagsActivated";
     private static final String PAR_DUP_SEND_TO_P = "dupSendP";
     private static final String PAR_DUP_SEND_TO_S = "dupSendS";
-    private final boolean tagsActivated;
-    private final int numberDupsToSendToP;
-    private final int numberDupsToSendToS;
-    private final int maxDup;
+    private static boolean tagsActivated;
+    private static int numberDupsToSendToP;
+    private static int numberDupsToSendToS;
+    private static int maxDup;
 
 
     public PriorityGossipDuplicate(String prefix) {
         super(prefix);
-        this.tagsActivated = Configuration.getBoolean(prefix + "." + PAR_TAGS_ACTIVATED);
-        this.numberDupsToSendToP = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_P);
-        this.numberDupsToSendToS = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_S);
-        if (this.numberDupsToSendToP > this.numberDupsToSendToS) {
-            this.maxDup = this.numberDupsToSendToP;
+
+        // Static variables
+        tagsActivated = Configuration.getBoolean(prefix + "." + PAR_TAGS_ACTIVATED);
+        numberDupsToSendToP = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_P);
+        numberDupsToSendToS = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_S);
+        if (numberDupsToSendToP > numberDupsToSendToS) {
+            maxDup = numberDupsToSendToP;
         } else {
-            this.maxDup = this.numberDupsToSendToS;
+            maxDup = numberDupsToSendToS;
         }
     }
 
     // Constructor by copy
     public PriorityGossipDuplicate(PriorityGossipDuplicate dolly) {
         super(dolly);
-        this.tagsActivated = dolly.tagsActivated;
-        this.numberDupsToSendToP = dolly.numberDupsToSendToP;
-        this.numberDupsToSendToS = dolly.numberDupsToSendToS;
-        this.maxDup = dolly.maxDup;
     }
 
     // Redefine clone() to have proper collection cloning and no exception

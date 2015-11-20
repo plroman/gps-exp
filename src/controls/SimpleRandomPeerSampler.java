@@ -13,13 +13,13 @@ public class SimpleRandomPeerSampler implements Control {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_VIEW_SIZE = "viewSize";
-    private final int linkableIdP;
-    private final int viewSize;
+    private static int linkableIdP;
+    private static int viewSize;
 
 
     public SimpleRandomPeerSampler(String prefix) {
-        this.linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
-        this.viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
+        linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
+        viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
     }
 
     /*
