@@ -21,7 +21,11 @@ for jar in "${dirProject}"/lib/*.jar; do
     [[ $? -ne 0 ]] && export CLASSPATH="${CLASSPATH}:${jar}"
 done
 
-# Heapsize of 8G and GC on a single thread so that a run takes only 1 thread
-jvmOptions="-Xms8G -Xmx8G -XX:+UseSerialGC"
+# Heapsize of 20G max and GC single threaded so that a run takes only 1 thread
+jvm="-d64 -Xms1G -Xmx20G -XX:+UseSerialGC"
 
-time java ${jvmOptions} peersim.Simulator "$1"
+#prof="-Xprof"
+#prof="-agentlib:hprof=file=cpu.txt,cpu=samples,depth=200,interval=10"
+#prof="-agentlib:hprof=file=heap.txt,heap=sites,depth=200"
+
+time java ${prof} ${jvm} peersim.Simulator "$1"
