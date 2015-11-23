@@ -13,6 +13,7 @@ import applicationLayer.UCInfinity;
 import applicationLayer.UCZero;
 import applicationLayer.UCk;
 import applicationLayer.UCObject;
+import others.IncrementableCounter;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
 import others.TupleUpdate;
@@ -38,7 +39,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private boolean init;
     private long messagesSentAsSourceCounter;
     private long messagesSentCounter;
-    private Map<Long, Long> receivedMessages;
+    private Map<Long, IncrementableCounter> receivedMessages;
 
     // Peersim own internal stuff
     private int protocolId;
@@ -104,12 +105,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
      * Factories
      */
 
-    private Map<Long, Long> factoryReceivedMessages(Map<Long, Long> dolly) {
+    private Map<Long, IncrementableCounter> factoryReceivedMessages(Map<Long, IncrementableCounter> dolly) {
         return new HashMap<>(dolly);
     }
 
-    private Map<Long, Long> factoryReceivedMessagesEmpty() {
-        return factoryReceivedMessages(Collections.<Long, Long> emptyMap());
+    private Map<Long, IncrementableCounter> factoryReceivedMessagesEmpty() {
+        return factoryReceivedMessages(Collections.<Long, IncrementableCounter> emptyMap());
     }
 
     /*
@@ -215,13 +216,15 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     protected long updateReceivedMessages(NetworkMessage msg) {
         long hash = Objects.hash(msg.getSource(), msg.getMessageId());
 
-        long receivedCounter = 0;
+        IncrementableCounter counter;
         if (receivedMessages.containsKey(hash)) {
-            receivedCounter = receivedMessages.get(hash);
+            counter = receivedMessages.get(hash);
+            counter.increment();
+        } else {
+            counter = new IncrementableCounter();
+            receivedMessages.put(hash, counter);
         }
-        receivedCounter++;
-        receivedMessages.put(hash, receivedCounter);
-        return receivedCounter;
+        return counter.getValue();
     }
 
     // Deliver the message to the application (or print to debug)
@@ -269,8 +272,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public long getNumberOfMessagesReceived() {
         long out = 0;
-        for (Long l: receivedMessages.values()) {
-            out += l;
+        for (IncrementableCounter v: receivedMessages.values()) {
+            out += v.getValue();
         }
         return out;
     }
