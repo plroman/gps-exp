@@ -10,19 +10,19 @@ nodes=1000000
 endTime=25
 latency=1
 step=1
-stepRps=$((step*10))
+stepRps=10
 
 density=0.1
 fanout=10
-rpsViewSize=$((fanout*10))
+rpsViewSize=50
 sources=10
-variables=${sources}
+variables=10
 delayUpdates=1
 alpha=0
-beta=${alpha}
+beta=0
 useTags=true
 dupSendP=1
-dupSendS=$((dupSendP+1))
+dupSendS=2
 hopThreshold1=willBeFilled
 hopThreshold2=willBeFilled
 #####
@@ -51,31 +51,31 @@ Simulation options:
         default: 1000000
     --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
-        default: 20
+        default: 25
     --latency INTEGER
-        latency between two nodes
+        latency for a message to reach anoter nodes
         default: 1
     --step INTEGER
         number of rounds between two activations of each control class
         default: 1
     --stepRps INTEGER
         number of rounds between two activations of the Random Peer Sampler
-        default: step * 10
+        default: 10
     --fanout INTEGER
         number of nodes to send messages to at each retransmission
         default: 10
     --rpsViewSize INTEGER
         number of nodes to store in the view of the Random Peer Sampling
-        default: fanout * 10
+        default: 50
     --density FLOAT
         ratio of primary nodes (ex: 0.1 = 10% of primary nodes)
         default: 0.1
     --sources INTEGER
         number of nodes that send an initial message
-        default: 1
+        default: 10
     --variables INTEGER
         number of replicated variables
-        default: sources
+        default: 10
     --delayUpdates INTEGER
         delay between each update
         default: 1
@@ -84,7 +84,7 @@ Simulation options:
         default: 0
     --beta INTEGER
         number of P nodes included in the S neighbourhoods (diversity mechanism)
-        default: alpha
+        default: 0
     --notags
         in pgossipdup, desactivate the tags
     --dupSendP INTEGER
@@ -92,7 +92,7 @@ Simulation options:
         in pgossipdup, send to P when received dupSendP identical messages
                         and to S when received dupSendS identical messages
         default: dupSendP = 1
-                 dupSendS = dupSendP + 1
+                 dupSendS = 2
     --hopThreshold1 INTEGER
     --hopThreshold2 INTEGER
         in pgossiphop, X < hopThreshold1 < Y < hopThreshold2 < Z
