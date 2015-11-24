@@ -1,8 +1,9 @@
 package applicationLayer;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
-import java.util.SortedSet;
-import java.util.TreeSet;
+import java.util.List;
 
 import gossip.GossipAbstract;
 
@@ -11,7 +12,8 @@ import gossip.GossipAbstract;
 public class UCInfinity extends UCAbstract  {
     private Object initialState;
     private long clock;
-    private SortedSet<MessageUpdate> updates;
+    private List<MessageUpdate> updates;
+    private boolean sorted;
 
 
     public UCInfinity(long id, int dataIndex, GossipAbstract network, Object initialState) {
@@ -20,7 +22,8 @@ public class UCInfinity extends UCAbstract  {
         this.initialState = initialState;
 
         this.clock = 0;
-        this.updates = new TreeSet<>();
+        this.updates = new ArrayList<>(); //TODO: use arraylist in other UC too
+        this.sorted = true;
     }
 
     /*
@@ -35,6 +38,12 @@ public class UCInfinity extends UCAbstract  {
 
     @Override
     public Object query(Query input) {
+        // Sort the updates collection if a message has been received
+        if (!sorted) {
+            sorted = true;
+            Collections.sort(updates);
+        }
+
         clock++;
         Object state = initialState;
 
@@ -48,6 +57,9 @@ public class UCInfinity extends UCAbstract  {
 
     @Override
     public void onReceive(Object msg) {
+        // Flag the update collection as not sorted
+        sorted = false;
+
         if (msg instanceof MessageUpdate) {
             onReceiveMessage((MessageUpdate) msg);
         } else {
