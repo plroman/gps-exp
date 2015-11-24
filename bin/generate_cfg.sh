@@ -8,7 +8,8 @@ rps=willBeFilled
 
 nodes=1000000
 endTime=25
-latency=1
+latencyMin=1
+latencyMax=1
 step=1
 stepRps=10
 
@@ -52,9 +53,12 @@ Simulation options:
     --endTime INTEGER
         maximum number of rounds allowed before the simulation stops
         default: 25
-    --latency INTEGER
-        latency for a message to reach anoter nodes
-        default: 1
+    --latencyMin INTEGER
+    --latencyMax INTEGER
+        latency for a message to reach another nodes
+        for each message, the latency is uniformly taken between min and max
+        default: latencyMin = 1
+                 latencyMax = 1
     --step INTEGER
         number of rounds between two activations of each control class
         default: 1
@@ -155,7 +159,8 @@ while [[ $# != 0 ]] ; do
         # Simulation options
         --nodes)         nodes="$2";         shift 1;;
         --endTime)       endTime="$2";       shift 1;;
-        --latency)       latency="$2";       shift 1;;
+        --latencyMin)    latencyMin="$2";    shift 1;;
+        --latencyMax)    latencyMax="$2";    shift 1;;
         --step)          step="$2";          shift 1;;
         --stepRps)       stepRps="$2";       shift 1;;
         --fanout)        fanout="$2";        shift 1;;
@@ -247,8 +252,9 @@ control.stats.protocol              ${protocol}
 control.stats.density               ${density}
 control.stats.sources               ${sources}
 
-protocol.transport                  ReliableTransport
-protocol.transport.latency          ${latency}
+protocol.transport                  UniformRandomTransport
+protocol.transport.mindelay         ${latencyMin}
+protocol.transport.maxdelay         ${latencyMax}
 
 protocol.neighboursP                NeighboursLinkable
 protocol.neighboursS                NeighboursLinkable

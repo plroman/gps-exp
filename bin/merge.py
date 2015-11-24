@@ -131,8 +131,7 @@ columsNames = [("recvAll", "Simple")]
 if isPrimaryGossip:
     columsNames = [("recvAll", "P+S"), ("recvAllP", "P"), ("recvAllS", "S")]
 
-# Create the dataframe needed for the dissemination CDF plot with means and
-# standard deviations
+# Create the dataframe needed for the dissemination CDF plot
 dfDiss = pd.DataFrame(index = dfMerged.index)
 dfDiss = fillPlotDataframe(dfDiss, dfGrouped, columsNames)
 
@@ -145,8 +144,7 @@ for df in dfListInput:
     dfListLat.append(dfTmp)
 dfLatGrouped = pd.concat(dfListLat).groupby(level = 0, sort = False)
 
-# Create the dataframe needed for the latencies plot weth means and standard
-# deviations
+# Create the dataframe needed for the latencies plot
 dfLat = pd.DataFrame(index = INDEX_LIST)
 dfLat = fillPlotDataframe(dfLat, dfLatGrouped, columsNames)
 
@@ -155,8 +153,7 @@ columsNames = [("consist", "Simple")]
 if isPrimaryGossip:
     columsNames = [("consist", "P+S"), ("consistP", "P"), ("consistS", "S")]
 
-# Create the dataframe needed for the dissemination CDF plot with means and
-# standard deviations
+# Create the dataframe needed for the consistencies CDF plot
 dfCons = pd.DataFrame(index = dfMerged.index)
 dfCons = fillPlotDataframe(dfCons, dfGrouped, columsNames)
 
