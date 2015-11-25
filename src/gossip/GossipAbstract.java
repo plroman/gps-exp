@@ -7,11 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
+import java.util.Queue;
 
 import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
-import applicationLayer.UCZero;
-import applicationLayer.UCk;
 import applicationLayer.UCObject;
 import others.IncrementableCounter;
 import others.NeighboursLinkable;
@@ -50,7 +49,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Application layer: consistent-ish object
     private List<UCObject> replicatedDatas;
     // Contains a list of updates to apply on the specified round
-    private PriorityQueue<TupleUpdate> updates;
+    private Queue<TupleUpdate> updates;
     private Object initialState;
 
 
