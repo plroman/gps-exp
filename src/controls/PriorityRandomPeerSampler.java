@@ -20,7 +20,8 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
     private static final String PAR_ALPHA = "alpha";
     private static final String PAR_BETA = "beta";
     private static int protocolId;
-    private static int linkableIdS, linkableIdPS;
+    private static int linkableIdS;
+    private static int linkableIdPS;
     private static int alpha;
     private static int beta;
 

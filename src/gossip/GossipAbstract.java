@@ -40,7 +40,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private long messagesSentCounter;
     private Map<Long, IncrementableCounter> receivedMessages;
 
-    // Peersim own internal stuff
+    // Peersim objects
     private int protocolId;
     private Node self;
     private Transport transport;
@@ -48,9 +48,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Application layer: consistent-ish object
     private List<UCObject> replicatedDatas;
+    private Object initialState;
     // Contains a list of updates to apply on the specified round
     private Queue<TupleUpdate> updates;
-    private Object initialState;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -140,6 +140,23 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     public abstract void processEvent(Node node, int protocolId, Object event);
 
     /*
+     * Public methods
+     */
+
+    // Create a message from the given content, and gossip it
+    public void sendNewMessage(Object content) {
+        NetworkMessage msg = new NetworkMessage(self, content);
+        msg.setMessageId(messagesSentAsSourceCounter);
+        messagesSentAsSourceCounter++;
+
+        // Add it to the received messages set, to not disseminate it again when
+        // received from another node
+        updateReceivedMessages(msg);
+        gossip(msg, neighboursP);
+        deliver(msg);
+    }
+
+    /*
      * Private/Protected methods
      */
 
@@ -159,19 +176,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
             // data = new UCk(self.getID(), i, this, initialState, 10); // TODO
             replicatedDatas.add(data);
         }
-    }
-
-    // Create a message from the given content, and gossip it
-    public void sendNewMessage(Object content) {
-        NetworkMessage msg = new NetworkMessage(self, content);
-        msg.setMessageId(messagesSentAsSourceCounter);
-        messagesSentAsSourceCounter++;
-
-        // Add it to the received messages set, to not disseminate it again when
-        // received from another node
-        updateReceivedMessages(msg);
-        gossip(msg, neighboursP);
-        deliver(msg);
     }
 
     // Copy a message and update it with the current node's infos

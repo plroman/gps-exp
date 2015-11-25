@@ -14,7 +14,7 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     private static int hopThreshold1;
     private static int hopThreshold2;
 
-    // Peersim own internal stuff
+    // Peersim objects
     private NeighboursLinkable neighboursPS;
 
 
