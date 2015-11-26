@@ -4,7 +4,9 @@ import applicationLayer.UCObject;
 import gossip.GossipAbstract;
 import gossip.PriorityGossipAbstract;
 import gossip.SimpleGossip;
+import others.DatabaseHandler;
 import others.Global;
+import others.TupleRowMessageTable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
@@ -19,11 +21,16 @@ public class RoundStats implements Control {
     private static double density;
     private static int sources;
 
+    // Database handler singleton
+    private DatabaseHandler db;
+
 
     public RoundStats(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
+
+        db = DatabaseHandler.getInstance();
 
         // Print the csv header
         System.out.println("round,"
@@ -50,6 +57,13 @@ public class RoundStats implements Control {
         }
 
         currentRoundStats();
+
+        insertMessagesDB();
+
+        // Close database connection on last round
+        if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
+            db.closeConnection();
+        }
 
         // Continue the simulation
         return false;
@@ -177,6 +191,7 @@ public class RoundStats implements Control {
                 percentagePrimaryConsistent * density
                 + percentageSecondaryConsistent * (1 - density);
 
+        // TODO: only print when debugging?
         // Print the round data as a csv line
         System.out.println(Global.format("%02d,"
                 + "%d,%d,%d,"
@@ -214,6 +229,48 @@ public class RoundStats implements Control {
                 percentageSecondaryConsistent
                 ));
 
+        // Also insert it in the database
+        db.insertRound(
+                CommonState.getTime() - 1,
+
+                primary + secondary,
+                primary,
+                secondary,
+
+                percentageAllReceivedOneMsg,
+                percentagePrimaryReceivedOneMsg,
+                percentageSecondaryReceivedOneMsg,
+
+                percentageAllReceivedAllMsg,
+                percentagePrimaryReceivedAllMsg,
+                percentageSecondaryReceivedAllMsg,
+
+                messagesSentByAll,
+                messagesSentByPrimary,
+                messagesSentBySecondary,
+
+                messagesReceivedByAll,
+                messagesReceivedByPrimary,
+                messagesReceivedBySecondary,
+
+                percentageAllConsistent,
+                percentagePrimaryConsistent,
+                percentageSecondaryConsistent);
     }
 
+    // Insert every message sent by every node in the database
+    private void insertMessagesDB() {
+        for (int i = 0; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i).
+                    getProtocol(protocolId);
+
+            // Insert every message
+            for (TupleRowMessageTable row: ga.getMessageStore()) {
+                db.insertMessage(row);
+            }
+
+            // Empty temporary store
+            ga.emptyMessageStore();
+        }
+    }
 }

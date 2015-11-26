@@ -1,6 +1,7 @@
 package gossip;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +16,7 @@ import applicationLayer.UCObject;
 import others.IncrementableCounter;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
+import others.TupleRowMessageTable;
 import others.TupleUpdate;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -52,6 +54,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Contains a list of updates to apply on the specified round
     private Queue<TupleUpdate> updates;
 
+    // Temporary store messages before they are inserted in the database
+    private Collection<TupleRowMessageTable> messageStore;
+
 
     // Default constructor, used to create the first instance of this class, the
     // other instances are created by cloning
@@ -68,6 +73,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
         this.initialState = 0;
+        this.messageStore = factoryMessageStoreEmpty();
 
         // These variables will be set later
         this.protocolId = -1;
@@ -86,6 +92,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
         this.initialState = dolly.initialState;
+        this.messageStore = factoryMessageStore(dolly.messageStore);
 
         // Bad cloning but not important, these variables will be set later
         this.protocolId = dolly.protocolId;
@@ -110,6 +117,15 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     private Map<Long, IncrementableCounter> factoryReceivedMessagesEmpty() {
         return factoryReceivedMessages(Collections.<Long, IncrementableCounter> emptyMap());
+    }
+
+    private Collection<TupleRowMessageTable> factoryMessageStore(Collection<TupleRowMessageTable> dolly) {
+        // TODO: performances with: ArrayDeque, ArrayList, LinkedList
+        return new ArrayList<>(dolly);
+    }
+
+    private Collection<TupleRowMessageTable> factoryMessageStoreEmpty() {
+        return factoryMessageStore(Collections.<TupleRowMessageTable> emptyList());
     }
 
     /*
@@ -201,7 +217,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         neighbours.shuffle();
         for (int i = 0; i < fanout && i < neighbours.getSize(); i++) {
             messagesSentCounter++;
-            transport.send(self, neighbours.getNeighbor(i), msg, protocolId);
+            Node receiver = neighbours.getNeighbor(i);
+            transport.send(self, receiver, msg, protocolId);
+            // Store the message for database insertion
+            storeMessage(msg, receiver);
         }
     }
 
@@ -253,6 +272,31 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         System.out.println(out);
     }
 
+    // Add a message to the message store for database insertion
+    private void storeMessage(NetworkMessage msg, Node receiver) {
+        boolean senderPrimary = false;
+        boolean receiverPrimary = false;
+
+        // Nodes in simple gossip are considered as primary
+        if (this instanceof SimpleGossip
+                || ((PriorityGossipAbstract) this).isPrimary()) {
+            senderPrimary = true;
+        }
+
+        GossipAbstract ga = (GossipAbstract) receiver.getProtocol(protocolId);
+        if (ga instanceof SimpleGossip
+                || ((PriorityGossipAbstract) ga).isPrimary()) {
+            receiverPrimary = true;
+        }
+
+        TupleRowMessageTable row = new TupleRowMessageTable(
+                msg.getSource().getID(), msg.getMessageId(),
+                self.getID(), receiver.getID(),
+                senderPrimary, receiverPrimary,
+                CommonState.getTime(), msg.getHop());
+        messageStore.add(row);
+    }
+
     /*
      * Getters & setters
      */
@@ -295,6 +339,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public void setUpdates(PriorityQueue<TupleUpdate> updates) {
         this.updates = updates;
+    }
+
+    public Collection<TupleRowMessageTable> getMessageStore() {
+        return messageStore;
+    }
+
+    public void emptyMessageStore() {
+        messageStore = factoryMessageStoreEmpty();
     }
 
 }
