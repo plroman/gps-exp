@@ -49,6 +49,18 @@ public class RoundStats implements Control {
             return false;
         }
 
+        currentRoundStats();
+
+        // Continue the simulation
+        return false;
+    }
+
+    /*
+     * Private/Protected methods
+     */
+
+    // Compute and print the stats of the current round
+    private void currentRoundStats() {
         // If it's simple gossip, nullify the weight of the secondary nodes
         if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
                 instanceof SimpleGossip) {
@@ -177,7 +189,7 @@ public class RoundStats implements Control {
                 // -1 because executed before protocol (it's actually the stats
                 // of the previous round)
 
-                primary+secondary,
+                primary + secondary,
                 primary,
                 secondary,
 
@@ -202,8 +214,6 @@ public class RoundStats implements Control {
                 percentageSecondaryConsistent
                 ));
 
-        // Continue the simulation
-        return false;
     }
 
 }
