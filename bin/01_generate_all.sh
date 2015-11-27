@@ -41,7 +41,7 @@ fi
 
 # Find the absolute path of the script that generates cfg
 cd "$(dirname $0)"
-scriptGenerateCfg="${PWD}/generate_cfg.sh"
+scriptGenerateCfg="${PWD}/generate_cfg.py"
 cd "${OLDPWD}"
 
 # Assign the firsts arguments
