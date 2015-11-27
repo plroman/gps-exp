@@ -11,8 +11,10 @@ from multiprocessing import cpu_count, Pool, Value
 
 # Read the arguments from the command line, use default value if none given
 def initArgParser():
-    description = "launch all the simulations in a pool"
-    parser = argparse.ArgumentParser(description = description)
+    parser = argparse.ArgumentParser(
+        description = "launch all the simulations in a pool",
+        formatter_class = argparse.ArgumentDefaultsHelpFormatter,
+        )
     parser.add_argument(
         "cfgs",
         help    = "list of config files to execute in the pool",
@@ -20,27 +22,27 @@ def initArgParser():
         )
     parser.add_argument(
         "--compile",
-        help    = "compile the simulator (default: false)",
+        help    = "compile the simulator",
         action  = "store_true",
         default = False,
         )
     parser.add_argument(
         "--cores",
-        help    = "number of cores to use (default: all cores)",
+        help    = "number of cores to use",
         type    = int,
         metavar = "INT",
         default = cpu_count(),
         )
     parser.add_argument(
         "--runs",
-        help    = "launch the simulator \"runs\" times (default: 25)",
+        help    = "number of runs of simulations",
         type    = int,
         metavar = "INT",
         default = 25,
         )
     parser.add_argument(
         "--first",
-        help    = "identifier of the first run (default: 1)",
+        help    = "identifier of the first run",
         type    = int,
         metavar = "INT",
         default = 1,

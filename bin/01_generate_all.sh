@@ -1,10 +1,10 @@
 #! /bin/bash
-# Generate all the config files needed to plot all the graphs and run them all
+# Generate all the config files needed to plot all the graphs
 
 function usage() {
     message="\
 Usage: $(basename $0) <directory> [options...]
-Generate all the config files needed to plot all the graphs and run them all
+Generate all the config files needed to plot all the graphs
 
 Parameters:
     <directory>
