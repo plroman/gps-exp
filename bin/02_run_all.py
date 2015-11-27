@@ -29,22 +29,19 @@ def initArgParser():
     parser.add_argument(
         "--cores",
         help    = "number of cores to use",
-        type    = int,
-        metavar = "INT",
+        type    = int, metavar = "INT",
         default = cpu_count(),
         )
     parser.add_argument(
         "--runs",
         help    = "number of runs of simulations",
-        type    = int,
-        metavar = "INT",
+        type    = int, metavar = "INT",
         default = 25,
         )
     parser.add_argument(
         "--first",
         help    = "identifier of the first run",
-        type    = int,
-        metavar = "INT",
+        type    = int, metavar = "INT",
         default = 1,
         )
     return parser.parse_args()

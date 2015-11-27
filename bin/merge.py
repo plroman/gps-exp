@@ -114,9 +114,9 @@ for out in args.outs:
         raise Exception("File doesn't contain \'.out.\' in its name: " + out)
 
 # Compute the output filenames from the first input file
-mergedFileName = re.sub('\.out\.[0-9]+', '.merged.csv', args.outs[0])
+mergedFileName        = re.sub('\.out\.[0-9]+', '.merged.csv', args.outs[0])
 disseminationFileName = re.sub('\.merged\.csv', '.dissemination.csv', mergedFileName)
-latenciesFileName = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
+latenciesFileName     = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
 consistenciesFileName = re.sub('\.merged\.csv', '.consistencies.csv', mergedFileName)
 
 # Load all the input files into one big dataframe, and merge them to have one
