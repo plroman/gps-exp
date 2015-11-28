@@ -30,8 +30,6 @@ public class RoundStats implements Control {
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
 
-        db = DatabaseHandler.getInstance();
-
         // Print the csv header
         System.out.println("round,"
                 + "nodes,nodesP,nodesS,"
@@ -50,9 +48,12 @@ public class RoundStats implements Control {
     // Compute some round stats
     @Override
     public boolean execute() {
-        // This control is executed before the protocol, so nothing is ever
-        // seen by this control at round 0
         if (CommonState.getIntTime() == 0) {
+            // Wait for the database to be instantiated before getting it
+            db = DatabaseHandler.getInstance();
+
+            // This control is executed before the protocol, so nothing is ever
+            // seen by this control at round 0
             return false;
         }
 
