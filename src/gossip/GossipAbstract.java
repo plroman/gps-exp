@@ -120,7 +120,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     }
 
     private Collection<TupleRowMessageTable> factoryMessageStore(Collection<TupleRowMessageTable> dolly) {
-        // TODO: performances with: ArrayDeque, ArrayList, LinkedList
         return new ArrayList<>(dolly);
     }
 
