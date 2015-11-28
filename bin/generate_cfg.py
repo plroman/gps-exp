@@ -69,6 +69,12 @@ def initArgParser():
         default = 10,
         )
     parser.add_argument(
+        "--dbBatchSize",
+        help = "buffer size for the database insertions",
+        type = int, metavar = "INT",
+        default = 1000000,
+        )
+    parser.add_argument(
         "--fanout",
         help = "number of nodes to send messages to at each retransmission",
         type = int, metavar = "INT",
@@ -207,6 +213,7 @@ LATENCY_MIN      {}
 LATENCY_MAX      {}
 STEP             {}
 STEP_RPS         {}
+DB_BATCH_SIZE    {}
 SOURCES          {}
 VARIABLES        {}
 DELAY_UPDATES    {}
@@ -223,7 +230,7 @@ DUP_SEND_S       {}
 HOP_THRESHOLD_1  {}
 HOP_THRESHOLD_2  {}
 """.format(args.nodes, args.density, args.endTime, args.latencyMin, args.latencyMax,
-    args.step, args.stepRps, args.sources, args.variables, args.delayUpdates,
+    args.step, args.stepRps, args.dbBatchSize, args.sources, args.variables, args.delayUpdates,
     args.fanout, args.rpsViewSize, args.alpha, args.beta,
     args.dupSendP, args.dupSendS, args.hopThreshold1, args.hopThreshold2))
 
@@ -232,7 +239,7 @@ HOP_THRESHOLD_2  {}
 #######################################
 # Common to simple and priority gossip
 #######################################
-include.control                     {0} stats
+include.control                     {0} db stats
 
 simulation.endtime                  END_TIME
 network.size                        NETWORK_SIZE
@@ -245,6 +252,11 @@ init.src.protocol                   {1}
 init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
+
+control.db                          DatabaseHandler
+control.db.step                     1000 * STEP
+control.db.batchSize                DB_BATCH_SIZE
+# control.db.dbUrl                  seeEndOfFile
 
 control.stats                       RoundStats
 control.stats.step                  STEP

@@ -46,6 +46,22 @@ def initArgParser():
         )
     return parser.parse_args()
 
+# Copy the root cfg to one specific for a run, and append specific info in it
+def createCfgRun(cfgRoot, cfgRun, db):
+    # Remove the directory from the database name
+    db = os.path.basename(db)
+
+    with open(cfgRun, "w") as writer:
+        # Copy the root cfg
+        writer.write(open(cfgRoot, "r").read())
+        # Append database name
+        writer.write("""
+#######################
+# Specific to each run
+#######################
+control.db.dbUrl                    jdbc:sqlite:{}
+""".format(db))
+
 # Run a command in a subprocess and redirect the output to the log files
 # command needs to be a list, i.e.: ["/bin/ls", "--all", "-l"]
 def runCommand(command, logOut = None, logErr = None):
@@ -105,9 +121,13 @@ runsMax = len(args.cfgs) * args.runs
 poule = Pool(args.cores)
 for cfg in args.cfgs:
     for i in range(args.first, args.first+args.runs):
+        # Filename taken from the cfg file + run number
         logOut = re.sub('.cfg$', '.out.{:03}'.format(i), cfg)
         logErr = re.sub('.cfg$', '.err.{:03}'.format(i), cfg)
-        poule.apply_async(runPeersim, args = (cfg, logOut, logErr), callback = callback)
+        cfgRun = re.sub('.cfg$', '.in.{:03}'.format(i), cfg)
+        db     = re.sub('.cfg$', '.db.{:03}'.format(i), cfg)
+        createCfgRun(cfg, cfgRun, db)
+        poule.apply_async(runPeersim, args = (cfgRun, logOut, logErr), callback = callback)
 
 # Close the pool and wait for it to finish
 poule.close()

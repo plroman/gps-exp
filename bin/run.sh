@@ -12,6 +12,10 @@ cd "$(dirname $0)"/..
 dirProject="${PWD}"
 cd "${OLDPWD}"
 
+# Switch to the directory containing the config file
+cd "$(dirname $1)"
+cfgFile="$(basename $1)"
+
 # Add the simulator directory to the classpath
 export CLASSPATH="${CLASSPATH}:${dirProject}/src"
 
@@ -28,4 +32,4 @@ jvm="-d64 -Xms1G -Xmx20G -XX:+UseSerialGC"
 #prof="-agentlib:hprof=file=cpu.txt,cpu=samples,depth=200,interval=10"
 #prof="-agentlib:hprof=file=heap.txt,heap=sites,depth=200"
 
-time java ${prof} ${jvm} peersim.Simulator "$1"
+time java ${prof} ${jvm} peersim.Simulator "${cfgFile}"
