@@ -26,16 +26,6 @@ public class RoundStats implements Control {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
-
-        // Print the csv header
-        System.out.println("round,"
-                + "nodes,nodesP,nodesS,"
-                + "recvOne,recvOneP,recvOneS,"
-                + "recvAll,recvAllP,recvAllS,"
-                + "msgSent,msgSentP,msgSentS,"
-                + "msgRecv,msgRecvP,msgRecvS,"
-                + "consist,consistP,consistS,"
-                );
     }
 
     /*
@@ -45,18 +35,30 @@ public class RoundStats implements Control {
     // Compute some round stats
     @Override
     public boolean execute() {
-        // This control is executed before the protocol, so nothing is ever
-        // seen by this control at round 0
+        // First round
         if (CommonState.getIntTime() == 0) {
+            // Print the csv header
+            System.out.println("round,"
+                    + "nodes,nodesP,nodesS,"
+                    + "recvOne,recvOneP,recvOneS,"
+                    + "recvAll,recvAllP,recvAllS,"
+                    + "msgSent,msgSentP,msgSentS,"
+                    + "msgRecv,msgRecvP,msgRecvS,"
+                    + "consist,consistP,consistS,"
+                    );
+
+            // This control is executed before the protocol, so nothing is ever
+            // seen by this control at round 0
             return false;
         }
 
+        // Any round
         currentRoundStats();
-
         insertMessagesDB();
 
-        // Close database connection on last round
+        // Last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
+            // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
 
