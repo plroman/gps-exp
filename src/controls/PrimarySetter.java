@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import gossip.GossipAbstract;
+import gossip.SimpleGossip;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
@@ -29,6 +30,12 @@ public class PrimarySetter implements Control {
 
     @Override
     public boolean execute() {
+        // No need to put primary and secondary nodes in the simple gossip
+        if (Network.get(0).getProtocol(protocolId) instanceof SimpleGossip) {
+            // Continue the simulation
+            return false;
+        }
+
         // Have the nodes index shuffled
         List<Integer> indexList = new ArrayList<>();
         for (int i = 0; i < Network.size(); i++) {
