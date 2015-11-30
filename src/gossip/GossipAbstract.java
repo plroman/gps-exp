@@ -44,6 +44,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Map<Long, IncrementableCounter> receivedMessages;
     private Collection<Long> latenciesDeliveredMessages;
 
+    // Temporary store messages before they are inserted in the database
+    private Collection<TupleRowMessageTable> messageStore;
+
     // Peersim objects
     private int protocolId;
     private Node self;
@@ -55,9 +58,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Object initialState;
     // Contains a list of updates to apply on the specified round
     private Queue<TupleUpdate> updates;
-
-    // Temporary store messages before they are inserted in the database
-    private Collection<TupleRowMessageTable> messageStore;
 
 
     // Default constructor, used to create the first instance of this class, the
@@ -332,10 +332,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return neighboursP;
     }
 
-    public long getNumberOfMessagesSent() {
-        return messagesSentCounter;
-    }
-
     public long getNumberOfMessagesReceived() {
         long out = 0;
         for (IncrementableCounter v: receivedMessages.values()) {
@@ -352,16 +348,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         return latenciesDeliveredMessages;
     }
 
+    public long getNumberOfMessagesSent() {
+        return messagesSentCounter;
+    }
+
     public long getNumberOfMessagesSentAsSource() {
         return messagesSentAsSourceCounter;
-    }
-
-    public List<UCObject> getReplicatedDatas() {
-        return replicatedDatas;
-    }
-
-    public void setUpdates(PriorityQueue<TupleUpdate> updates) {
-        this.updates = updates;
     }
 
     public Collection<TupleRowMessageTable> getMessageStore() {
@@ -370,6 +362,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public void emptyMessageStore() {
         messageStore = factoryMessageStoreEmpty();
+    }
+
+    public List<UCObject> getReplicatedDatas() {
+        return replicatedDatas;
+    }
+
+    public void setUpdates(PriorityQueue<TupleUpdate> updates) {
+        this.updates = updates;
     }
 
 }
