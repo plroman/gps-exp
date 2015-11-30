@@ -1,11 +1,16 @@
 package controls;
 
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.TreeMap;
+
 import applicationLayer.UCObject;
 import gossip.GossipAbstract;
 import gossip.PriorityGossipAbstract;
 import gossip.SimpleGossip;
 import others.DatabaseHandler;
 import others.Global;
+import others.IncrementableCounter;
 import others.TupleRowMessageTable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -38,6 +43,7 @@ public class RoundStats implements Control {
         // First round
         if (CommonState.getIntTime() == 0) {
             // Print the csv header
+            System.out.println("********** ROUNDS");
             System.out.println("round,"
                     + "nodes,nodesP,nodesS,"
                     + "recvOne,recvOneP,recvOneS,"
@@ -58,6 +64,7 @@ public class RoundStats implements Control {
 
         // Last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
+            aggregateLatenciesPerClass();
             // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
@@ -270,4 +277,59 @@ public class RoundStats implements Control {
             ga.emptyMessageStore();
         }
     }
+
+    // Aggregate the latency of delivered messages per node class (Primary/Secondary)
+    private void aggregateLatenciesPerClass() {
+        // (latency, number of nodes)
+        Map<Long, IncrementableCounter> latenciesP = new TreeMap<>();
+        Map<Long, IncrementableCounter> latenciesS = new TreeMap<>();
+
+        for (int i = 0; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i).
+                    getProtocol(protocolId);
+            Map<Long, IncrementableCounter> latencies;
+
+            // Nodes in simple gossip are considered as primary
+            if (ga instanceof SimpleGossip
+                    || ((PriorityGossipAbstract) ga).isPrimary()) {
+                latencies = latenciesP;
+            } else {
+                latencies = latenciesS;
+            }
+
+            for (Long latency: ga.getLatenciesDeliveredMessages()) {
+                // Ignore when latency = 0 (means the node is the source
+                if (latency == 0) {
+                    continue;
+                }
+
+                IncrementableCounter counter;
+                if (latencies.containsKey(latency)) {
+                    counter = latencies.get(latency);
+                    counter.increment();
+                } else {
+                    counter = new IncrementableCounter();
+                    latencies.put(latency, counter);
+                }
+            }
+        }
+
+        // Print the latencies in a csv format
+        System.out.println("********** LATENCIES");
+        System.out.println("class,latency,counter,");
+        if (Network.get(0).getProtocol(protocolId) instanceof SimpleGossip) {
+            printCountersMap(latenciesP, "simple");
+        } else {
+            printCountersMap(latenciesP, "primary");
+            printCountersMap(latenciesS, "secondary");
+        }
+    }
+
+    // Print a map containing counters
+    private void printCountersMap(Map<Long, IncrementableCounter> map, String prefix) {
+        for (Entry<Long, IncrementableCounter> entry: map.entrySet()) {
+            System.out.println(prefix + "," + entry.getKey() + "," + entry.getValue());
+        }
+    }
+
 }

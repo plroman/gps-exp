@@ -37,11 +37,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private static int fanout;
     private static int numberVariables;
 
-    // Variables for the algorithm
+    // Variables for the algorithm and statistics
     private boolean init;
     private long messagesSentAsSourceCounter;
     private long messagesSentCounter;
     private Map<Long, IncrementableCounter> receivedMessages;
+    private Collection<Long> latenciesDeliveredMessages;
 
     // Peersim objects
     private int protocolId;
@@ -73,6 +74,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentAsSourceCounter = 0;
         this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
+        this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessageseEmpty();
         this.initialState = 0;
         this.messageStore = factoryMessageStoreEmpty();
 
@@ -92,6 +94,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
         this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
+        this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessages(dolly.latenciesDeliveredMessages);
         this.initialState = dolly.initialState;
         this.messageStore = factoryMessageStore(dolly.messageStore);
 
@@ -118,6 +121,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     private Map<Long, IncrementableCounter> factoryReceivedMessagesEmpty() {
         return factoryReceivedMessages(Collections.<Long, IncrementableCounter> emptyMap());
+    }
+
+    private Collection<Long> factoryLatenciesDeliveredMessages(Collection<Long> dolly) {
+        return new ArrayList<>(dolly);
+    }
+
+    private Collection<Long> factoryLatenciesDeliveredMessageseEmpty() {
+        return factoryLatenciesDeliveredMessages(Collections.<Long> emptyList());
     }
 
     private Collection<TupleRowMessageTable> factoryMessageStore(Collection<TupleRowMessageTable> dolly) {
@@ -258,6 +269,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         PairAppMessageIndex pair = (PairAppMessageIndex) msg.getContent();
         replicatedDatas.get(pair.getIndex()).onReceive(pair.getAppMessage());
 
+        // Store the latency of the delivered messages
+        latenciesDeliveredMessages.add(msg.getHop());
+
         // NOTE: comment to debug
         if (true) return;
 
@@ -332,6 +346,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public long getNumberOfDifferentMessagesReceived() {
         return receivedMessages.size();
+    }
+
+    public Collection<Long> getLatenciesDeliveredMessages() {
+        return latenciesDeliveredMessages;
     }
 
     public long getNumberOfMessagesSentAsSource() {

@@ -11,4 +11,10 @@ public class IncrementableCounter {
     public long getValue() {
         return counter;
     }
+
+    @Override
+    public String toString() {
+        return Long.toString(counter);
+    }
+
 }
