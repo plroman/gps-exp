@@ -48,6 +48,10 @@ public class NetworkMessage {
         return new NetworkMessage(this);
     }
 
+    /*
+     * Implementation of interfaces
+     */
+
     @Override
     public String toString() {
         String out = Global.format("(source: %d,\tsender: %d,"

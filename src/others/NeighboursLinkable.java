@@ -10,16 +10,29 @@ import peersim.core.Node;
 import peersim.core.Protocol;
 
 public class NeighboursLinkable implements Protocol, Linkable {
+    // Diversity goes in pair with (alpha, beta), it means there are some
+    // neighbours that are not part of the same class as the majority
+    public static final int TYPE_NONE = 0; // For temporary usage
+    public static final int TYPE_SIMPLE = 1;
+    public static final int TYPE_PRIMARY = 2;
+    public static final int TYPE_SECONDARY = 3;
+    public static final int TYPE_PRIMARY_WITH_DIVERSITY = 4;
+    public static final int TYPE_SECONDARY_WITH_DIVERSITY = 5;
+    public static final int TYPE_PRIMARY_SECONDARY = 6;
+
     private List<Node> neighbours;
+    private int type;
 
 
     public NeighboursLinkable(String prefix) {
         this.neighbours = factoryNeighboursEmpty();
+        this.type = NeighboursLinkable.TYPE_NONE;
     }
 
     // Constructor by copy
     public NeighboursLinkable(NeighboursLinkable dolly) {
         this.neighbours = factoryNeighbours(dolly.neighbours);
+        this.type = dolly.type;
     }
 
     // Redefine clone() to have proper collection cloning and no exception
@@ -67,11 +80,6 @@ public class NeighboursLinkable implements Protocol, Linkable {
         return neighbours.contains(neighbour);
     }
 
-    // Rename degree() -> getSize(), more natural in our case
-    public int getSize() {
-        return neighbours.size();
-    }
-
     @Override
     public int degree() {
         return getSize();
@@ -86,6 +94,23 @@ public class NeighboursLinkable implements Protocol, Linkable {
     public void pack() {
         System.err.println("Warning: " + this.getClass().getName() + ".pack()"
                 + " called. Why?.");
+    }
+
+    /*
+     * Getters & setters
+     */
+
+    // Rename degree() -> getSize(), more natural in our case
+    public int getSize() {
+        return neighbours.size();
+    }
+
+    public int getType() {
+        return type;
+    }
+
+    public void setType(int type) {
+        this.type = type;
     }
 
 }

@@ -46,6 +46,9 @@ public class SimpleRandomPeerSampler implements Control {
                 neighboursP.addNeighbor(Network.get(random));
             }
             checkNeigboursSize(neighboursP);
+
+            // Set the type of each neighbourhood
+            neighboursP.setType(NeighboursLinkable.TYPE_SIMPLE);
         }
 
         // Continue the simulation

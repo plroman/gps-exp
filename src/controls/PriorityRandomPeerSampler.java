@@ -114,6 +114,13 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
                 neighboursPS.addNeighbor(neighboursS.getNeighbor(j));
             }
             checkNeigboursSize(neighboursPS);
+
+            // Set the type of each neighbourhood
+            if (alpha == 0) neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY);
+            else            neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY_WITH_DIVERSITY);
+            if (beta == 0)  neighboursS.setType(NeighboursLinkable.TYPE_SECONDARY);
+            else            neighboursS.setType(NeighboursLinkable.TYPE_SECONDARY_WITH_DIVERSITY);
+            neighboursPS.setType(NeighboursLinkable.TYPE_PRIMARY_SECONDARY);
         }
     }
 
