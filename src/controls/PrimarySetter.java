@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import gossip.PriorityGossipAbstract;
+import gossip.GossipAbstract;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
@@ -40,14 +40,14 @@ public class PrimarySetter implements Control {
         // the remaining as secondary
         int ratioP = (int) Math.round(density * Network.size());
         for (int j = 0; j < ratioP; j++) {
-            PriorityGossipAbstract pga = (PriorityGossipAbstract)
+            GossipAbstract ga = (GossipAbstract)
                     Network.get(indexList.get(j)).getProtocol(protocolId);
-            pga.setPrimary(true);
+            ga.setClasse(GossipAbstract.CLASS_PRIMARY);
         }
         for (int j = ratioP; j < Network.size(); j++) {
-            PriorityGossipAbstract pga = (PriorityGossipAbstract)
+            GossipAbstract ga = (GossipAbstract)
                     Network.get(indexList.get(j)).getProtocol(protocolId);
-            pga.setPrimary(false);
+            ga.setClasse(GossipAbstract.CLASS_SECONDARY);
         }
 
         // Continue the simulation

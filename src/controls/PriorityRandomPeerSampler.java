@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import gossip.PriorityGossipAbstract;
+import gossip.GossipAbstract;
 import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -73,10 +73,9 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
     private void fillNodesCollections() {
         for (int i = 0; i < Network.size(); i++) {
             Node node = Network.get(i);
-            boolean isPrimary = ((PriorityGossipAbstract)
-                    node.getProtocol(protocolId)).isPrimary();
+            int classe = ((GossipAbstract) node.getProtocol(protocolId)).getClasse();
 
-            if (isPrimary) {
+            if (classe == GossipAbstract.CLASS_PRIMARY) {
                 primaryNodes.add(node);
             } else {
                 secondaryNodes.add(node);

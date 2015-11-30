@@ -7,6 +7,7 @@ public class SimpleGossip extends GossipAbstract {
 
     public SimpleGossip(String prefix) {
         super(prefix);
+        setClasse(GossipAbstract.CLASS_SIMPLE);
     }
 
     // Constructor by copy

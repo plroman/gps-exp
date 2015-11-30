@@ -9,9 +9,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     private static final String PAR_LINKABLE_ID_S = "linkableS";
     private static int linkableIdS;
 
-    // primary is set by the Control PrimarySetter
-    private boolean primary;
-
     private NeighboursLinkable neighboursS;
 
 
@@ -49,14 +46,6 @@ public abstract class PriorityGossipAbstract extends GossipAbstract {
     /*
      * Getters & setters
      */
-
-    public boolean isPrimary() {
-        return primary;
-    }
-
-    public void setPrimary(boolean primary) {
-        this.primary = primary;
-    }
 
     protected NeighboursLinkable getNeighboursS() {
         return neighboursS;

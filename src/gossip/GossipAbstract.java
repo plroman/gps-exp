@@ -27,6 +27,14 @@ import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
 
 public abstract class GossipAbstract implements CDProtocol, EDProtocol {
+    // Possible node class
+    private static final String classes[] =
+        {"CLASS_NONE", "CLASS_SIMPLE", "CLASS_PRIMARY", "CLASS_SECONDARY"};
+    public static final int CLASS_NONE = 0; // For temporary usage
+    public static final int CLASS_SIMPLE = 1;
+    public static final int CLASS_PRIMARY = 2;
+    public static final int CLASS_SECONDARY = 3;
+
     // Parameters from config file
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";
@@ -39,6 +47,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Variables for the algorithm and statistics
     private boolean init;
+    private int classe;
     private long messagesSentAsSourceCounter;
     private long messagesSentCounter;
     private Map<Long, IncrementableCounter> receivedMessages;
@@ -71,6 +80,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
         // Local variables
         this.init = true;
+        this.classe = GossipAbstract.CLASS_NONE;
         this.messagesSentAsSourceCounter = 0;
         this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
@@ -91,6 +101,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     protected GossipAbstract(GossipAbstract dolly) {
         // Local variables
         this.init = dolly.init;
+        this.classe = dolly.classe;
         this.messagesSentAsSourceCounter = dolly.messagesSentAsSourceCounter;
         this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
@@ -275,15 +286,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         // NOTE: comment to debug
         if (true) return;
 
-        String out = "\tRound: " + CommonState.getIntTime() +
-                "\t" + self.getID() + "\t<- " + msg;
-
-        if (this instanceof PriorityGossipAbstract) {
-            PriorityGossipAbstract pga = (PriorityGossipAbstract) this;
-            out += "\t" + ((pga.isPrimary())? "isPrimary":"isSecondary");
-        }
-
-        System.out.println(out);
+        System.out.println(
+                "\tRound: " + CommonState.getIntTime()
+                + "\t" + self.getID() + "\t<- " + msg
+                + " " + getClasseString(getClasse()));
     }
 
     // Add a message to the message store for database insertion
@@ -297,14 +303,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         boolean receiverPrimary = false;
 
         // Nodes in simple gossip are considered as primary
-        if (this instanceof SimpleGossip
-                || ((PriorityGossipAbstract) this).isPrimary()) {
+        if (getClasse() == GossipAbstract.CLASS_SIMPLE
+                || getClasse() == GossipAbstract.CLASS_PRIMARY) {
             senderPrimary = true;
         }
 
         GossipAbstract ga = (GossipAbstract) receiver.getProtocol(protocolId);
-        if (ga instanceof SimpleGossip
-                || ((PriorityGossipAbstract) ga).isPrimary()) {
+        if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
             receiverPrimary = true;
         }
 
@@ -330,6 +336,19 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     protected NeighboursLinkable getNeighboursP() {
         return neighboursP;
+    }
+
+    // Get the class name from it's integer value
+    public String getClasseString(int classe) {
+        return classes[classe];
+    }
+
+    public int getClasse() {
+        return classe;
+    }
+
+    public void setClasse(int classe) {
+        this.classe = classe;
     }
 
     public long getNumberOfMessagesReceived() {

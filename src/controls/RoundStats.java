@@ -6,7 +6,6 @@ import java.util.TreeMap;
 
 import applicationLayer.UCObject;
 import gossip.GossipAbstract;
-import gossip.PriorityGossipAbstract;
 import gossip.SimpleGossip;
 import others.DatabaseHandler;
 import others.Global;
@@ -80,8 +79,8 @@ public class RoundStats implements Control {
     // Compute and print the stats of the current round
     private void currentRoundStats() {
         // If it's simple gossip, nullify the weight of the secondary nodes
-        if ((GossipAbstract) Network.get(0).getProtocol(protocolId)
-                instanceof SimpleGossip) {
+        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
             density = 1;
         }
 
@@ -106,8 +105,8 @@ public class RoundStats implements Control {
             long recvDiff = ga.getNumberOfDifferentMessagesReceived();
 
             // Nodes in simple gossip are considered as primary
-            if (ga instanceof SimpleGossip
-                    || ((PriorityGossipAbstract) ga).isPrimary()) {
+            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                    || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 primary++;
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
@@ -163,8 +162,8 @@ public class RoundStats implements Control {
             // if (!anomaly && !onlyZeros) {
             if (!anomaly) {
                 // Nodes in simple gossip are considered as primary
-                if (ga instanceof SimpleGossip
-                        || ((PriorityGossipAbstract) ga).isPrimary()) {
+                if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                        || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                     consistentPrimary++;
                 } else {
                     consistentSecondary++;
@@ -290,8 +289,8 @@ public class RoundStats implements Control {
             Map<Long, IncrementableCounter> latencies;
 
             // Nodes in simple gossip are considered as primary
-            if (ga instanceof SimpleGossip
-                    || ((PriorityGossipAbstract) ga).isPrimary()) {
+            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                    || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 latencies = latenciesP;
             } else {
                 latencies = latenciesS;
@@ -317,7 +316,8 @@ public class RoundStats implements Control {
         // Print the latencies in a csv format
         System.out.println("********** LATENCIES");
         System.out.println("class,latency,counter,");
-        if (Network.get(0).getProtocol(protocolId) instanceof SimpleGossip) {
+        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
             printCountersMap(latenciesP, "simple");
         } else {
             printCountersMap(latenciesP, "primary");

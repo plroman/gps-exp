@@ -79,7 +79,7 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
         // and S nodes gossip once to S
         else {
             if (receivedCounter == numberDupsToSendToP) {
-                if (isPrimary()) {
+                if (getClasse() == GossipAbstract.CLASS_PRIMARY) {
                     gossip(msg, getNeighboursP());
                 } else {
                     if (msg.getTag() == NetworkMessage.TAG_TO_PRIMARY) {
@@ -89,7 +89,8 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
                     }
                 }
             }
-            if (receivedCounter == numberDupsToSendToS && isPrimary()) {
+            if (receivedCounter == numberDupsToSendToS
+                    && getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 gossip(msg, getNeighboursS());
             }
         }
