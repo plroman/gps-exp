@@ -10,6 +10,8 @@ public class IncrementableCounter {
         this.counter = counter;
     }
 
+    public IncrementableCounter(IncrementableCounter dolly) {
+        this.counter = dolly.counter;
     }
 
     /*

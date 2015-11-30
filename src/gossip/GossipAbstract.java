@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -52,6 +53,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private long messagesSentCounter;
     private Map<Long, IncrementableCounter> receivedMessages;
     private Collection<Long> latenciesDeliveredMessages;
+    private Map<String, IncrementableCounter> nbGossipsPerClass;
 
     // Temporary store messages before they are inserted in the database
     private Collection<TupleRowMessageTable> messageStore;
@@ -85,6 +87,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentCounter = 0;
         this.receivedMessages = factoryReceivedMessagesEmpty();
         this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessageseEmpty();
+        this.nbGossipsPerClass = factoryNbGossipsPerClassEmpty();
         this.initialState = 0;
         this.messageStore = factoryMessageStoreEmpty();
 
@@ -106,6 +109,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.messagesSentCounter = dolly.messagesSentCounter;
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
         this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessages(dolly.latenciesDeliveredMessages);
+        this.nbGossipsPerClass = factoryNbGossipsPerClass(dolly.nbGossipsPerClass);
         this.initialState = dolly.initialState;
         this.messageStore = factoryMessageStore(dolly.messageStore);
 
@@ -140,6 +144,27 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     private Collection<Long> factoryLatenciesDeliveredMessageseEmpty() {
         return factoryLatenciesDeliveredMessages(Collections.<Long> emptyList());
+    }
+
+    private Map<String, IncrementableCounter> factoryNbGossipsPerClass(Map<String, IncrementableCounter> dolly) {
+        // Here, the type matters
+        Map<String, IncrementableCounter> map = new HashMap<>();
+        for (Entry<String, IncrementableCounter> entry: dolly.entrySet()) {
+            map.put(new String(entry.getKey()),
+                    new IncrementableCounter(entry.getValue()));
+        }
+        return map;
+    }
+
+    // Not really empty, it needs to contains some <k, v> by default
+    private Map<String, IncrementableCounter> factoryNbGossipsPerClassEmpty() {
+        // Here, the type doesn't matter because the map will get copied anyway
+        Map<String, IncrementableCounter> map = new HashMap<>();
+        map.put("p2p", new IncrementableCounter(0));
+        map.put("p2s", new IncrementableCounter(0));
+        map.put("s2p", new IncrementableCounter(0));
+        map.put("s2s", new IncrementableCounter(0));
+        return factoryNbGossipsPerClass(map);
     }
 
     private Collection<TupleRowMessageTable> factoryMessageStore(Collection<TupleRowMessageTable> dolly) {
@@ -243,6 +268,18 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
             transport.send(self, receiver, msg, protocolId);
             // Store the message for database insertion
             storeMessage(msg, receiver);
+        }
+
+        // Update the map containing the number of gossip made from and to classes
+        Map<String, IncrementableCounter> map = nbGossipsPerClass;
+        int type = neighbours.getType();
+        if (getClasse() == GossipAbstract.CLASS_PRIMARY) {
+            if (type == NeighboursLinkable.TYPE_PRIMARY)   map.get("p2p").increment();
+            if (type == NeighboursLinkable.TYPE_SECONDARY) map.get("p2s").increment();
+        }
+        if (getClasse() == GossipAbstract.CLASS_SECONDARY) {
+            if (type == NeighboursLinkable.TYPE_PRIMARY)   map.get("s2p").increment();
+            if (type == NeighboursLinkable.TYPE_SECONDARY) map.get("s2s").increment();
         }
     }
 
@@ -357,6 +394,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     public Collection<Long> getLatenciesDeliveredMessages() {
         return latenciesDeliveredMessages;
+    }
+
+    public Map<String, IncrementableCounter> getNumberGossipsPerClass() {
+        return nbGossipsPerClass;
+    }
+
+    public void emptyNumberGossipsPerClass() {
+        nbGossipsPerClass = factoryNbGossipsPerClassEmpty();
     }
 
     public long getNumberOfMessagesSent() {

@@ -1,12 +1,13 @@
 package controls;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
 import applicationLayer.UCObject;
 import gossip.GossipAbstract;
-import gossip.SimpleGossip;
 import others.DatabaseHandler;
 import others.Global;
 import others.IncrementableCounter;
@@ -25,11 +26,16 @@ public class RoundStats implements Control {
     private static double density;
     private static int sources;
 
+    // Contains the accumulated csv to output at the end
+    private List<String> nbGossipsBetweenClassesCsv;
+
 
     public RoundStats(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
+
+        nbGossipsBetweenClassesCsv = new ArrayList<>();
     }
 
     /*
@@ -49,7 +55,7 @@ public class RoundStats implements Control {
                     + "recvAll,recvAllP,recvAllS,"
                     + "msgSent,msgSentP,msgSentS,"
                     + "msgRecv,msgRecvP,msgRecvS,"
-                    + "consist,consistP,consistS,"
+                    + "consist,consistP,consistS"
                     );
 
             // This control is executed before the protocol, so nothing is ever
@@ -60,10 +66,12 @@ public class RoundStats implements Control {
         // Any round
         currentRoundStats();
         insertMessagesDB();
+        storeCurrentRoundNbGossipsBetweenClasses();
 
         // Last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
             aggregateLatenciesPerClass();
+            printNbGossipsBetweenClassesCsv();
             // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
@@ -279,7 +287,7 @@ public class RoundStats implements Control {
 
     // Aggregate the latency of delivered messages per node class (Primary/Secondary)
     private void aggregateLatenciesPerClass() {
-        // (latency, number of nodes)
+        // <latency, number of nodes>
         Map<Long, IncrementableCounter> latenciesP = new TreeMap<>();
         Map<Long, IncrementableCounter> latenciesS = new TreeMap<>();
 
@@ -309,7 +317,7 @@ public class RoundStats implements Control {
 
         // Print the latencies in a csv format
         System.out.println("********** LATENCIES");
-        System.out.println("class,latency,counter,");
+        System.out.println("class,latency,counter");
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
                 .getClasse() == GossipAbstract.CLASS_SIMPLE) {
             printCountersMap(latenciesP, "simple");
@@ -326,4 +334,55 @@ public class RoundStats implements Control {
         }
     }
 
+    // Store for the current round the number of gossips made between classes
+    private void storeCurrentRoundNbGossipsBetweenClasses() {
+        // We need one map per direction (primary/secondary to primary/secondary)
+        Map<String, Map<Long, IncrementableCounter>> class2class = new TreeMap<>();
+
+        // <number of different messages sent at once, number of nodes>
+        class2class.put("p2p", new TreeMap<Long, IncrementableCounter>());
+        class2class.put("p2s", new TreeMap<Long, IncrementableCounter>());
+        class2class.put("s2p", new TreeMap<Long, IncrementableCounter>());
+        class2class.put("s2s", new TreeMap<Long, IncrementableCounter>());
+
+        for (int i = 0; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i).
+                    getProtocol(protocolId);
+
+            // <direction (p2p, p2s, s2s), number of gossips>
+            Map<String, IncrementableCounter> map = ga.getNumberGossipsPerClass();
+
+            // Transfer from the node to local maps
+            for (String direction: class2class.keySet()) {
+                IncrementableCounter.incrementMap(class2class.get(direction),
+                        map.get(direction).getValue());
+            }
+
+            // Empty the store of this node for next round
+            ga.emptyNumberGossipsPerClass();
+        }
+
+        // Append the current round to the csv string
+        for (String direction: class2class.keySet()) {
+            for (Long nbGossips: class2class.get(direction).keySet()) {
+                // Ignore when no gossip has been made
+                if (nbGossips == 0) {
+                    continue;
+                }
+
+                long nbNodes = class2class.get(direction).get(nbGossips).getValue();
+                nbGossipsBetweenClassesCsv.add(Global.format("%02d,%s,%d,%d",
+                        CommonState.getTime() - 1, direction, nbGossips, nbNodes));
+            }
+        }
+    }
+
+    // Print the number of different messages sent between classes in a csv format
+    private void printNbGossipsBetweenClassesCsv() {
+        System.out.println("********** NUMBER GOSSIPS BETWEEN CLASSES");
+        System.out.println("round,class2class,nbDiffMsg,nbNodes");
+        for (String row: nbGossipsBetweenClassesCsv) {
+            System.out.println(row);
+        }
+    }
 }
