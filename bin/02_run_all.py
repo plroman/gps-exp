@@ -59,7 +59,7 @@ def createCfgRun(cfgRoot, cfgRun, db):
 #######################
 # Specific to each run
 #######################
-control.db.dbUrl                    jdbc:sqlite:{}
+init.db.dbUrl                       jdbc:sqlite:{}
 """.format(db))
 
 # Run a command in a subprocess and redirect the output to the log files

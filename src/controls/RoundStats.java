@@ -21,9 +21,6 @@ public class RoundStats implements Control {
     private static double density;
     private static int sources;
 
-    // Database handler singleton
-    private DatabaseHandler db;
-
 
     public RoundStats(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
@@ -48,12 +45,9 @@ public class RoundStats implements Control {
     // Compute some round stats
     @Override
     public boolean execute() {
+        // This control is executed before the protocol, so nothing is ever
+        // seen by this control at round 0
         if (CommonState.getIntTime() == 0) {
-            // Wait for the database to be instantiated before getting it
-            db = DatabaseHandler.getInstance();
-
-            // This control is executed before the protocol, so nothing is ever
-            // seen by this control at round 0
             return false;
         }
 
@@ -63,7 +57,7 @@ public class RoundStats implements Control {
 
         // Close database connection on last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
-            db.closeConnection();
+            DatabaseHandler.closeConnection();
         }
 
         // Continue the simulation
@@ -231,7 +225,7 @@ public class RoundStats implements Control {
                 ));
 
         // Also insert it in the database
-        db.insertRound(
+        DatabaseHandler.insertRound(
                 CommonState.getTime() - 1,
 
                 primary + secondary,
@@ -267,7 +261,7 @@ public class RoundStats implements Control {
 
             // Insert every message
             for (TupleRowMessageTable row: ga.getMessageStore()) {
-                db.insertMessage(row);
+                DatabaseHandler.insertMessage(row);
             }
 
             // Empty temporary store

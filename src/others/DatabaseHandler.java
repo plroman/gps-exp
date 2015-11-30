@@ -18,24 +18,24 @@ public class DatabaseHandler implements Control {
     private static int maxBatchSize;
 
     // Ensure singleton
-    private static DatabaseHandler instance = null;
-    private Connection connection;
+    private static boolean instantiated = false;
+    private static Connection connection;
 
     // For messages insertions
-    private PreparedStatement messageStatement;
-    private PreparedStatement roundStatement;
-    private int messageBatchSize;
-    private int roundBatchSize;
+    private static PreparedStatement messageStatement;
+    private static PreparedStatement roundStatement;
+    private static int messageBatchSize;
+    private static int roundBatchSize;
 
 
     // Can't have a singleton, force it to be called only once
     // Peersim will allocate it as a Control, the others classes must
-    // access the instance through getInstance()
+    // access the instance through static references
     public DatabaseHandler(String prefix) {
-        // Save the instance reference on first call, error otherwise
+        // Declare the class as instantiated on first call, error on 2nd+ call
         synchronized (DatabaseHandler.class) {
-            if (instance == null) {
-                instance = this;
+            if (!instantiated) {
+                instantiated = true;
             } else {
                 String msg = "Calling " + this.getClass().getName()
                         + " constructor several times.";
@@ -60,18 +60,11 @@ public class DatabaseHandler implements Control {
         }
     }
 
-    // Get the singleton instance
-    public static DatabaseHandler getInstance() {
-        if (instance == null) {
-            synchronized (DatabaseHandler.class) {
-                if (instance == null) {
-                    String msg = "Calling DatabaseHandler.getInstance() before"
-                            + " allocating the instance.";
-                    throw new RuntimeException(msg);
-                }
-            }
+    // To know if the database is in usage or not
+    public static boolean isInstantiated() {
+        synchronized (DatabaseHandler.class) {
+            return instantiated;
         }
-        return instance;
     }
 
     /*
@@ -90,7 +83,12 @@ public class DatabaseHandler implements Control {
      */
 
     // Create the database tables and the statements to prepare for insertions
-    public void createTablesAndStatements() {
+    public static void createTablesAndStatements() {
+        // Avoid errors if the database is not used
+        if (!instantiated) {
+            return;
+        }
+
         try {
             Statement table = connection.createStatement();
 
@@ -149,7 +147,7 @@ public class DatabaseHandler implements Control {
     }
 
     // Inserts the data of one simulation round
-    public void insertRound(
+    public static void insertRound(
             long round,
             long nodes, long nodesP, long nodesS,
             double recvOne, double recvOneP, double recvOneS,
@@ -158,6 +156,11 @@ public class DatabaseHandler implements Control {
             long msgRecv, long msgRecvP, long msgRecvS,
             double consist, double consistP, double consistS
             ) {
+        // Avoid errors if the database is not used
+        if (!instantiated) {
+            return;
+        }
+
         try {
             int index = 1;
 
@@ -196,7 +199,12 @@ public class DatabaseHandler implements Control {
     }
 
     // Inserts the data of one message
-    public void insertMessage(TupleRowMessageTable row) {
+    public static void insertMessage(TupleRowMessageTable row) {
+        // Avoid errors if the database is not used
+        if (!instantiated) {
+            return;
+        }
+
         try {
             int index = 1;
 
@@ -224,7 +232,12 @@ public class DatabaseHandler implements Control {
     }
 
     // Commits the last modifications and close the connection to the database
-    public void closeConnection() {
+    public static void closeConnection() {
+        // Avoid errors if the database is not used
+        if (!instantiated) {
+            return;
+        }
+
         if (connection != null) {
             try {
                 // Commit the remaining inserts

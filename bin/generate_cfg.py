@@ -239,7 +239,7 @@ HOP_THRESHOLD_2  {}
 #######################################
 # Common to simple and priority gossip
 #######################################
-include.control                     {0} db stats
+include.control                     {0} stats
 
 simulation.endtime                  END_TIME
 network.size                        NETWORK_SIZE
@@ -253,10 +253,9 @@ init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
 
-control.db                          DatabaseHandler
-control.db.step                     1000 * STEP
-control.db.batchSize                DB_BATCH_SIZE
-# control.db.dbUrl                  seeEndOfFile
+init.db                             DatabaseHandler
+init.db.batchSize                   DB_BATCH_SIZE
+# init.db.dbUrl                     seeEndOfFile
 
 control.stats                       RoundStats
 control.stats.step                  STEP

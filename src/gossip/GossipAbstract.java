@@ -13,6 +13,7 @@ import java.util.Queue;
 import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
 import applicationLayer.UCObject;
+import others.DatabaseHandler;
 import others.IncrementableCounter;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
@@ -273,6 +274,11 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
     // Add a message to the message store for database insertion
     private void storeMessage(NetworkMessage msg, Node receiver) {
+        // Don't need to store the message if the database isn't used
+        if (!DatabaseHandler.isInstantiated()) {
+            return;
+        }
+
         boolean senderPrimary = false;
         boolean receiverPrimary = false;
 
