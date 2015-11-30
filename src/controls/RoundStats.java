@@ -302,14 +302,8 @@ public class RoundStats implements Control {
                     continue;
                 }
 
-                IncrementableCounter counter;
-                if (latencies.containsKey(latency)) {
-                    counter = latencies.get(latency);
-                    counter.increment();
-                } else {
-                    counter = new IncrementableCounter();
-                    latencies.put(latency, counter);
-                }
+                // Increment the counter for this latency
+                IncrementableCounter.incrementMap(latencies, latency);
             }
         }
 

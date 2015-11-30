@@ -260,15 +260,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     protected long updateReceivedMessages(NetworkMessage msg) {
         long hash = Objects.hash(msg.getSource(), msg.getMessageId());
 
-        IncrementableCounter counter;
-        if (receivedMessages.containsKey(hash)) {
-            counter = receivedMessages.get(hash);
-            counter.increment();
-        } else {
-            counter = new IncrementableCounter();
-            receivedMessages.put(hash, counter);
-        }
-        return counter.getValue();
+        return IncrementableCounter.incrementMap(receivedMessages, hash);
     }
 
     // Deliver the message to the application (or print to debug)
