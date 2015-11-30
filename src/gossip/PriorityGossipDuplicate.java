@@ -54,13 +54,13 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
             return;
         }
 
+        // The message is relevant, the node copies it for further dissemination
+        msg = copyMessage(msg);
+
         // Deliver on first receipt
         if (receivedCounter == 1) {
             deliver(msg);
         }
-
-        // The message is relevant, the node copies it and disseminates it
-        msg = copyMessage(msg);
 
         // Tags are not used, we use the simple algo
         if (msg.getTag() == NetworkMessage.TAG_NONE) {

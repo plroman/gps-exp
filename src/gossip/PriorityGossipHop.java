@@ -61,12 +61,13 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
             return;
         }
 
+        // The message is relevant, the node copies it for further dissemination
+        msg = copyMessage(msg);
+
         // Deliver on first receipt
         deliver(msg);
 
-        // The message is relevant, the node copies it and disseminates it
-        msg = copyMessage(msg);
-
+        // Dissemination
         if (msg.getHop() < hopThreshold1) {
             // Send to primary if new message
             gossip(msg, getNeighboursP());
