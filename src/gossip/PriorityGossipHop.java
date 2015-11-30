@@ -11,8 +11,8 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
     private static final String PAR_HOP_THRESHOLD_1 = "hopThreshold1";
     private static final String PAR_HOP_THRESHOLD_2 = "hopThreshold2";
     private static int linkableIdPS;
-    private static int hopThreshold1;
-    private static int hopThreshold2;
+    private static long hopThreshold1;
+    private static long hopThreshold2;
 
     // Peersim objects
     private NeighboursLinkable neighboursPS;
@@ -22,8 +22,8 @@ public class PriorityGossipHop extends PriorityGossipAbstract {
         super(prefix);
 
         // Static variables
-        hopThreshold1 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_1);
-        hopThreshold2 = Configuration.getInt(prefix + "." + PAR_HOP_THRESHOLD_2);
+        hopThreshold1 = Configuration.getLong(prefix + "." + PAR_HOP_THRESHOLD_1);
+        hopThreshold2 = Configuration.getLong(prefix + "." + PAR_HOP_THRESHOLD_2);
         linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
 
         // These variables will be set later

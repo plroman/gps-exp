@@ -18,7 +18,7 @@ public class NetworkMessage {
     private long messageId;
     private Object content;
     private int tag;
-    private int hop;
+    private long hop;
 
 
     public NetworkMessage(Node src, Object content, int tag) {
@@ -102,7 +102,7 @@ public class NetworkMessage {
         this.messageId = messageId;
     }
 
-    public int getHop() {
+    public long getHop() {
         return hop;
     }
 

@@ -9,13 +9,13 @@ public class TupleRowMessageTable {
     private final boolean senderPrimary;
     private final boolean receiverPrimary;
     private final long roundSent;
-    private final int hop;
+    private final long hop;
 
 
     public TupleRowMessageTable(long source, long messageId,
             long from, long to,
             boolean fromPrimary, boolean toPrimary,
-            long roundSent, int hop) {
+            long roundSent, long hop) {
         this.source = source;
         this.messageId = messageId;
         this.sender = from;
@@ -58,7 +58,7 @@ public class TupleRowMessageTable {
         return roundSent;
     }
 
-    public int getHop() {
+    public long getHop() {
         return hop;
     }
 
