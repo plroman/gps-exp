@@ -44,9 +44,15 @@ def initArgParser():
         type    = int, metavar = "INT",
         default = 1,
         )
+    parser.add_argument(
+        "--database",
+        help    = "each run will produce a database containing the outputs",
+        action  = "store_true",
+        default = False,
+        )
     return parser.parse_args()
 
-# Copy the root cfg to one specific for a run, and append specific info in it
+# Copy the root cfg to one specific for a run, and append database info in it
 def createCfgRun(cfgRoot, cfgRun, db):
     # Remove the directory from the database name
     db = os.path.basename(db)
@@ -56,9 +62,6 @@ def createCfgRun(cfgRoot, cfgRun, db):
         writer.write(open(cfgRoot, "r").read())
         # Append database name
         writer.write("""
-#######################
-# Specific to each run
-#######################
 init.db.dbUrl                       jdbc:sqlite:{}
 """.format(db))
 
@@ -124,9 +127,16 @@ for cfg in args.cfgs:
         # Filename taken from the cfg file + run number
         logOut = re.sub('.cfg$', '.out.{:03}'.format(i), cfg)
         logErr = re.sub('.cfg$', '.err.{:03}'.format(i), cfg)
-        cfgRun = re.sub('.cfg$', '.in.{:03}'.format(i), cfg)
-        db     = re.sub('.cfg$', '.db.{:03}'.format(i), cfg)
-        createCfgRun(cfg, cfgRun, db)
+
+        # If the simulations produce databases, then we need to create
+        # a cfg file per run
+        if args.database:
+            cfgRun = re.sub('.cfg$', '.in.{:03}'.format(i), cfg)
+            db     = re.sub('.cfg$', '.db.{:03}'.format(i), cfg)
+            createCfgRun(cfg, cfgRun, db)
+        else:
+            cfgRun = cfg
+
         poule.apply_async(runPeersim, args = (cfgRun, logOut, logErr), callback = callback)
 
 # Close the pool and wait for it to finish

@@ -28,6 +28,12 @@ def initArgParser():
         + "(1 <= length <= {})".format(simulationIdMaxLength)
         )
     parser.add_argument(
+        "--database",
+        help    = "each run will produce a database containing the outputs",
+        action  = "store_true",
+        default = False,
+        )
+    parser.add_argument(
         "--nodes",
         help = "number of nodes in the network",
         type = int, metavar = "INT",
@@ -253,10 +259,6 @@ init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
 
-init.db                             DatabaseHandler
-init.db.batchSize                   DB_BATCH_SIZE
-# init.db.dbUrl                     seeEndOfFile
-
 control.stats                       RoundStats
 control.stats.step                  STEP
 control.stats.protocol              {1}
@@ -341,5 +343,17 @@ protocol.pgossiphop.hopThreshold1   HOP_THRESHOLD_1
 protocol.pgossiphop.hopThreshold2   HOP_THRESHOLD_2
 protocol.pgossiphop.variables       VARIABLES
 """)
+
+    # Add the chunck specific to the database (if asked in the options)
+    if args.database:
+        writer.write("""
+###########
+# Database
+###########
+init.db                             DatabaseHandler
+init.db.batchSize                   DB_BATCH_SIZE
+# init.db.dbUrl                     generatedByRunAllScript
+""")
+        print("/!\\ Remember to add --database when calling 02_run_all.py")
 
 print("Generated config file: {}".format(pathConfig))
