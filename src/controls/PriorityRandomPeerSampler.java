@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Set;
 
 import gossip.GossipAbstract;
-import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Network;
 import peersim.core.Node;
+import utils.NeighboursLinkable;
 
 public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
     // Parameters from config file

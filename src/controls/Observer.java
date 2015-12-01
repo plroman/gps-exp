@@ -8,13 +8,13 @@ import java.util.TreeMap;
 
 import applicationLayer.UCObject;
 import gossip.GossipAbstract;
-import others.Global;
-import others.IncrementableCounter;
-import others.TupleRowMessageTable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
+import utils.Global;
+import utils.IncrementableCounter;
+import utils.TupleRowMessageTable;
 
 public class Observer implements Control {
     // Parameters from config file

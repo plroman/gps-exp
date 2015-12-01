@@ -6,9 +6,9 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import others.TupleRowMessageTable;
 import peersim.config.Configuration;
 import peersim.core.Control;
+import utils.TupleRowMessageTable;
 
 // This class implements Control so that it can read the configuration file
 public class DatabaseHandler implements Control {

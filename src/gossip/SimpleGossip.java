@@ -1,7 +1,7 @@
 package gossip;
 
-import others.NetworkMessage;
 import peersim.core.Node;
+import utils.NetworkMessage;
 
 public class SimpleGossip extends GossipAbstract {
 

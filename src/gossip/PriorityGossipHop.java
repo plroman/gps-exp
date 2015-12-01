@@ -1,9 +1,9 @@
 package gossip;
 
-import others.NeighboursLinkable;
-import others.NetworkMessage;
 import peersim.config.Configuration;
 import peersim.core.Node;
+import utils.NeighboursLinkable;
+import utils.NetworkMessage;
 
 public class PriorityGossipHop extends PriorityGossipAbstract {
     // Parameters from config file

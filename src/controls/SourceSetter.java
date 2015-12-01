@@ -7,11 +7,11 @@ import java.util.PriorityQueue;
 
 import applicationLayer.Update;
 import gossip.GossipAbstract;
-import others.TupleUpdate;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
+import utils.TupleUpdate;
 
 public class SourceSetter implements Control {
     // Parameters from config file

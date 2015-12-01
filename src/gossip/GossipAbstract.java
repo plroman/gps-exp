@@ -15,17 +15,17 @@ import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
 import applicationLayer.UCObject;
 import controls.DatabaseHandler;
-import others.IncrementableCounter;
-import others.NeighboursLinkable;
-import others.NetworkMessage;
-import others.TupleRowMessageTable;
-import others.TupleUpdate;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Node;
 import peersim.edsim.EDProtocol;
 import peersim.transport.Transport;
+import utils.IncrementableCounter;
+import utils.NeighboursLinkable;
+import utils.NetworkMessage;
+import utils.TupleRowMessageTable;
+import utils.TupleUpdate;
 
 public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Possible node class

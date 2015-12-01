@@ -1,4 +1,4 @@
-package others;
+package utils;
 
 // Used by gossip abstract to temporarily store messages before database insert
 public class TupleRowMessageTable {

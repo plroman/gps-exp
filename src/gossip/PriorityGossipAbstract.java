@@ -1,8 +1,8 @@
 package gossip;
 
-import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.Node;
+import utils.NeighboursLinkable;
 
 public abstract class PriorityGossipAbstract extends GossipAbstract {
     // Parameters from config file

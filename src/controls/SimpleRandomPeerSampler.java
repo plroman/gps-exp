@@ -3,11 +3,11 @@ package controls;
 import java.util.HashSet;
 import java.util.Set;
 
-import others.NeighboursLinkable;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
+import utils.NeighboursLinkable;
 
 public class SimpleRandomPeerSampler implements Control {
     // Parameters from config file
