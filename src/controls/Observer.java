@@ -46,7 +46,7 @@ public class Observer implements Control {
         // First round
         if (CommonState.getIntTime() == 0) {
             // Print the rounds csv header
-            System.out.println("********** ROUNDS");
+            System.out.println("========== ROUNDS");
             System.out.println("round,"
                     + "nodes,nodesP,nodesS,"
                     + "recvOne,recvOneP,recvOneS,"
@@ -314,8 +314,8 @@ public class Observer implements Control {
         }
 
         // Print the latencies in a csv format
-        System.out.println("********** LATENCIES");
-        System.out.println("class,latency,counter");
+        System.out.println("========== LATENCIES");
+        System.out.println("class,latency,nodes");
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
                 .getClasse() == GossipAbstract.CLASS_SIMPLE) {
             printCountersMap(latenciesP, "simple");
@@ -375,10 +375,10 @@ public class Observer implements Control {
         }
     }
 
-    // Print the number of different messages sent between classes in a csv format
+    // Print the number of gossips made between classes in a csv format
     private void printNbGossipsBetweenClassesCsv() {
-        System.out.println("********** NUMBER GOSSIPS BETWEEN CLASSES");
-        System.out.println("round,class2class,nbDiffMsg,nbNodes");
+        System.out.println("========== GOSSIPS BETWEEN CLASSES");
+        System.out.println("round,class2class,gossips,nodes");
         for (String row: nbGossipsBetweenClassesCsv) {
             System.out.println(row);
         }
