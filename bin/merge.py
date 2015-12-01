@@ -48,34 +48,20 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
     # mean, std: for errorbars (assuming gaussian distribution)
     # minimum, 1st/2nd/3rd quarter, maximum: for box and whiskerbars
     for column, name in columsNames:
-        mean = dfGrouped.aggregate(meanEmpty).loc[:, column]
-        mean.name = name + " mean"
-        df = df.join(mean)
-
-        std = dfGrouped.aggregate(stdEmpty).loc[:, column]
-        std.name = name + " std"
-        df = df.join(std)
-
-        mini = dfGrouped.aggregate(minEmpty).loc[:, column]
-        mini.name = name + " min"
-        df = df.join(mini)
-
-        q1 = dfGrouped.aggregate(firstQuarterEmpty).loc[:, column]
-        q1.name = name + " q1"
-        df = df.join(q1)
-
-        median = dfGrouped.aggregate(medianEmpty).loc[:, column]
-        median.name = name + " median"
-        df = df.join(median)
-
-        q3 = dfGrouped.aggregate(thirdQuarterEmpty).loc[:, column]
-        q3.name = name + " q3"
-        df = df.join(q3)
-
-        maxi = dfGrouped.aggregate(maxEmpty).loc[:, column]
-        maxi.name = name + " max"
-        df = df.join(maxi)
+        df = joinAggColumn(df, dfGrouped, column, name, meanEmpty,         " mean")
+        df = joinAggColumn(df, dfGrouped, column, name, stdEmpty,          " std")
+        df = joinAggColumn(df, dfGrouped, column, name, minEmpty,          " min")
+        df = joinAggColumn(df, dfGrouped, column, name, firstQuarterEmpty, " q1")
+        df = joinAggColumn(df, dfGrouped, column, name, medianEmpty,       " median")
+        df = joinAggColumn(df, dfGrouped, column, name, thirdQuarterEmpty, " q3")
+        df = joinAggColumn(df, dfGrouped, column, name, maxEmpty,          " max")
     return df
+
+# Aggregate the column with the function and join it to the dataframe
+def joinAggColumn(df, dfGrouped, column, name, function, suffix):
+    agg = dfGrouped.aggregate(function).loc[:, column]
+    agg.name = name + suffix
+    return df.join(agg)
 
 def meanEmpty(a):
     return functionAcceptingEmpty(a, np.mean)
