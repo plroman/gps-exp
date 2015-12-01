@@ -8,7 +8,6 @@ import java.util.TreeMap;
 
 import applicationLayer.UCObject;
 import gossip.GossipAbstract;
-import others.DatabaseHandler;
 import others.Global;
 import others.IncrementableCounter;
 import others.TupleRowMessageTable;

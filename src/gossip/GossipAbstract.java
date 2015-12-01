@@ -14,7 +14,7 @@ import java.util.Queue;
 import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCInfinity;
 import applicationLayer.UCObject;
-import others.DatabaseHandler;
+import controls.DatabaseHandler;
 import others.IncrementableCounter;
 import others.NeighboursLinkable;
 import others.NetworkMessage;
