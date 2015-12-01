@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
-# Merge several .out csv files into one averaged csv file and create a csv
-# for each plot
+# Merge several simulation outputs and create a csv for each plot
 
 import argparse
+import io
 import os
 import re
 
@@ -10,83 +10,76 @@ import numpy as np
 import pandas as pd
 
 
-# Index list for the latency dataframe
-INDEX_LIST = ["10% nodes", "50% nodes", "99% nodes"]
+# List of operations to perform on each distribution
+OPERATIONS = [
+    ('mean', np.mean),
+    ('std', np.std),
+    ('min', min),
+    ('q1', lambda x: np.percentile(x, 25)),
+    ('q2', lambda x: np.percentile(x, 50)),
+    ('q3', lambda x: np.percentile(x, 75)),
+    ('max', max)]
 
 
 # Read the arguments from the command line, use default value if none given
 def initArgParser():
-    description = ("Merge several .out csv files into one averaged csv file"
-        " and create a csv for each plot")
-    parser = argparse.ArgumentParser(description = description)
+    parser = argparse.ArgumentParser(
+        description = 'Merge several simulation outputs and create a csv for each plot')
     parser.add_argument(
-        "outs",
-        metavar = ".out file",
-        help    = "list of .out csv files to merge (ex: simulationId.out.*)",
-        nargs   = "+",
+        'outs',
+        metavar = '.out file',
+        help    = 'list of .out csv files to merge (ex: simulationId.out.*)',
+        nargs   = '+',
         )
     return parser.parse_args()
 
-# Return a dataframe with the latencies for one column of the csv
-def dataFrameWithLowestRounds(df, column):
-    out = []
-    checkEmptyDataFrame(out, df[df[column] >= 10])
-    checkEmptyDataFrame(out, df[df[column] >= 50])
-    checkEmptyDataFrame(out, df[df[column] >= 99])
-    return pd.DataFrame(out, index = INDEX_LIST, columns = [column])
+# Split a .out file into three dataframes, one for each contained csv
+def splitCsvIntoDataframes(filename):
+    # One buffer per contained csv
+    bufferRounds    = io.StringIO('')
+    bufferLatencies = io.StringIO('')
+    bufferGossips   = io.StringIO('')
 
-# Append empty string if the dataframe if empty
-def checkEmptyDataFrame(out, df):
-    if df.empty:
-        out.append("")
-    else:
-        out.append(df.head(1).index[0])
+    buffer = None
+    with open(filename) as file:
+        for line in file:
+            # Skip every matched lines, and direct towards the right buffer
+            if re.match('^$', line):
+                continue
+            if re.match('^========== ROUNDS', line):
+                buffer = bufferRounds
+                continue
+            if re.match('^========== LATENCIES', line):
+                buffer = bufferLatencies
+                continue
+            if re.match('^========== GOSSIPS', line):
+                buffer = bufferGossips
+                continue
+            # Append the line to the correct buffer
+            print(line, file = buffer, end = '')
 
-# Fill a dataframe needed for a plot
+    # Repositionate the cursor of each buffer
+    bufferRounds.seek(0)
+    bufferLatencies.seek(0)
+    bufferGossips.seek(0)
+
+    # Return one dataframe per contained csv
+    return (pd.read_csv(bufferRounds),
+        pd.read_csv(bufferLatencies),
+        pd.read_csv(bufferGossips))
+
+# Fill a dataframe needed for a plot from the given column names
 def fillPlotDataframe(df, dfGrouped, columsNames):
     # Dataframe contains: mean, std, min, 1st guarter, median, 3rd quarter, max
     # mean, std: for errorbars (assuming gaussian distribution)
     # minimum, 1st/2nd/3rd quarter, maximum: for box and whiskerbars
     for column, name in columsNames:
-        df = joinAggColumn(df, dfGrouped, column, name, meanEmpty,         " mean")
-        df = joinAggColumn(df, dfGrouped, column, name, stdEmpty,          " std")
-        df = joinAggColumn(df, dfGrouped, column, name, minEmpty,          " min")
-        df = joinAggColumn(df, dfGrouped, column, name, firstQuarterEmpty, " q1")
-        df = joinAggColumn(df, dfGrouped, column, name, medianEmpty,       " median")
-        df = joinAggColumn(df, dfGrouped, column, name, thirdQuarterEmpty, " q3")
-        df = joinAggColumn(df, dfGrouped, column, name, maxEmpty,          " max")
+        # Add one column to the dataframe for each operation (mean, std, ...)
+        for suffix, function in OPERATIONS:
+            agg = dfGrouped.aggregate(function).loc[:, column]
+            agg.name = name + ' ' + suffix
+            df = df.join(agg)
     return df
-
-# Aggregate the column with the function and join it to the dataframe
-def joinAggColumn(df, dfGrouped, column, name, function, suffix):
-    agg = dfGrouped.aggregate(function).loc[:, column]
-    agg.name = name + suffix
-    return df.join(agg)
-
-def meanEmpty(a):
-    return functionAcceptingEmpty(a, np.mean)
-def stdEmpty(a):
-    return functionAcceptingEmpty(a, np.std)
-def minEmpty(a):
-    return functionAcceptingEmpty(a, min)
-def firstQuarterEmpty(a):
-    return functionAcceptingEmpty(a, np.percentile, 25)
-def medianEmpty(a):
-    return functionAcceptingEmpty(a, np.percentile, 50)
-def thirdQuarterEmpty(a):
-    return functionAcceptingEmpty(a, np.percentile, 75)
-def maxEmpty(a):
-    return functionAcceptingEmpty(a, max)
-
-# Apply the function to the array and tolerates empty values
-def functionAcceptingEmpty(a, function, percent = None):
-    for v in a:
-        if v == "":
-            return ""
-    if percent == None:
-        return function(a)
-    else:
-        return function(a, percent)
 
 
 # Read the arguments from the command line
@@ -95,61 +88,156 @@ args = initArgParser()
 # Check if all the given files exist and have the good name format (*.out.*)
 for out in args.outs:
     if not os.path.isfile(out):
-        raise Exception("File doesn't exist: " + out)
+        raise Exception('File doesn\'t exist: ' + out)
     if not re.match('^.*\.out\.[0-9]+$', out):
-        raise Exception("File doesn't contain \'.out.\' in its name: " + out)
+        raise Exception('File doesn\'t contain \'.out.\' in its name: ' + out)
 
-# Compute the output filenames from the first input file
-mergedFileName        = re.sub('\.out\.[0-9]+', '.merged.csv', args.outs[0])
-disseminationFileName = re.sub('\.merged\.csv', '.dissemination.csv', mergedFileName)
-latenciesFileName     = re.sub('\.merged\.csv', '.latencies.csv', mergedFileName)
-consistenciesFileName = re.sub('\.merged\.csv', '.consistencies.csv', mergedFileName)
+# Compute the output filename from the first input file
+gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.outs[0])
 
-# Load all the input files into one big dataframe, and merge them to have one
-# merged dataframe containing the averaged rounds data
-dfListInput = [pd.read_csv(file) for file in args.outs]
-dfGrouped = pd.concat(dfListInput).groupby("round")
-dfMerged = dfGrouped.aggregate(np.mean)
+# Concatenate all the dataframes of each output file, one dataframe per csv type
+dfRoundsGrouped  = None
+dfLatenciesSum   = None
+dfGossipsGrouped = None
+for out in args.outs:
+    dfRounds, dfLatencies, dfGossips = splitCsvIntoDataframes(out)
+    dfRoundsGrouped  = pd.concat([dfRoundsGrouped, dfRounds])
+    dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
+    dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
+
+# Group/aggregate them
+dfRoundsGrouped = dfRoundsGrouped.groupby('round')
+dfLatenciesSum = dfLatenciesSum.groupby(['class', 'latency']).aggregate(np.sum)
+dfGossipsGrouped = dfGossipsGrouped.groupby(['round', 'class2class', 'gossips'])
 
 # Extract different columns if it's a simple or priority gossip
-isPrimaryGossip = (dfMerged.loc[0, "nodesS"] != 0)
-columsNames = [("recvAll", "Simple")]
+isPrimaryGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
+
+###
+### dissemination csv
+###
+# round, P+S mean, P+S std, ... P mean, P std, ..., S mean, S std
+# 0,
+# 1,
+# 2,
+
+# Column names for the dissemination dataframe
+columnNames = [('recvAll', 'simple')]
 if isPrimaryGossip:
-    columsNames = [("recvAll", "P+S"), ("recvAllP", "P"), ("recvAllS", "S")]
+    columnNames = [('recvAll', 'P+S'), ('recvAllP', 'primary'), ('recvAllS', 'secondary')]
 
 # Create the dataframe needed for the dissemination CDF plot
-dfDiss = pd.DataFrame(index = dfMerged.index)
-dfDiss = fillPlotDataframe(dfDiss, dfGrouped, columsNames)
+dfDisseemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
+dfDisseemination = fillPlotDataframe(dfDisseemination, dfRoundsGrouped, columnNames)
 
-# Fill the grouped latencies dataframe, get the latencies for each run
-dfListLat = []
-for df in dfListInput:
-    dfTmp = pd.DataFrame(index = INDEX_LIST)
-    for column, name in columsNames:
-        dfTmp = dfTmp.join(dataFrameWithLowestRounds(df, column))
-    dfListLat.append(dfTmp)
-dfLatGrouped = pd.concat(dfListLat).groupby(level = 0, sort = False)
+# Compute the output filename from the first input file and write the csv to it
+disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', args.outs[0])
+dfDisseemination.to_csv(disseminationFilename)
+print('Generated ' + disseminationFilename)
 
-# Create the dataframe needed for the latencies plot
-dfLat = pd.DataFrame(index = INDEX_LIST)
-dfLat = fillPlotDataframe(dfLat, dfLatGrouped, columsNames)
+###
+### consistencies csv
+###
+# round, P+S mean, P+S std, ... P mean, P std, ..., S mean, S std
+# 0,
+# 1,
+# 2,
 
-# Change the column names for the consistencies df
-columsNames = [("consist", "Simple")]
+# Column names for the consistencies df
+columnNames = [('consist', 'simple')]
 if isPrimaryGossip:
-    columsNames = [("consist", "P+S"), ("consistP", "P"), ("consistS", "S")]
+    columnNames = [('consist', 'P+S'), ('consistP', 'primary'), ('consistS', 'secondary')]
 
 # Create the dataframe needed for the consistencies CDF plot
-dfCons = pd.DataFrame(index = dfMerged.index)
-dfCons = fillPlotDataframe(dfCons, dfGrouped, columsNames)
+dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
+dfConsistencies = fillPlotDataframe(dfConsistencies, dfRoundsGrouped, columnNames)
 
-# Write the dataframes to the csv files
-dfMerged.to_csv(mergedFileName)
-dfDiss.to_csv(disseminationFileName)
-dfLat.to_csv(latenciesFileName)
-dfCons.to_csv(consistenciesFileName)
+# Compute the output filename from the first input file and write the csv to it
+consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', args.outs[0])
+dfConsistencies.to_csv(consistenciesFilename)
+print('Generated ' + consistenciesFilename)
 
-print('Generated ' + mergedFileName)
-print('Generated ' + disseminationFileName)
-print('Generated ' + latenciesFileName)
-print('Generated ' + consistenciesFileName)
+###
+### latencies csv
+###
+# class, mean, std, ...
+# P,
+# S,
+# P+S,
+
+# Initialise the latencies store
+latenciesPerClass = {}
+for classe in dfLatenciesSum.index.levels[0]:
+    latenciesPerClass[classe] = []
+# Fill the store
+for (classe, latency), row in dfLatenciesSum.iterrows():
+    # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
+    latenciesPerClass[classe].extend((latency,) * row.nodes)
+# Add the P+S counter if it's a priority gossip
+if isPrimaryGossip:
+    latenciesPerClass['P+S'] = latenciesPerClass['primary']
+    + latenciesPerClass['secondary']
+
+# Row names for the latencies dataframe
+latenciesIndex = ['simple']
+if isPrimaryGossip:
+    latenciesIndex = ['primary', 'secondary', 'P+S']
+
+# Create the dataframe needed for the latencies plot
+dfLatencies = pd.DataFrame(index = latenciesIndex)
+for column, function in OPERATIONS:
+    # Add one column to the dataframe for each operation (mean, std, ...)
+    dfTmp = pd.DataFrame(
+        {column: [function(latenciesPerClass[classe]) for classe in latenciesIndex]},
+        index = latenciesIndex)
+    dfLatencies = dfLatencies.join(dfTmp)
+
+# Compute the output filename from the first input file and write the csv to it
+latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', args.outs[0])
+dfLatencies.to_csv(latenciesFilename)
+print('Generated ' + latenciesFilename)
+
+###
+### gossips csv
+###
+# gossips, p2p mean, p2p std, [...], p2s mean, p2s std, [...], s2s[...]
+# 0,
+# 1,
+# 2,
+
+# There is no classes in simple gossip, so skip this csv
+if isPrimaryGossip:
+    # Aggregate the values in the grouped dataframe
+    dfGossips = pd.DataFrame(index = dfGossipsGrouped.first().index)
+    dfGossips = fillPlotDataframe(dfGossips, dfGossipsGrouped, [('nodes', '')])
+
+    dfGossipsPerRound = []
+    # For each round in the dataframe, create a distinct dataframe and append
+    # it to the list
+    for rounde in dfGossips.index.levels[0]:
+        dfGossipsOneRound = pd.DataFrame(index = dfGossips.index.levels[2])
+
+        # For each direction (p2p, p2s, s2p, s2s) in the dataframe
+        for direction in dfGossips.index.levels[1]:
+            dfTmp = dfGossips.loc[rounde, :].loc[direction, :]
+
+            # Add the direction to each column name and join it to the current
+            # round dataframe
+            newColumns = []
+            for oldColumn in dfTmp.columns:
+                newColumns.append(direction + oldColumn)
+            dfTmp.columns = newColumns
+            dfGossipsOneRound = dfGossipsOneRound.join(dfTmp)
+
+        # TODO: remove NaN values
+        # dfGossipsOneRound.fillna('')
+
+        # Append the current round dataframe to the list of all rounds dataframes
+        dfGossipsPerRound.append(dfGossipsOneRound)
+
+    # Compute the output filename from the first input file and write the csv to it
+    gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.outs[0])
+    for i, df in enumerate(dfGossipsPerRound):
+        filename = gossipsFilename.format(i)
+        df.to_csv(filename)
+    print('Generated ' + gossipsFilename)
