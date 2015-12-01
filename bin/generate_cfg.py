@@ -252,11 +252,11 @@ init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
 
-control.stats                       RoundStats
-control.stats.step                  STEP
-control.stats.protocol              {0}
-control.stats.density               DENSITY
-control.stats.sources               SOURCES
+control.obs                         Observer
+control.obs.step                    STEP
+control.obs.protocol                {0}
+control.obs.density                 DENSITY
+control.obs.sources                 SOURCES
 
 protocol.transport                  UniformRandomTransport
 protocol.transport.mindelay         LATENCY_MIN

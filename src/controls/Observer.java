@@ -17,7 +17,7 @@ import peersim.core.CommonState;
 import peersim.core.Control;
 import peersim.core.Network;
 
-public class RoundStats implements Control {
+public class Observer implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
@@ -30,7 +30,7 @@ public class RoundStats implements Control {
     private List<String> nbGossipsBetweenClassesCsv;
 
 
-    public RoundStats(String prefix) {
+    public Observer(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
@@ -42,12 +42,11 @@ public class RoundStats implements Control {
      * Implementation of interfaces
      */
 
-    // Compute some round stats
     @Override
     public boolean execute() {
         // First round
         if (CommonState.getIntTime() == 0) {
-            // Print the csv header
+            // Print the rounds csv header
             System.out.println("********** ROUNDS");
             System.out.println("round,"
                     + "nodes,nodesP,nodesS,"
