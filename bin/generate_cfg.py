@@ -161,17 +161,12 @@ def initArgParser():
 args = initArgParser()
 
 # Verify the protocol value and rename it to fill the peersim cfg file
-# Specify the rps that goes with it (simple or priority)
-rps = None
 if args.protocol in ["s", "simple"]:
     args.protocol = "sgossip"
-    rps = "srps"
 elif args.protocol in ["d", "dup", "duplicate"]:
     args.protocol = "pgossipdup"
-    rps = "prps"
 elif args.protocol in ["h", "hop"]:
     args.protocol = "pgossiphop"
-    rps = "prps"
 else:
     raise argparse.ArgumentTypeError("The given protocol has an unexpected "
         + "value: " + args.protocol)
@@ -245,23 +240,21 @@ HOP_THRESHOLD_2  {}
 #######################################
 # Common to simple and priority gossip
 #######################################
-include.control                     {0} stats
-
 simulation.endtime                  END_TIME
 network.size                        NETWORK_SIZE
 
 init.sch                            CDScheduler
-init.sch.protocol                   {1}
+init.sch.protocol                   {0}
 
 init.src                            SourceSetter
-init.src.protocol                   {1}
+init.src.protocol                   {0}
 init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
 
 control.stats                       RoundStats
 control.stats.step                  STEP
-control.stats.protocol              {1}
+control.stats.protocol              {0}
 control.stats.density               DENSITY
 control.stats.sources               SOURCES
 
@@ -272,7 +265,7 @@ protocol.transport.maxdelay         LATENCY_MAX
 protocol.neighboursP                NeighboursLinkable
 protocol.neighboursS                NeighboursLinkable
 protocol.neighboursPS               NeighboursLinkable
-""".format(rps, args.protocol))
+""".format(args.protocol))
 
     # Add the chunk specific to simple gossip
     if args.protocol == "sgossip":
