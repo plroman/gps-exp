@@ -319,7 +319,16 @@ $commonArgs = {
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
         :ylabel         => "Latency (rounds)",
-        :xrange         => "[0:4]",
+        # :xrange         => "[0:4]",
+        :yrange         => "[0:]",
+        :yFormat        => "%.0f",
+    },
+
+    "prefix" => {
+        :plotType       => "bars",
+        :inputExtension => ".prefix.csv",
+        :xlabel         => "Time (rounds)",
+        :ylabel         => "Longest prefix",
         :yrange         => "[0:]",
         :yFormat        => "%.0f",
     },
@@ -327,25 +336,25 @@ $commonArgs = {
 
 
 def plotAll()
-    ["dissemination", "consistencies", "latencies"].each { |type|
+    ["dissemination", "consistencies", "latencies", "prefix"].each { |plot|
         $isFilePriority["simple"] = ["Simple", false]
 
         [0.1, 0.01, 0.001].each { |density|
             suffixPrio = "#{density}d"
-            $isFilePriority["dup_#{suffixPrio}"] = ["#{suffixPrio} Dup", true]
-            $isFilePriority["hop_#{suffixPrio}"] = ["#{suffixPrio} Hop", true]
+            $isFilePriority["dup_#{suffixPrio}"] = ["#{suffixPrio}", true]
 
             producePlot({
-                :output => "#{type}_sd_#{suffixPrio}",
+                :output => "#{plot}_sd_#{suffixPrio}",
                 :files => ["simple", "dup_#{suffixPrio}"],
-                }.merge($commonArgs["#{type}"])
+                }.merge($commonArgs["#{plot}"])
                 )
 
-        #     producePlot({
-        #         :output => "#{type}_sh_#{suffixPrio}",
-        #         :files => ["simple", "hop_#{suffixPrio}"],
-        #         }.merge($commonArgs["#{type}"])
-        #         )
+            # $isFilePriority["hop_#{suffixPrio}"] = ["#{suffixPrio} Hop", true]
+            # producePlot({
+            #     :output => "#{plot}_sh_#{suffixPrio}",
+            #     :files => ["simple", "hop_#{suffixPrio}"],
+            #     }.merge($commonArgs["#{plot}"])
+            #     )
 
         }
     }
