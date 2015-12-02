@@ -116,15 +116,15 @@ isPrimaryGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
 ###
 ### dissemination csv
 ###
-# round, P+S mean, P+S std, ... P mean, P std, ..., S mean, S std
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
 # 0,
 # 1,
 # 2,
 
 # Column names for the dissemination dataframe
-columnNames = [('recvAll', 'simple')]
+columnNames = [('recvAll', 'Simple')]
 if isPrimaryGossip:
-    columnNames = [('recvAll', 'P+S'), ('recvAllP', 'primary'), ('recvAllS', 'secondary')]
+    columnNames = [('recvAllP', 'P'), ('recvAllS', 'S'), ('recvAll', 'P+S')]
 
 # Create the dataframe needed for the dissemination CDF plot
 dfDisseemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
@@ -138,15 +138,15 @@ print('Generated ' + disseminationFilename)
 ###
 ### consistencies csv
 ###
-# round, P+S mean, P+S std, ... P mean, P std, ..., S mean, S std
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
 # 0,
 # 1,
 # 2,
 
 # Column names for the consistencies df
-columnNames = [('consist', 'simple')]
+columnNames = [('consist', 'Simple')]
 if isPrimaryGossip:
-    columnNames = [('consist', 'P+S'), ('consistP', 'primary'), ('consistS', 'secondary')]
+    columnNames = [('consistP', 'P'), ('consistS', 'S'), ('consist', 'P+S')]
 
 # Create the dataframe needed for the consistencies CDF plot
 dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
@@ -161,9 +161,9 @@ print('Generated ' + consistenciesFilename)
 ### latencies csv
 ###
 # class, mean, std, ...
+# P+S,
 # P,
 # S,
-# P+S,
 
 # Initialise the latencies store
 latenciesPerClass = {}
@@ -175,13 +175,12 @@ for (classe, latency), row in dfLatenciesSum.iterrows():
     latenciesPerClass[classe].extend((latency,) * row.nodes)
 # Add the P+S counter if it's a priority gossip
 if isPrimaryGossip:
-    latenciesPerClass['P+S'] = latenciesPerClass['primary']
-    + latenciesPerClass['secondary']
+    latenciesPerClass['P+S'] = latenciesPerClass['P'] + latenciesPerClass['S']
 
 # Row names for the latencies dataframe
-latenciesIndex = ['simple']
+latenciesIndex = ['Simple']
 if isPrimaryGossip:
-    latenciesIndex = ['primary', 'secondary', 'P+S']
+    latenciesIndex = ['P', 'S', 'P+S']
 
 # Create the dataframe needed for the latencies plot
 dfLatencies = pd.DataFrame(index = latenciesIndex)
@@ -200,7 +199,7 @@ print('Generated ' + latenciesFilename)
 ###
 ### gossips csv
 ###
-# gossips, p2p mean, p2p std, [...], p2s mean, p2s std, [...], s2s[...]
+# gossips, p2p mean, p2p std, ..., p2s mean, p2s std, ..., s2s mean, s2s std, ...
 # 0,
 # 1,
 # 2,

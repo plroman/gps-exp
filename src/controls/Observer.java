@@ -318,10 +318,10 @@ public class Observer implements Control {
         System.out.println("class,latency,nodes");
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
                 .getClasse() == GossipAbstract.CLASS_SIMPLE) {
-            printCountersMap(latenciesP, "simple");
+            printCountersMap(latenciesP, "Simple");
         } else {
-            printCountersMap(latenciesP, "primary");
-            printCountersMap(latenciesS, "secondary");
+            printCountersMap(latenciesP, "P");
+            printCountersMap(latenciesS, "S");
         }
     }
 
@@ -340,8 +340,9 @@ public class Observer implements Control {
         // <number of different messages sent at once, number of nodes>
         class2class.put("p2p", new TreeMap<Long, IncrementableCounter>());
         class2class.put("p2s", new TreeMap<Long, IncrementableCounter>());
-        class2class.put("s2p", new TreeMap<Long, IncrementableCounter>());
         class2class.put("s2s", new TreeMap<Long, IncrementableCounter>());
+        // NOTE: don't print gossips from secondaries to primaries (= only sources)
+        // class2class.put("s2p", new TreeMap<Long, IncrementableCounter>());
 
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
