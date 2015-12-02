@@ -161,9 +161,9 @@ print('Generated ' + consistenciesFilename)
 ### latencies csv
 ###
 # class, mean, std, ...
-# P+S,
 # P,
 # S,
+# P+S,
 
 # Initialise the latencies store
 latenciesPerClass = {}
@@ -173,9 +173,6 @@ for classe in dfLatenciesSum.index.levels[0]:
 for (classe, latency), row in dfLatenciesSum.iterrows():
     # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
     latenciesPerClass[classe].extend((latency,) * row.nodes)
-# Add the P+S counter if it's a priority gossip
-if isPrimaryGossip:
-    latenciesPerClass['P+S'] = latenciesPerClass['P'] + latenciesPerClass['S']
 
 # Row names for the latencies dataframe
 latenciesIndex = ['Simple']
@@ -227,9 +224,6 @@ if isPrimaryGossip:
                 newColumns.append(direction + oldColumn)
             dfTmp.columns = newColumns
             dfGossipsOneRound = dfGossipsOneRound.join(dfTmp)
-
-        # TODO: remove NaN values
-        # dfGossipsOneRound.fillna('')
 
         # Append the current round dataframe to the list of all rounds dataframes
         dfGossipsPerRound.append(dfGossipsOneRound)

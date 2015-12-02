@@ -309,6 +309,7 @@ public class Observer implements Control {
         // <latency, number of nodes>
         Map<Long, IncrementableCounter> latenciesP = new TreeMap<>();
         Map<Long, IncrementableCounter> latenciesS = new TreeMap<>();
+        Map<Long, IncrementableCounter> latenciesPS = new TreeMap<>();
 
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
@@ -331,6 +332,12 @@ public class Observer implements Control {
 
                 // Increment the counter for this latency
                 IncrementableCounter.incrementMap(latencies, latency);
+
+                // Also increment the counter for P+S
+                if(ga.getClasse() == GossipAbstract.CLASS_PRIMARY
+                        || ga.getClasse() == GossipAbstract.CLASS_SECONDARY) {
+                    IncrementableCounter.incrementMap(latenciesPS, latency);
+                }
             }
         }
 
@@ -343,6 +350,7 @@ public class Observer implements Control {
         } else {
             printCountersMap(latenciesP, "P");
             printCountersMap(latenciesS, "S");
+            printCountersMap(latenciesPS, "P+S");
         }
     }
 
