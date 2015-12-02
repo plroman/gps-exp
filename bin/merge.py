@@ -26,7 +26,7 @@ def initArgParser():
     parser = argparse.ArgumentParser(
         description = 'Merge several simulation outputs and create a csv for each plot')
     parser.add_argument(
-        'outs',
+        'inputs',
         metavar = '.out file',
         help    = 'list of .out csv files to merge (ex: simulationId.out.*)',
         nargs   = '+',
@@ -86,21 +86,21 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
 args = initArgParser()
 
 # Check if all the given files exist and have the good name format (*.out.*)
-for out in args.outs:
-    if not os.path.isfile(out):
-        raise Exception('File doesn\'t exist: ' + out)
-    if not re.match('^.*\.out\.[0-9]+$', out):
-        raise Exception('File doesn\'t contain \'.out.\' in its name: ' + out)
+for csv in args.inputs:
+    if not os.path.isfile(csv):
+        raise Exception('File doesn\'t exist: ' + csv)
+    if not re.match('^.*\.out\.[0-9]+$', csv):
+        raise Exception('File doesn\'t contain \'.out.\' in its name: ' + csv)
 
 # Compute the output filename from the first input file
-gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.outs[0])
+gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.inputs[0])
 
 # Concatenate all the dataframes of each output file, one dataframe per csv type
 dfRoundsGrouped  = None
 dfLatenciesSum   = None
 dfGossipsGrouped = None
-for out in args.outs:
-    dfRounds, dfLatencies, dfGossips = splitCsvIntoDataframes(out)
+for csv in args.inputs:
+    dfRounds, dfLatencies, dfGossips = splitCsvIntoDataframes(csv)
     dfRoundsGrouped  = pd.concat([dfRoundsGrouped, dfRounds])
     dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
     dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
@@ -131,7 +131,7 @@ dfDisseemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
 dfDisseemination = fillPlotDataframe(dfDisseemination, dfRoundsGrouped, columnNames)
 
 # Compute the output filename from the first input file and write the csv to it
-disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', args.outs[0])
+disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', args.inputs[0])
 dfDisseemination.to_csv(disseminationFilename)
 print('Generated ' + disseminationFilename)
 
@@ -153,7 +153,7 @@ dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
 dfConsistencies = fillPlotDataframe(dfConsistencies, dfRoundsGrouped, columnNames)
 
 # Compute the output filename from the first input file and write the csv to it
-consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', args.outs[0])
+consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', args.inputs[0])
 dfConsistencies.to_csv(consistenciesFilename)
 print('Generated ' + consistenciesFilename)
 
@@ -193,7 +193,7 @@ for column, function in OPERATIONS:
     dfLatencies = dfLatencies.join(dfTmp)
 
 # Compute the output filename from the first input file and write the csv to it
-latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', args.outs[0])
+latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', args.inputs[0])
 dfLatencies.to_csv(latenciesFilename)
 print('Generated ' + latenciesFilename)
 
@@ -236,7 +236,7 @@ if isPrimaryGossip:
         dfGossipsPerRound.append(dfGossipsOneRound)
 
     # Compute the output filename from the first input file and write the csv to it
-    gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.outs[0])
+    gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.inputs[0])
     for i, df in enumerate(dfGossipsPerRound):
         filename = gossipsFilename.format(i)
         df.to_csv(filename)
