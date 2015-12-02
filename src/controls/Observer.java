@@ -53,7 +53,8 @@ public class Observer implements Control {
                     + "recvAll,recvAllP,recvAllS,"
                     + "msgSent,msgSentP,msgSentS,"
                     + "msgRecv,msgRecvP,msgRecvS,"
-                    + "consist,consistP,consistS"
+                    + "consist,consistP,consistS,"
+                    + "prefix,prefixP,prefixS"
                     );
 
             // This control is executed before the protocol, so nothing is ever
@@ -85,8 +86,9 @@ public class Observer implements Control {
     // Compute and print the stats of the current round
     private void currentRoundStats() {
         // If it's simple gossip, nullify the weight of the secondary nodes
-        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
+        boolean isSimpleGossip = ((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_SIMPLE;
+        if (isSimpleGossip) {
             density = 1;
         }
 
@@ -143,8 +145,11 @@ public class Observer implements Control {
         }
 
         // Gather the consistency informations from the nodes
+        // Longest common prefix amongst all nodes in the same class
         long consistentPrimary = 0;
         long consistentSecondary = 0;
+        long longestPrefixPrimary = Long.MAX_VALUE;
+        long longestPrefixSecondary = Long.MAX_VALUE;
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
@@ -153,13 +158,17 @@ public class Observer implements Control {
             int lastValue = 1;
             boolean anomaly = false;
             boolean onlyZeros = true;
+            // Compute the prefix of each node, compare to the one of node's class
+            long prefixCurrentNode = 0;
             for (UCObject data: ga.getReplicatedDatas()) {
                 int currentValue = (int) data.query(null);
                 if (lastValue == 0 && currentValue != 0) {
                     anomaly = true;
+                    break;
                 }
                 if (currentValue != 0) {
                     onlyZeros = false;
+                    prefixCurrentNode++;
                 }
                 lastValue = currentValue;
             }
@@ -167,7 +176,7 @@ public class Observer implements Control {
             // TODO: when only zeros, consider it consistent?
             // if (!anomaly && !onlyZeros) {
             if (!anomaly) {
-                // Nodes in simple gossip are considered as primary
+                // Update consistency of each class
                 if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
                         || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                     consistentPrimary++;
@@ -175,6 +184,39 @@ public class Observer implements Control {
                     consistentSecondary++;
                 }
             }
+
+            // Some nodes won't receive messages, ignore when prefix = 0
+            if (prefixCurrentNode == 0) {
+                continue;
+            }
+
+            // Update prefix of each class
+            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                    || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
+                if (prefixCurrentNode < longestPrefixPrimary) {
+                    longestPrefixPrimary = prefixCurrentNode;
+                }
+            } else {
+                if (prefixCurrentNode < longestPrefixSecondary) {
+                    longestPrefixSecondary = prefixCurrentNode;
+                }
+            }
+        }
+
+        // If the prefix value is still the default one, then it means it hasn't
+        // been changed and thus it should be 0
+        if (longestPrefixPrimary == Long.MAX_VALUE) {
+            longestPrefixPrimary = 0;
+        }
+        if (longestPrefixSecondary == Long.MAX_VALUE) {
+            longestPrefixSecondary = 0;
+        }
+        // Compute the prefix for P+S differently for simple gossip
+        long longestPrefixPS;
+        if (isSimpleGossip) {
+            longestPrefixPS = longestPrefixPrimary;
+        } else {
+            longestPrefixPS = Math.min(longestPrefixPrimary, longestPrefixSecondary);
         }
 
         // Compute the consistency stats
@@ -207,7 +249,8 @@ public class Observer implements Control {
                 + "%f,%f,%f,"
                 + "%d,%d,%d,"
                 + "%d,%d,%d,"
-                + "%f,%f,%f",
+                + "%f,%f,%f,"
+                + "%d,%d,%d",
                 CommonState.getIntTime() - 1,
                 // -1 because executed before protocol (it's actually the stats
                 // of the previous round)
@@ -236,6 +279,9 @@ public class Observer implements Control {
                 percentagePrimaryConsistent,
                 percentageSecondaryConsistent,
 
+                longestPrefixPS,
+                longestPrefixPrimary,
+                longestPrefixSecondary
                 ));
 
         // NOTE: update code for database insertion
