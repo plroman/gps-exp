@@ -50,7 +50,7 @@ if [[ ! -d "${pathDir}" ]]; then
     error "The given directory needs to be an existing directory: ${pathDir}"
 fi
 
-# For every config file, merge the outputs and create the latency csv
+# For every config file, merge the outputs and create all the csv for the plots
 for cfg in "${pathDir}"/*.cfg; do
     simulationId=$(basename "${cfg}" .cfg)
     "${scriptMerge}" "${pathDir}/${simulationId}".out.*

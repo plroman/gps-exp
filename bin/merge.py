@@ -158,6 +158,28 @@ dfConsistencies.to_csv(consistenciesFilename)
 print('Generated ' + consistenciesFilename)
 
 ###
+### longest prefix csv
+###
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
+# 0,
+# 1,
+# 2,
+
+# Column names for the consistencies df
+columnNames = [('prefix', 'Simple')]
+if isPrimaryGossip:
+    columnNames = [('prefixP', 'P'), ('prefixS', 'S'), ('prefix', 'P+S')]
+
+# Create the dataframe needed for the consistencies CDF plot
+dfPrefix = pd.DataFrame(index = dfRoundsGrouped.first().index)
+dfPrefix = fillPlotDataframe(dfPrefix, dfRoundsGrouped, columnNames)
+
+# Compute the output filename from the first input file and write the csv to it
+prefixFilename = re.sub('\.out\.[0-9]+', '.prefix.csv', args.inputs[0])
+dfPrefix.to_csv(prefixFilename)
+print('Generated ' + prefixFilename)
+
+###
 ### latencies csv
 ###
 # class, mean, std, ...
@@ -229,8 +251,9 @@ if isPrimaryGossip:
         dfGossipsPerRound.append(dfGossipsOneRound)
 
     # Compute the output filename from the first input file and write the csv to it
-    gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.inputs[0])
+    gossipsFilename = re.sub('\.out\.[0-9]+', '.{:03}r.gossips.csv', args.inputs[0])
     for i, df in enumerate(dfGossipsPerRound):
         filename = gossipsFilename.format(i)
         df.to_csv(filename)
-    print('Generated ' + gossipsFilename)
+    print('Generated ' + gossipsFilename
+        + ' with {:03} in ' + '{}'.format(dfGossips.index.levels[0].tolist()))
