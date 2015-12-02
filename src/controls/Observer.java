@@ -200,7 +200,6 @@ public class Observer implements Control {
                 percentagePrimaryConsistent * density
                 + percentageSecondaryConsistent * (1 - density);
 
-        // TODO: only print when debugging?
         // Print the round data as a csv line
         System.out.println(Global.format("%02d,"
                 + "%d,%d,%d,"
@@ -235,36 +234,12 @@ public class Observer implements Control {
 
                 percentageAllConsistent,
                 percentagePrimaryConsistent,
-                percentageSecondaryConsistent
+                percentageSecondaryConsistent,
+
                 ));
 
-        // Also insert it in the database
-        DatabaseHandler.insertRound(
-                CommonState.getTime() - 1,
-
-                primary + secondary,
-                primary,
-                secondary,
-
-                percentageAllReceivedOneMsg,
-                percentagePrimaryReceivedOneMsg,
-                percentageSecondaryReceivedOneMsg,
-
-                percentageAllReceivedAllMsg,
-                percentagePrimaryReceivedAllMsg,
-                percentageSecondaryReceivedAllMsg,
-
-                messagesSentByAll,
-                messagesSentByPrimary,
-                messagesSentBySecondary,
-
-                messagesReceivedByAll,
-                messagesReceivedByPrimary,
-                messagesReceivedBySecondary,
-
-                percentageAllConsistent,
-                percentagePrimaryConsistent,
-                percentageSecondaryConsistent);
+        // NOTE: update code for database insertion
+        // DatabaseHandler.insertRound();
     }
 
     // Insert every message sent by every node in the database

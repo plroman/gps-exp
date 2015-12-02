@@ -75,6 +75,8 @@ public class DatabaseHandler implements Control {
     // Do nothing
     @Override
     public boolean execute() {
+        System.err.println("WARNING: database code is out of date! "
+                + "Some insertions will fail");
         // Continue the simulation
         return false;
     }
