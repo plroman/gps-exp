@@ -45,7 +45,7 @@ set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Titles suffixes for priority gossip
-$titlesSuffixes = [": P+S", ": P", ": S"]
+$titlesSuffixes = [": P", ": S", ": P+S"]
 
 # Define colors
 $colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
