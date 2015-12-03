@@ -45,8 +45,11 @@ set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Titles suffixes for priority gossip and titles for the gossips plots
-$titlesSuffixes = [": P", ": S", ": P+S"]
+$titlesPrioritySuffixes = [": P", ": S", ": P+S"]
 $titlesGossipsClass = ["P to P", "P to S", "S to S"]
+
+# Map filename -> [title, isPriority]
+$mapFilenameTitlePriority = {}
 
 # Define colors
 $colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
@@ -159,7 +162,7 @@ end
 def producePlotCurves(args)
     # Overwrite default titles
     titles = {}
-    $isFilePriority.each { |k, v| titles[k] = v[0] }
+    $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
 
@@ -174,7 +177,7 @@ def producePlotCurves(args)
             # The column range is not the same for simple and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(7)
-            if $isFilePriority[file][1] then
+            if $mapFilenameTitlePriority[file][1] then
                 isPriorityGossip = true
                 range = *(2..16).step(7)
             end
@@ -189,7 +192,7 @@ def producePlotCurves(args)
 
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
-                title += $titlesSuffixes[i] if isPriorityGossip
+                title += $titlesPrioritySuffixes[i] if isPriorityGossip
 
                 # Line of means with symbols to differentiate them
                 out.puts "\t'#{file}#{args[:inputExtension]}'" +
@@ -229,7 +232,7 @@ end
 def producePlotBars(args)
     # Overwrite default titles
     titles = {}
-    $isFilePriority.each { |k, v| titles[k] = v[0] }
+    $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
     # Somehow the boxwidth behaves differently with errorbars/whiskerbars
@@ -251,7 +254,7 @@ def producePlotBars(args)
         args[:files].map { |file|
             # Different ranges for the latencies/simple gossip and the other plots
             range = nil
-            if args[:plot] == "latencies" or not $isFilePriority[file][1] then
+            if args[:plot] == "latencies" or not $mapFilenameTitlePriority[file][1] then
                 range = *(2..2).step(7)
             else
                 range = *(2..16).step(7)
@@ -273,9 +276,9 @@ def producePlotBars(args)
                 else
                     # In latencies plot, title is just the density
                     title = titles[file]
-                    if not args[:plot] == "latencies" and $isFilePriority[file][1]
+                    if not args[:plot] == "latencies" and $mapFilenameTitlePriority[file][1]
                         # If plot round based and priority gossip, add P/S/P+S to the title
-                        title += $titlesSuffixes[i]
+                        title += $titlesPrioritySuffixes[i]
                     end
                 end
 
@@ -318,7 +321,7 @@ def producePlotBars(args)
 
                 # Reset plot counter if it's the simple gossip file so that
                 # the columns [P, S, P+S] are displayed too
-                if args[:plot] == "latencies" and not $isFilePriority[file][1] then
+                if args[:plot] == "latencies" and not $mapFilenameTitlePriority[file][1] then
                     plotLineCounter = 0
                 end
             }
@@ -333,9 +336,6 @@ def callGNuplot(fileName)
     system "gnuplot < #{fileName}.plot && echo Plot ready: #{$dir}/#{fileName}.pdf"
 end
 
-
-# Map file name -> [title, isPriority]
-$isFilePriority = {}
 
 # Common args between plots of the same type
 $commonArgs = {
@@ -411,10 +411,10 @@ def plotAll()
     roundsGossips = [3,4,5,6,7]
 
     # Give a title to each file and store if it's priority gossip
-    $isFilePriority["simple"] = ["Simple", false]
+    $mapFilenameTitlePriority["simple"] = ["Simple", false]
     densities.each { |density|
-        $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
-        $isFilePriority["hop_#{density}d"] = ["Hop: d=#{density}", true]
+        $mapFilenameTitlePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
+        $mapFilenameTitlePriority["hop_#{density}d"] = ["Hop: d=#{density}", true]
     }
 
     densities.each { |density|
@@ -436,7 +436,7 @@ def plotAll()
         ["gossips"].each { |plot|
             roundsGossips.each { |round|
                 round = "%03d" % round
-                $isFilePriority["dup_#{density}d.#{round}r"] = ["GPS: d=#{density}", true]
+                $mapFilenameTitlePriority["dup_#{density}d.#{round}r"] = ["GPS: d=#{density}", true]
 
                 producePlot({
                     :output => "#{plot}_#{density}d_#{round}r",
