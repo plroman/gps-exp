@@ -22,13 +22,13 @@ end
 
 
 # First check if only the help is asked
-if ARGV.length < 1 or ["-h", "--help", "help"].include? ARGV[0]
+if ARGV.length < 1 or ["-h", "--help", "help"].include? ARGV[0] then
     usage()
 end
 
 # Change to the given directory, if it exists, to find the rest of the paths
 $dir = ARGV[0]
-if not Dir.exists?($dir)
+if not Dir.exists?($dir) then
     STDERR.puts "Missing directory: '#{$dir}'"
     exit 2
 end
@@ -51,13 +51,13 @@ $titlesSuffixes = [" P", " S", " P+S"]
 $colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
     "#933B00", "#000000"]
 class << $colors
-    attr_accessor :color
+    attr_accessor :index
     def next()
-        @color += 1
+        @index += 1
         current()
     end
     def current()
-        "linecolor rgb '#{self[@color - 1]}'"
+        "linecolor rgb '#{self[@index - 1]}'"
     end
 end
 
@@ -83,12 +83,14 @@ def producePlot(userArgs)
         :ytics          => "",
         :yFormat        => "",
     }
-    userArgs.each { |k, v| args[k] = v } # overwriting default args
-    args[:colors].color = args[:colorStart]
+    # Overwrite default arguments
+    userArgs.each { |k, v| args[k] = v }
+    # Reset the counters
+    args[:colors].index = args[:colorStart]
 
     # If one of the file doesn't exist, abort the production of this plot
     args[:files].map { |file|
-        if not File.exists?("#{file}#{args[:inputExtension]}")
+        if not File.exists?("#{file}#{args[:inputExtension]}") then
             STDERR.puts "Missing file: '#{file}#{args[:inputExtension]}'"
             STDERR.puts "Abort plot:   '#{args[:output]}.plot'"
             STDERR.puts ""
@@ -138,7 +140,7 @@ def producePlotCurves(args)
             # The column range is not the same for simple and priority gossip
             isPriorityGossip = false
             range = *(2..2).step(7)
-            if ($isFilePriority[file][1]) then
+            if $isFilePriority[file][1] then
                 isPriorityGossip = true
                 range = *(2..16).step(7)
             end
@@ -157,8 +159,7 @@ def producePlotCurves(args)
                     title += $titlesSuffixes[i]
                 end
 
-                # Add the plot line with the given level of details
-                if (args[:withWhiskerBars]) then
+                if args[:withWhiskerBars] then
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
                         " using 1:#{colMedian}" +
                         " every ::1 with lines" +
@@ -202,9 +203,7 @@ def producePlotBars(args)
 
     # Somehow the boxwidth behaves differently with errorbars/whiskerbars
     boxWidth = 1
-    if (args[:withWhiskerBars]) then
-        boxWidth = 0.15
-    end
+    boxWidth = 0.15 if args[:withWhiskerBars]
 
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
@@ -240,7 +239,7 @@ def producePlotBars(args)
                 end
 
                 # Add the plot line with the given level of details
-                if (args[:withWhiskerBars]) then
+                if args[:withWhiskerBars] then
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
                         " using ($0+#{plotCounter}*(space+bw)):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
                         " with candlesticks" +
@@ -290,7 +289,6 @@ $commonArgs = {
         :inputExtension => ".dissemination.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
-        :xrange         => "[:]",
         :yrange         => "[0:100]",
         :xtics          => 1,
         :ytics          => 10,
@@ -302,8 +300,6 @@ $commonArgs = {
         :inputExtension => ".consistencies.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Consistency",
-        :xrange         => "[:]",
-        :yrange         => "[:]",
         :yFormat        => "%.3f%%",
         :xtics          => 1,
         :keyPlace       => "right bottom reverse Left",
@@ -312,7 +308,7 @@ $commonArgs = {
     "latencies" => {
         :plotType       => "bars",
         :inputExtension => ".latencies.csv",
-        :xlabel         => "",
+        :xlabel         => "Node class",
         :ylabel         => "Messages latency (rounds)",
         :xrange         => "[0.5:5]",
         :yrange         => "[0:10]",
