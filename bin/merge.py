@@ -183,30 +183,32 @@ print('Generated ' + prefixFilename)
 ### latencies csv
 ###
 # class, mean, std, ...
+# Simple,
 # P,
 # S,
 # P+S,
 
+# Row names for the latencies store and dataframe
+latenciesIndex = ['Simple', 'P', 'S', 'P+S']
+
 # Initialise the latencies store
 latenciesPerClass = {}
-for classe in dfLatenciesSum.index.levels[0]:
+for classe in latenciesIndex:
     latenciesPerClass[classe] = []
 # Fill the store
 for (classe, latency), row in dfLatenciesSum.iterrows():
     # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
     latenciesPerClass[classe].extend((latency,) * row.nodes)
 
-# Row names for the latencies dataframe
-latenciesIndex = ['Simple']
-if isPrimaryGossip:
-    latenciesIndex = ['P', 'S', 'P+S']
-
 # Create the dataframe needed for the latencies plot
 dfLatencies = pd.DataFrame(index = latenciesIndex)
 for column, function in OPERATIONS:
     # Add one column to the dataframe for each operation (mean, std, ...)
+    # Do not perform the operations if the class has no latencies stored for it
     dfTmp = pd.DataFrame(
-        {column: [function(latenciesPerClass[classe]) for classe in latenciesIndex]},
+        {column: [function(latenciesPerClass[classe])
+        if len(latenciesPerClass[classe]) > 0 else np.nan
+        for classe in latenciesIndex]},
         index = latenciesIndex)
     dfLatencies = dfLatencies.join(dfTmp)
 
