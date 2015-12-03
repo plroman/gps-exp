@@ -37,10 +37,10 @@ Dir.chdir($dir)
 # The common static header for all the plots
 $header="
 # Common headers for all the plots
-set terminal pdf linewidth 5 size 6,4 font ',18'
+set terminal pdf linewidth 2 size 6,4 font ',18'
 set datafile separator \",\"
-set pointsize 0.9
-set border linewidth 0.3
+set pointsize 1
+set border linewidth 0.1
 set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
