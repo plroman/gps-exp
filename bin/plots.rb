@@ -44,8 +44,9 @@ set border linewidth 0.1
 set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
-# Titles suffixes for priority gossip
-$titlesSuffixes = [" P", " S", " P+S"]
+# Titles suffixes for priority gossip and titles for the gossips plots
+$titlesSuffixes = [": P", ": S", ": P+S"]
+$titlesGossipsClass = ["P to P", "P to S", "S to S"]
 
 # Define colors
 $colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
@@ -61,6 +62,31 @@ class << $colors
     end
 end
 
+# Define curves point types
+$pointTypes = [1, 2, 4, 6, 8, 12, 10, 14]
+class << $pointTypes
+    attr_accessor :index
+    def next()
+        @index += 1
+        current()
+    end
+    def current()
+        "pointtype #{self[@index - 1]}"
+    end
+end
+
+# Define curves point types
+$dashTypes = [1, 2, 3, 4, 5, 6, 7 ,8, 9 ,10]
+class << $dashTypes
+    attr_accessor :index
+    def next()
+        @index += 1
+        current()
+    end
+    def current()
+        "dashtype #{self[@index - 1]}"
+    end
+end
 
 # Common code to both other functions, parse the args and ouputs common headers
 def producePlot(userArgs)
@@ -75,6 +101,10 @@ def producePlot(userArgs)
         :titles         => {},
         :colors         => $colors,
         :colorStart     => 0,
+        :dashTypes      => $dashTypes,
+        :dashTypesStart => 0,
+        :pointTypes     => $pointTypes,
+        :pointTypeStart => 0,
         :xrange         => "[:]",
         :yrange         => "[:]",
         :xlabel         => "",
@@ -82,11 +112,14 @@ def producePlot(userArgs)
         :xtics          => "",
         :ytics          => "",
         :yFormat        => "",
+        :wildcard       => "",
     }
     # Overwrite default arguments
     userArgs.each { |k, v| args[k] = v }
     # Reset the counters
     args[:colors].index = args[:colorStart]
+    args[:dashTypes].index = args[:dashTypesStart]
+    args[:pointTypes].index = args[:pointTypeStart]
 
     # If one of the file doesn't exist, abort the production of this plot
     args[:files].map { |file|
@@ -112,6 +145,7 @@ def producePlot(userArgs)
         out.puts "set yrange   #{args[:yrange]}"
         out.puts "set xtics    #{args[:xtics]}"
         out.puts "set ytics    #{args[:ytics]}"
+        out.puts "#{args[:wildcard]}"
     end
 
     if args[:plotType] == 'curves' then
@@ -128,11 +162,11 @@ def producePlotCurves(args)
     $isFilePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
+
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for curves plots"
-        out.puts "set termoption dashed"
-        out.puts "set boxwidth 0.3"
+        out.puts "set boxwidth 0.5"
         out.puts ""
         out.puts "plot \\"
 
@@ -155,17 +189,20 @@ def producePlotCurves(args)
 
                 # Add the suffix to the title if it's a priority gossip
                 title = titles[file]
-                if isPriorityGossip
-                    title += $titlesSuffixes[i]
-                end
+                title += $titlesSuffixes[i] if isPriorityGossip
+
+                # Line of means with symbols to differentiate them
+                out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                    " using 1:#{colMean}" +
+                    " with linespoints pointinterval #{args[:xtics]}" +
+                    " #{args[:colors].next()}" +
+                    " #{args[:dashTypes].next()}" +
+                    " #{args[:pointTypes].next()}" +
+                    " title '#{title}'" +
+                    ", \\"
 
                 if args[:withWhiskerBars] then
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{colMedian}" +
-                        " every ::1 with lines" +
-                        " #{args[:colors].next()}" +
-                        " title '#{title}'" +
-                        ", \\"
+                    # Box and whisker bars with min, q1, q3, max
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
                         " using 1:#{colQ1}:#{colMin}:#{colMax}:#{colQ3}" +
                         " with candlesticks" +
@@ -173,18 +210,12 @@ def producePlotCurves(args)
                         " notitle" +
                         " whiskerbars" +
                         ", \\"
+                    # Small box just for the mean
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{colMedian}:#{colMedian}:#{colMedian}:#{colMedian}" +
+                        " using 1:#{colMean}:#{colMean}:#{colMean}:#{colMean}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
                         " notitle" +
-                        ", \\"
-                else
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{colMean}" +
-                        " every ::1 with linespoints pointinterval #{args[:xtics]}" +
-                        " #{args[:colors].next()}" +
-                        " title '#{title}'" +
                         ", \\"
                 end
             }
@@ -208,9 +239,6 @@ def producePlotBars(args)
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for bars plots"
-        out.puts "set style data histogram"
-        out.puts "set style fill pattern border"
-        out.puts ""
         out.puts "# Variables for the box width and spaces between them"
         out.puts "bw = #{boxWidth}"
         out.puts "space = bw/5"
@@ -218,11 +246,17 @@ def producePlotBars(args)
         out.puts ""
         out.puts "plot \\"
 
-        plotCounter = -1.5
+        plotLineCounter = 0
 
         args[:files].map { |file|
-            title = titles[file]
-            range = *(2..2).step(7)
+            # Different ranges for the latencies/simple gossip and the other plots
+            range = nil
+            if args[:plot] == "latencies" or not $isFilePriority[file][1] then
+                range = *(2..2).step(7)
+            else
+                range = *(2..16).step(7)
+            end
+
             range.each_with_index { |colMean, i|
                 colStd    = colMean + 1
                 colMin    = colMean + 2
@@ -231,40 +265,61 @@ def producePlotBars(args)
                 colQ3     = colMean + 5
                 colMax    = colMean + 6
 
+                # Choose the title
+                title = nil
+                if args[:plot] == "gossips"
+                    # In gossips plot, title are in [PtoP, PtoS, StoS]
+                    title = $titlesGossipsClass[plotLineCounter]
+                else
+                    # In latencies plot, title is just the density
+                    title = titles[file]
+                    if not args[:plot] == "latencies" and $isFilePriority[file][1]
+                        # If plot round based and priority gossip, add P/S/P+S to the title
+                        title += $titlesSuffixes[i]
+                    end
+                end
+
                 # Add xtic(1) only for the first plot line
                 xtic = ""
-                plotCounter += 1.5
-                if plotCounter == 0 then
-                    xtic = ":xtic(1)"
-                end
+                xtic = ":xtic(1)" if plotLineCounter == 0
+
+                # Means with symbols to differentiate them
+                out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                    " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
+                    " with points" +
+                    " #{args[:colors].next()}" +
+                    " #{args[:pointTypes].next()}" +
+                    " title '#{title}'" +
+                    ", \\"
 
                 # Add the plot line with the given level of details
                 if args[:withWhiskerBars] then
+                    # Box and whisker bars with min, q1, q3, max
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+#{plotCounter}*(space+bw)):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
-                        " with candlesticks" +
-                        " #{args[:colors].next()}" +
-                        " title '#{title}'" +
-                        " whiskerbars" +
-                        ", \\"
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+#{plotCounter}*(space+bw)):#{colMean}:#{colMean}:#{colMean}:#{colMean}" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
                         " notitle" +
+                        " whiskerbars" +
                         ", \\"
-                else
+                    # Small box just for the mean
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using #{colMean}#{xtic}" +
-                        " #{args[:colors].next()}" +
-                        " title '#{title}'" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}:#{colMean}:#{colMean}:#{colMean}#{xtic}" +
+                        " with candlesticks" +
+                        " #{args[:colors].current()}" +
+                        " #{args[:dashTypes].next()}" +
+                        " notitle" +
+                        " whiskerbars" +
                         ", \\"
                 end
 
+                # Increment counter once a plot line has been added
+                plotLineCounter += 1
+
                 # Reset plot counter if it's the simple gossip file so that
                 # the columns [P, S, P+S] are displayed too
-                if not $isFilePriority[file][1] then
-                    plotCounter = -1.5
+                if args[:plot] == "latencies" and not $isFilePriority[file][1] then
+                    plotLineCounter = 0
                 end
             }
         }
@@ -285,6 +340,7 @@ $isFilePriority = {}
 # Common args between plots of the same type
 $commonArgs = {
     "dissemination" => {
+        :plot           => "dissemination",
         :plotType       => "curves",
         :inputExtension => ".dissemination.csv",
         :xlabel         => "Time (rounds)",
@@ -296,6 +352,7 @@ $commonArgs = {
     },
 
     "consistencies" => {
+        :plot           => "consistencies",
         :plotType       => "curves",
         :inputExtension => ".consistencies.csv",
         :xlabel         => "Time (rounds)",
@@ -305,7 +362,19 @@ $commonArgs = {
         :keyPlace       => "right bottom reverse Left",
     },
 
+    "prefix" => {
+        :plot           => "prefix",
+        :plotType       => "bars",
+        :inputExtension => ".prefix.csv",
+        :xlabel         => "Time (rounds)",
+        :ylabel         => "Longest prefix",
+        :yrange         => "[0:]",
+        :xtics          => 1,
+        :yFormat        => "%.0f",
+    },
+
     "latencies" => {
+        :plot           => "latencies",
         :plotType       => "bars",
         :inputExtension => ".latencies.csv",
         :xlabel         => "Node class",
@@ -316,24 +385,40 @@ $commonArgs = {
         :yFormat        => "%.0f",
     },
 
-    "prefix" => {
+    "gossips" => {
+        :plot           => "gossips",
         :plotType       => "bars",
-        :inputExtension => ".prefix.csv",
-        :xlabel         => "Time (rounds)",
-        :ylabel         => "Longest prefix",
-        :yrange         => "[0:]",
-        :xtics          => 1,
+        :inputExtension => ".gossips.csv",
+        :xlabel         => "Number of unique messages sent",
+        :ylabel         => "Number of nodes",
+        :xrange         => "[0.5:]", # TODO: find the end of the range?
+        :yrange         => "[1:]",
         :yFormat        => "%.0f",
+        :keyPlace       => "right top reverse Left",
+        :wildcard       => "set logscale y"
     },
 }
 
 
-def plotAll()
-    ["dissemination", "consistencies", "prefix"].each { |plot|
-        $isFilePriority["simple"] = ["Simple", false]
+def plotDebug()
 
-        [0.1, 0.01, 0.001].each { |density|
-            $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
+end
+# plotDebug()
+
+
+def plotAll()
+    densities = [0.1, 0.01, 0.001]
+    roundsGossips = [3,4,5,6,7]
+
+    # Give a title to each file and store if it's priority gossip
+    $isFilePriority["simple"] = ["Simple", false]
+    densities.each { |density|
+        $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
+        $isFilePriority["hop_#{density}d"] = ["Hop: d=#{density}", true]
+    }
+
+    densities.each { |density|
+        ["dissemination", "consistencies", "prefix"].each { |plot|
 
             producePlot({
                 :output => "#{plot}_sd_#{density}d",
@@ -341,23 +426,34 @@ def plotAll()
                 }.merge($commonArgs[plot])
                 )
 
-            # $isFilePriority["hop_#{density}d"] = ["#{density}d Hop", true]
             # producePlot({
             #     :output => "#{plot}_sh_#{density}d",
             #     :files => ["simple", "hop_#{density}d"],
             #     }.merge($commonArgs[plot])
             #     )
+        }
 
+        ["gossips"].each { |plot|
+            roundsGossips.each { |round|
+                round = "%03d" % round
+                $isFilePriority["dup_#{density}d.#{round}r"] = ["GPS: d=#{density}", true]
+
+                producePlot({
+                    :output => "#{plot}_#{density}d_#{round}r",
+                    :files => ["dup_#{density}d.#{round}r"],
+                    }.merge($commonArgs[plot])
+                    )
+            }
         }
     }
 
     ["latencies"].each { |plot|
-        $isFilePriority["simple"] = ["Simple", false]
+        # Compare simple vs all the densities versions
         $files = ["simple"]
-        [0.1, 0.01].each { |density|
-            $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
+        densities.each { |density|
             $files << "dup_#{density}d"
         }
+
         producePlot({
             :output => "#{plot}_sd",
             :files => $files,
