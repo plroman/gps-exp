@@ -45,7 +45,7 @@ set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 "
 
 # Titles suffixes for priority gossip
-$titlesSuffixes = [": P", ": S", ": P+S"]
+$titlesSuffixes = [" P", " S", " P+S"]
 
 # Define colors
 $colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
@@ -79,8 +79,8 @@ def producePlot(userArgs)
         :yrange         => "[:]",
         :xlabel         => "",
         :ylabel         => "",
-        :xtics          => -1,
-        :ytics          => -1,
+        :xtics          => "",
+        :ytics          => "",
         :yFormat        => "",
     }
     userArgs.each { |k, v| args[k] = v } # overwriting default args
@@ -219,17 +219,11 @@ def producePlotBars(args)
         out.puts ""
         out.puts "plot \\"
 
-        plotCounter = -1
+        plotCounter = -1.5
 
         args[:files].map { |file|
-            # The column range is not the same for simple and priority gossip
-            isPriorityGossip = false
+            title = titles[file]
             range = *(2..2).step(7)
-            if ($isFilePriority[file][1]) then
-                isPriorityGossip = true
-                range = *(2..16).step(7)
-            end
-
             range.each_with_index { |colMean, i|
                 colStd    = colMean + 1
                 colMin    = colMean + 2
@@ -238,16 +232,10 @@ def producePlotBars(args)
                 colQ3     = colMean + 5
                 colMax    = colMean + 6
 
-                # Add the suffix to the title if it's a priority gossip
-                title = titles[file]
-                if isPriorityGossip
-                    title += $titlesSuffixes[i]
-                end
-
                 # Add xtic(1) only for the first plot line
                 xtic = ""
-                plotCounter += 1
-                if (plotCounter == 0) then
+                plotCounter += 1.5
+                if plotCounter == 0 then
                     xtic = ":xtic(1)"
                 end
 
@@ -261,7 +249,7 @@ def producePlotBars(args)
                         " whiskerbars" +
                         ", \\"
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+#{plotCounter}*(space+bw)):#{colMedian}:#{colMedian}:#{colMedian}:#{colMedian}" +
+                        " using ($0+#{plotCounter}*(space+bw)):#{colMean}:#{colMean}:#{colMean}:#{colMean}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
                         " notitle" +
@@ -272,6 +260,12 @@ def producePlotBars(args)
                         " #{args[:colors].next()}" +
                         " title '#{title}'" +
                         ", \\"
+                end
+
+                # Reset plot counter if it's the simple gossip file so that
+                # the columns [P, S, P+S] are displayed too
+                if not $isFilePriority[file][1] then
+                    plotCounter = -1.5
                 end
             }
         }
@@ -311,6 +305,7 @@ $commonArgs = {
         :xrange         => "[:]",
         :yrange         => "[:]",
         :yFormat        => "%.3f%%",
+        :xtics          => 1,
         :keyPlace       => "right bottom reverse Left",
     },
 
@@ -318,9 +313,10 @@ $commonArgs = {
         :plotType       => "bars",
         :inputExtension => ".latencies.csv",
         :xlabel         => "",
-        :ylabel         => "Latency (rounds)",
-        # :xrange         => "[0:4]",
-        :yrange         => "[0:]",
+        :ylabel         => "Messages latency (rounds)",
+        :xrange         => "[0.5:5]",
+        :yrange         => "[0:10]",
+        :ytics          => 1,
         :yFormat        => "%.0f",
     },
 
@@ -330,33 +326,47 @@ $commonArgs = {
         :xlabel         => "Time (rounds)",
         :ylabel         => "Longest prefix",
         :yrange         => "[0:]",
+        :xtics          => 1,
         :yFormat        => "%.0f",
     },
 }
 
 
 def plotAll()
-    ["dissemination", "consistencies", "latencies", "prefix"].each { |plot|
+    ["dissemination", "consistencies", "prefix"].each { |plot|
         $isFilePriority["simple"] = ["Simple", false]
 
         [0.1, 0.01, 0.001].each { |density|
-            suffixPrio = "#{density}d"
-            $isFilePriority["dup_#{suffixPrio}"] = ["#{suffixPrio}", true]
+            $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
 
             producePlot({
-                :output => "#{plot}_sd_#{suffixPrio}",
-                :files => ["simple", "dup_#{suffixPrio}"],
-                }.merge($commonArgs["#{plot}"])
+                :output => "#{plot}_sd_#{density}d",
+                :files => ["simple", "dup_#{density}d"],
+                }.merge($commonArgs[plot])
                 )
 
-            # $isFilePriority["hop_#{suffixPrio}"] = ["#{suffixPrio} Hop", true]
+            # $isFilePriority["hop_#{density}d"] = ["#{density}d Hop", true]
             # producePlot({
-            #     :output => "#{plot}_sh_#{suffixPrio}",
-            #     :files => ["simple", "hop_#{suffixPrio}"],
-            #     }.merge($commonArgs["#{plot}"])
+            #     :output => "#{plot}_sh_#{density}d",
+            #     :files => ["simple", "hop_#{density}d"],
+            #     }.merge($commonArgs[plot])
             #     )
 
         }
+    }
+
+    ["latencies"].each { |plot|
+        $isFilePriority["simple"] = ["Simple", false]
+        $files = ["simple"]
+        [0.1, 0.01].each { |density|
+            $isFilePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
+            $files << "dup_#{density}d"
+        }
+        producePlot({
+            :output => "#{plot}_sd",
+            :files => $files,
+            }.merge($commonArgs[plot])
+            )
     }
 end
 plotAll()
