@@ -52,8 +52,7 @@ $titlesGossipsClass = ["P to P", "P to S", "S to S"]
 $mapFilenameTitlePriority = {}
 
 # Define colors
-$colors = ["#0266C8", "#B26500", "#F90101", "#01A901", "#3B0093", "#0101F9",
-    "#933B00", "#000000"]
+$colors = ["#000000", "#F90101", "#0266C8", "#01A901", "#933B00", "#3B0093"]
 class << $colors
     attr_accessor :index
     def next()
@@ -165,11 +164,10 @@ def producePlotCurves(args)
     $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for curves plots"
-        out.puts "set boxwidth 0.5"
+        out.puts "set boxwidth 0.2"
         out.puts ""
         out.puts "plot \\"
 
@@ -235,7 +233,7 @@ def producePlotBars(args)
     $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    # Somehow the boxwidth behaves differently with errorbars/whiskerbars
+    # Somehow the boxwidth behaves differently with whiskerbars
     boxWidth = 1
     boxWidth = 0.15 if args[:withWhiskerBars]
 
@@ -346,6 +344,7 @@ $commonArgs = {
         :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
         :yrange         => "[0:100]",
+        :xrange         => "[8:17]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
@@ -364,7 +363,7 @@ $commonArgs = {
 
     "prefix" => {
         :plot           => "prefix",
-        :plotType       => "bars",
+        :plotType       => "curves",
         :inputExtension => ".prefix.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Longest prefix",
@@ -408,7 +407,9 @@ end
 
 def plotAll()
     densities = [0.1, 0.01, 0.001]
-    roundsGossips = [3,4,5,6,7]
+    roundsGossips = []
+    roundsGossips.push(*(2..5))
+    roundsGossips.push(*(12..17))
 
     # Give a title to each file and store if it's priority gossip
     $mapFilenameTitlePriority["simple"] = ["Simple", false]
