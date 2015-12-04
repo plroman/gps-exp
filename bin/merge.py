@@ -81,6 +81,140 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
             df = df.join(agg)
     return df
 
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
+# 0,
+# 1,
+# 2,
+def disseminationCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+    # Column names for the dissemination dataframe
+    columnNames = [('recvAll', 'Simple')]
+    if isPrimaryGossip:
+        columnNames = [('recvAllP', 'P'), ('recvAllS', 'S'), ('recvAll', 'P+S')]
+
+    # Create the dataframe needed for the dissemination CDF plot
+    dfDissemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
+    dfDissemination = fillPlotDataframe(dfDissemination, dfRoundsGrouped, columnNames)
+
+    # Compute the output filename from the first input file and write the csv to it
+    disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', inputFilename)
+    dfDissemination.to_csv(disseminationFilename)
+    print('Generated ' + disseminationFilename)
+
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
+# 0,
+# 1,
+# 2,
+def consistenciesCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+    # Column names for the consistencies df
+    columnNames = [('consist', 'Simple')]
+    if isPrimaryGossip:
+        columnNames = [('consistP', 'P'), ('consistS', 'S'), ('consist', 'P+S')]
+
+    # Create the dataframe needed for the consistencies CDF plot
+    dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
+    dfConsistencies = fillPlotDataframe(dfConsistencies, dfRoundsGrouped, columnNames)
+
+    # Compute the output filename from the first input file and write the csv to it
+    consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', inputFilename)
+    dfConsistencies.to_csv(consistenciesFilename)
+    print('Generated ' + consistenciesFilename)
+
+# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
+# 0,
+# 1,
+# 2,
+def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+    # Column names for the consistencies df
+    columnNames = [('prefix', 'Simple')]
+    if isPrimaryGossip:
+        columnNames = [('prefixP', 'P'), ('prefixS', 'S'), ('prefix', 'P+S')]
+
+    # Create the dataframe needed for the consistencies CDF plot
+    dfPrefix = pd.DataFrame(index = dfRoundsGrouped.first().index)
+    dfPrefix = fillPlotDataframe(dfPrefix, dfRoundsGrouped, columnNames)
+
+    # Compute the output filename from the first input file and write the csv to it
+    prefixFilename = re.sub('\.out\.[0-9]+', '.prefix.csv', inputFilename)
+    dfPrefix.to_csv(prefixFilename)
+    print('Generated ' + prefixFilename)
+
+# class, mean, std, ...
+# Simple,
+# P,
+# S,
+# P+S,
+def latenciesCsv(dfLatenciesSum, inputFilename, isPrimaryGossip):
+    # Row names for the latencies store and dataframe
+    latenciesIndex = ['Simple', 'P', 'S', 'P+S']
+
+    # Initialise the latencies store
+    latenciesPerClass = {}
+    for classe in latenciesIndex:
+        latenciesPerClass[classe] = []
+    # Fill the store
+    for (classe, latency), row in dfLatenciesSum.iterrows():
+        # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
+        latenciesPerClass[classe].extend((latency,) * row.nodes)
+
+    # Create the dataframe needed for the latencies plot
+    dfLatencies = pd.DataFrame(index = latenciesIndex)
+    for column, function in OPERATIONS:
+        # Add one column to the dataframe for each operation (mean, std, ...)
+        # Do not perform the operations if the class has no latencies stored for it
+        dfTmp = pd.DataFrame(
+            {column: [function(latenciesPerClass[classe])
+            if len(latenciesPerClass[classe]) > 0 else np.nan
+            for classe in latenciesIndex]},
+            index = latenciesIndex)
+        dfLatencies = dfLatencies.join(dfTmp)
+
+    # Compute the output filename from the first input file and write the csv to it
+    latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', inputFilename)
+    dfLatencies.to_csv(latenciesFilename)
+    print('Generated ' + latenciesFilename)
+
+# gossips, p2p mean, p2p std, ..., p2s mean, p2s std, ..., s2s mean, s2s std, ...
+# 0,
+# 1,
+# 2,
+def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPrimaryGossip):
+    # There is no classes in simple gossip, so skip this csv
+    if not isPrimaryGossip:
+        return
+
+    # Aggregate the values in the grouped dataframe
+    dfGossips = pd.DataFrame(index = dfGossipsGrouped.first().index)
+    dfGossips = fillPlotDataframe(dfGossips, dfGossipsGrouped, [('nodes', '')])
+
+    dfGossipsPerRound = []
+    # For each round in the dataframe, create a distinct dataframe and append
+    # it to the list
+    for rounde in dfGossips.index.levels[0]:
+        dfGossipsOneRound = pd.DataFrame(index = dfGossips.index.levels[2])
+
+        # For each direction (p2p, p2s, s2p, s2s) in the dataframe
+        for direction in dfGossips.index.levels[1]:
+            dfTmp = dfGossips.loc[rounde, :].loc[direction, :]
+
+            # Add the direction to each column name and join it to the current
+            # round dataframe
+            newColumns = []
+            for oldColumn in dfTmp.columns:
+                newColumns.append(direction + oldColumn)
+            dfTmp.columns = newColumns
+            dfGossipsOneRound = dfGossipsOneRound.join(dfTmp)
+
+        # Append the current round dataframe to the list of all rounds dataframes
+        dfGossipsPerRound.append(dfGossipsOneRound)
+
+    # Compute the output filename from the first input file and write the csv to it
+    gossipsFilename = re.sub('\.out\.[0-9]+', '.{:03}r.gossips.csv', inputFilename)
+    for i, df in enumerate(dfGossipsPerRound):
+        filename = gossipsFilename.format(i)
+        df.to_csv(filename)
+    print('Generated ' + gossipsFilename
+        + ' with {:03} in ' + '{}'.format(dfGossips.index.levels[0].tolist()))
+
 
 # Read the arguments from the command line
 args = initArgParser()
@@ -113,149 +247,9 @@ dfGossipsGrouped = dfGossipsGrouped.groupby(['round', 'class2class', 'gossips'])
 # Extract different columns if it's a simple or priority gossip
 isPrimaryGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
 
-###
-### dissemination csv
-###
-# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
-# 0,
-# 1,
-# 2,
-
-# Column names for the dissemination dataframe
-columnNames = [('recvAll', 'Simple')]
-if isPrimaryGossip:
-    columnNames = [('recvAllP', 'P'), ('recvAllS', 'S'), ('recvAll', 'P+S')]
-
-# Create the dataframe needed for the dissemination CDF plot
-dfDisseemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
-dfDisseemination = fillPlotDataframe(dfDisseemination, dfRoundsGrouped, columnNames)
-
-# Compute the output filename from the first input file and write the csv to it
-disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', args.inputs[0])
-dfDisseemination.to_csv(disseminationFilename)
-print('Generated ' + disseminationFilename)
-
-###
-### consistencies csv
-###
-# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
-# 0,
-# 1,
-# 2,
-
-# Column names for the consistencies df
-columnNames = [('consist', 'Simple')]
-if isPrimaryGossip:
-    columnNames = [('consistP', 'P'), ('consistS', 'S'), ('consist', 'P+S')]
-
-# Create the dataframe needed for the consistencies CDF plot
-dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
-dfConsistencies = fillPlotDataframe(dfConsistencies, dfRoundsGrouped, columnNames)
-
-# Compute the output filename from the first input file and write the csv to it
-consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', args.inputs[0])
-dfConsistencies.to_csv(consistenciesFilename)
-print('Generated ' + consistenciesFilename)
-
-###
-### longest prefix csv
-###
-# round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
-# 0,
-# 1,
-# 2,
-
-# Column names for the consistencies df
-columnNames = [('prefix', 'Simple')]
-if isPrimaryGossip:
-    columnNames = [('prefixP', 'P'), ('prefixS', 'S'), ('prefix', 'P+S')]
-
-# Create the dataframe needed for the consistencies CDF plot
-dfPrefix = pd.DataFrame(index = dfRoundsGrouped.first().index)
-dfPrefix = fillPlotDataframe(dfPrefix, dfRoundsGrouped, columnNames)
-
-# Compute the output filename from the first input file and write the csv to it
-prefixFilename = re.sub('\.out\.[0-9]+', '.prefix.csv', args.inputs[0])
-dfPrefix.to_csv(prefixFilename)
-print('Generated ' + prefixFilename)
-
-###
-### latencies csv
-###
-# class, mean, std, ...
-# Simple,
-# P,
-# S,
-# P+S,
-
-# Row names for the latencies store and dataframe
-latenciesIndex = ['Simple', 'P', 'S', 'P+S']
-
-# Initialise the latencies store
-latenciesPerClass = {}
-for classe in latenciesIndex:
-    latenciesPerClass[classe] = []
-# Fill the store
-for (classe, latency), row in dfLatenciesSum.iterrows():
-    # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
-    latenciesPerClass[classe].extend((latency,) * row.nodes)
-
-# Create the dataframe needed for the latencies plot
-dfLatencies = pd.DataFrame(index = latenciesIndex)
-for column, function in OPERATIONS:
-    # Add one column to the dataframe for each operation (mean, std, ...)
-    # Do not perform the operations if the class has no latencies stored for it
-    dfTmp = pd.DataFrame(
-        {column: [function(latenciesPerClass[classe])
-        if len(latenciesPerClass[classe]) > 0 else np.nan
-        for classe in latenciesIndex]},
-        index = latenciesIndex)
-    dfLatencies = dfLatencies.join(dfTmp)
-
-# Compute the output filename from the first input file and write the csv to it
-latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', args.inputs[0])
-dfLatencies.to_csv(latenciesFilename)
-print('Generated ' + latenciesFilename)
-
-###
-### gossips csv
-###
-# gossips, p2p mean, p2p std, ..., p2s mean, p2s std, ..., s2s mean, s2s std, ...
-# 0,
-# 1,
-# 2,
-
-# There is no classes in simple gossip, so skip this csv
-if isPrimaryGossip:
-    # Aggregate the values in the grouped dataframe
-    dfGossips = pd.DataFrame(index = dfGossipsGrouped.first().index)
-    dfGossips = fillPlotDataframe(dfGossips, dfGossipsGrouped, [('nodes', '')])
-
-    dfGossipsPerRound = []
-    # For each round in the dataframe, create a distinct dataframe and append
-    # it to the list
-    for rounde in dfGossips.index.levels[0]:
-        dfGossipsOneRound = pd.DataFrame(index = dfGossips.index.levels[2])
-
-        # For each direction (p2p, p2s, s2p, s2s) in the dataframe
-        for direction in dfGossips.index.levels[1]:
-            dfTmp = dfGossips.loc[rounde, :].loc[direction, :]
-
-            # Add the direction to each column name and join it to the current
-            # round dataframe
-            newColumns = []
-            for oldColumn in dfTmp.columns:
-                newColumns.append(direction + oldColumn)
-            dfTmp.columns = newColumns
-            dfGossipsOneRound = dfGossipsOneRound.join(dfTmp)
-
-        # Append the current round dataframe to the list of all rounds dataframes
-        dfGossipsPerRound.append(dfGossipsOneRound)
-
-    # Compute the output filename from the first input file and write the csv to it
-    gossipsFilename = re.sub('\.out\.[0-9]+', '.{:03}r.gossips.csv', args.inputs[0])
-    for i, df in enumerate(dfGossipsPerRound):
-        filename = gossipsFilename.format(i)
-        df.to_csv(filename)
-    print('Generated ' + gossipsFilename
-        + ' with {:03} in ' + '{}'.format(dfGossips.index.levels[0].tolist()))
+# Create all the csv needed for the plots
+disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
+consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
+longestPrefixCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
+latenciesCsv    (dfLatenciesSum,   args.inputs[0], isPrimaryGossip)
+gossipsRoundsCsv(dfGossipsGrouped, args.inputs[0], isPrimaryGossip)
