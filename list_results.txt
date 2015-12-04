@@ -4,14 +4,14 @@
       (1k 10k 100k)
     - expected results for dup, and thresholds need to be fixed for hop
 
-002_hop_equals_log_ceil_plus_one
-003_hop_equals_log_floor_plus_one
-004_hop_equals_log_ceil_plus_two
-005_hop_equals_log_floor_plus_two
-006_hop_strict_log_ceil_plus_one
-007_hop_strict_log_floor_plus_one
-008_hop_strict_log_ceil_plus_two
-009_hop_strict_log_floor_plus_two
+002_hop_thresholds_tests/equals_log_ceil_plus_one
+                         equals_log_ceil_plus_two
+                         equals_log_floor_plus_one
+                         equals_log_floor_plus_two
+                         strict_log_ceil_plus_one
+                         strict_log_ceil_plus_two
+                         strict_log_floor_plus_one
+                         strict_log_floor_plus_two
     - try thresholds values for the pgossiphop based on the log of the number
       of primary nodes
     - equals/strict: msg.hop <= threshold or msg.hop < threshold
@@ -22,7 +22,7 @@
       +1/+2 doesn't make a difference, +1 is enough then, don't need +2
     - conclusion: threshold1 = ceil(log(primaries)), threshold2 = threshold1 + 1
 
-010_one_million_nodes
+003_one_million_nodes
     - 1M nodes with fanout of 10 and density [0.0001, 0.001, 0.01, 0.1, 0.5]
     - fanout of 10 is enough to hit 99% (99.99% in pgossipdup), but not 100%
     - pgossipdup behaves as seen with other network sizes and densities, the
@@ -30,7 +30,7 @@
     - pgossiphop also with the difference that it does not always hit 99%
     - simulations took ~2-3 minutes each
 
-011_proportional_fanouts
+004_proportional_fanouts
     - as seen in hierarchical gossip [Kermarrec 2003], we achieve 100%
       dissemination by doing fanout = log2(nodes)
     - {nodes, fanout} = (1k, 10) (10k, 13) (100k, 17) (1000k, 20)
@@ -38,21 +38,21 @@
       99% with a fanout of 10
     - simulations took 4-5 minutes each on a server
 
-012_same_number_messages
+005_same_number_messages
     - how does pgossipdup behaves when he uses as many messages as ngossip?
     - well it doesn't really change the result, ngossip converges a bit faster
     - for normal: fanout = 11
       pgossiphop: fanout = 11
       pgossipdup: fanout = 10, d = 0.1
 
-013_high_densities
+006_high_densities
     - to check if the formula for the latency of S in pgossipdup is right, we
       try with high densities (0.9, 0.99, 0.99) and we see that the secondary
       nodes reach 99% dissemination before the primary nodes
     - the results match the formula
 
-014_old_rps
-015_new_rps
+007_change_rps/old_rps
+               new_rps_with_rpsview
     - in the old RPS, neighbourhoods contain fanout nodes, so each gossip
       reaches the same nodes between two RPS calls
     - in the new RPS, neighbourhood contain 10*fanout nodes, and fanout nodes
@@ -61,11 +61,11 @@
       of nodes receiving all the messages stay ~same
     - by default: plots contain box and whiskers, 1M nodes, pgossiphop not used
 
-016_update_delay_00
-017_update_delay_01
-018_update_delay_03
-019_update_delay_05
-020_update_delay_10
+008_update_delays/00
+                  01
+                  03
+                  05
+                  10
     - 10 updates in total, 1 every "delay" rounds, see the impact on consistency
     - S nodes are more consistent than P nodes
       P and simple are equivalent
