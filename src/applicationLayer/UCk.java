@@ -120,8 +120,7 @@ public class UCk extends UCAbstract {
             }
         }
         if (!clocksEqual && !clocksGreater && !clocksSmaller) {
-            // TODO
-            System.err.println("==== UCk: no comparison possible between clocks");
+            System.err.println("==== UCk: no comparison possible between clocks"); // TODO
         }
 
         if (clocksSmaller || (clocksEqual && j < leader)) {
@@ -141,8 +140,7 @@ public class UCk extends UCAbstract {
                 }
 
                 if (shouldUpdate && rclocks[i] < clocks[i]) {
-                    // TODO
-                    System.err.println("==== UCk: should not update");
+                    System.err.println("==== UCk: should not update"); // TODO
                 }
             }
             if (shouldUpdate) {
@@ -166,8 +164,7 @@ public class UCk extends UCAbstract {
             broadcast(new MessageCorrect2(rclocks, rvtime, getSelf(), rstate));
             sent = true;
         } else {
-            // TODO
-            System.err.println("==== UCK: end else");
+            System.err.println("==== UCK: end else"); // TODO
         }
     }
 
@@ -181,8 +178,7 @@ public class UCk extends UCAbstract {
             if (item.getClock() <= clocks[item.getSourceInt()]) {
                 iterator.remove();
             } else {
-                // TODO: we should be able to do a break if it is ordered?
-                // break;
+                // break; // TODO: ordered so we can break?
             }
         }
 
@@ -228,8 +224,7 @@ public class UCk extends UCAbstract {
                 leader = getSelf();
                 sent = false;
             } else {
-                // TODO: we should be able to do a break if it is ordered?
-                // break;
+                // break; // TODO: ordered so we can break?
             }
         }
     }

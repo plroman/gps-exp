@@ -116,6 +116,7 @@ public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
             checkNeigboursSize(neighboursPS);
 
             // Set the type of each neighbourhood
+            // TODO: keep the tags "with diversity"?
             if (alpha == 0) neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY);
             else            neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY_WITH_DIVERSITY);
             if (beta == 0)  neighboursS.setType(NeighboursLinkable.TYPE_SECONDARY);
