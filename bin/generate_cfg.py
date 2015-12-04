@@ -278,13 +278,13 @@ control.srps.step                   STEP_RPS
 control.srps.viewSize               RPS_VIEW_SIZE
 control.srps.linkableP              neighboursP
 
-protocol.sgossip                    SimpleGossip
-protocol.sgossip.step               STEP
-protocol.sgossip.linkableP          neighboursP
-protocol.sgossip.transport          transport
-protocol.sgossip.fanout             FANOUT
-protocol.sgossip.variables          VARIABLES
-""")
+protocol.{0}                        SimpleGossip
+protocol.{0}.step                   STEP
+protocol.{0}.linkableP              neighboursP
+protocol.{0}.transport              transport
+protocol.{0}.fanout                 FANOUT
+protocol.{0}.variables              VARIABLES
+""".format(args.protocol))
 
     # Add the chunk common to both priority gossips
     if args.protocol in ["pgossipdup", "pgossiphop"]:
@@ -310,32 +310,32 @@ control.prps.beta                   BETA
     # Add the chunk specific to priority gossip using duplicates
     if args.protocol == "pgossipdup":
         writer.write("""
-protocol.pgossipdup                 PriorityGossipDuplicate
-protocol.pgossipdup.step            STEP
-protocol.pgossipdup.linkableP       neighboursP
-protocol.pgossipdup.linkableS       neighboursS
-protocol.pgossipdup.transport       transport
-protocol.pgossipdup.fanout          FANOUT
-protocol.pgossipdup.tagsActivated   {0}
-protocol.pgossipdup.dupSendP        DUP_SEND_P
-protocol.pgossipdup.dupSendS        DUP_SEND_S
-protocol.pgossipdup.variables       VARIABLES
-""".format("{}".format(args.useTags).lower()))
+protocol.{0}                        PriorityGossipDuplicate
+protocol.{0}.step                   STEP
+protocol.{0}.linkableP              neighboursP
+protocol.{0}.linkableS              neighboursS
+protocol.{0}.transport              transport
+protocol.{0}.fanout                 FANOUT
+protocol.{0}.tagsActivated          {1}
+protocol.{0}.dupSendP               DUP_SEND_P
+protocol.{0}.dupSendS               DUP_SEND_S
+protocol.{0}.variables              VARIABLES
+""".format(args.protocol, "{}".format(args.useTags).lower()))
 
     # Add the chunk specific to priority gossip using hops
     if args.protocol == "pgossiphop":
         writer.write("""
-protocol.pgossiphop                 PriorityGossipHop
-protocol.pgossiphop.step            STEP
-protocol.pgossiphop.linkableP       neighboursP
-protocol.pgossiphop.linkableS       neighboursS
-protocol.pgossiphop.linkablePS      neighboursPS
-protocol.pgossiphop.transport       transport
-protocol.pgossiphop.fanout          FANOUT
-protocol.pgossiphop.hopThreshold1   HOP_THRESHOLD_1
-protocol.pgossiphop.hopThreshold2   HOP_THRESHOLD_2
-protocol.pgossiphop.variables       VARIABLES
-""")
+protocol.{0}                        PriorityGossipHop
+protocol.{0}.step                   STEP
+protocol.{0}.linkableP              neighboursP
+protocol.{0}.linkableS              neighboursS
+protocol.{0}.linkablePS             neighboursPS
+protocol.{0}.transport              transport
+protocol.{0}.fanout                 FANOUT
+protocol.{0}.hopThreshold1          HOP_THRESHOLD_1
+protocol.{0}.hopThreshold2          HOP_THRESHOLD_2
+protocol.{0}.variables              VARIABLES
+""".format(args.protocol))
 
     # Add the chunck specific to the database (if asked in the options)
     if args.database:
