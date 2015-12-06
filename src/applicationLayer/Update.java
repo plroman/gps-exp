@@ -1,14 +1,14 @@
 package applicationLayer;
 
 public class Update {
-    private Object newValue;
+    private Object value;
 
-    public Update(Object newValue) {
-        this.newValue = newValue;
+    public Update(Object value) {
+        this.value = value;
     }
 
-    public Object getNewValue() {
-        return newValue;
+    public Object getValue() {
+        return value;
     }
 
 }

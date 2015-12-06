@@ -12,8 +12,8 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 import applicationLayer.PairAppMessageIndex;
+import applicationLayer.UCAbstract;
 import applicationLayer.UCInfinity;
-import applicationLayer.UCObject;
 import controls.DatabaseHandler;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -41,10 +41,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_FANOUT = "fanout";
     private static final String PAR_NUMBER_VARIABLES = "variables";
+    private static final String PAR_SCENARIO = "scenario";
     private static int transportId;
     private static int linkableIdP;
     private static int fanout;
     private static int numberVariables;
+    private static int scenario;
 
     // Variables for the algorithm and statistics
     private boolean init;
@@ -64,9 +66,8 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private Transport transport;
     private NeighboursLinkable neighboursP;
 
-    // Application layer: consistent-ish object
-    private List<UCObject> replicatedDatas;
-    private Object initialState;
+    // Application layer: consistent object(s)
+    private List<UCAbstract> replicatedDatas;
     // Contains a list of updates to apply on the specified round
     private Queue<TupleUpdate> updates;
 
@@ -79,6 +80,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
         fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
         numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
+        scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         // Local variables
         this.init = true;
@@ -88,7 +90,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.receivedMessages = factoryReceivedMessagesEmpty();
         this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessageseEmpty();
         this.nbGossipsPerClass = factoryNbGossipsPerClassEmpty();
-        this.initialState = 0;
         this.messageStore = factoryMessageStoreEmpty();
 
         // These variables will be set later
@@ -110,7 +111,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.receivedMessages = factoryReceivedMessages(dolly.receivedMessages);
         this.latenciesDeliveredMessages = factoryLatenciesDeliveredMessages(dolly.latenciesDeliveredMessages);
         this.nbGossipsPerClass = factoryNbGossipsPerClass(dolly.nbGossipsPerClass);
-        this.initialState = dolly.initialState;
         this.messageStore = factoryMessageStore(dolly.messageStore);
 
         // Bad cloning but not important, these variables will be set later
@@ -230,13 +230,18 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         transport = (Transport) node.getProtocol(transportId);
         neighboursP = (NeighboursLinkable) node.getProtocol(linkableIdP);
 
+        // Initial state for the UC-variables
+        Object initialState = null;
+        if (scenario == UCAbstract.SCENARIO_1) initialState = 0;
+        if (scenario == UCAbstract.SCENARIO_2) initialState = new ArrayList<>();
+
         // Initialize the UC-variables on each node
         replicatedDatas = new ArrayList<>();
         for (int i = 0; i < numberVariables; i++) {
-            UCObject data;
-            data = new UCInfinity(self.getID(), i, this, initialState);
-            // data = new UCZero(self.getID(), i, this, initialState); // TODO
-            // data = new UCk(self.getID(), i, this, initialState, 10); // TODO
+            UCAbstract data;
+            data = new UCInfinity(self.getID(), i, this, scenario, initialState);
+            // data = new UCZero(self.getID(), i, this, scenario, initialState); // TODO
+            // data = new UCk(self.getID(), i, this, scenario, initialState, 10); // TODO
             replicatedDatas.add(data);
         }
     }
@@ -420,7 +425,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         messageStore = factoryMessageStoreEmpty();
     }
 
-    public List<UCObject> getReplicatedDatas() {
+    public List<UCAbstract> getReplicatedDatas() {
         return replicatedDatas;
     }
 

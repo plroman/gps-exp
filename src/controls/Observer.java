@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
-import applicationLayer.UCObject;
+import applicationLayer.UCAbstract;
 import gossip.GossipAbstract;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -21,9 +21,13 @@ public class Observer implements Control {
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
     private static final String PAR_SOURCES = "sources";
+    private static final String PAR_VARIABLES = "variables";
+    private static final String PAR_SCENARIO = "scenario";
     private static int protocolId;
     private static double density;
     private static int sources;
+    private static int variables;
+    private static int scenario;
 
     // Contains the accumulated csv to output at the end
     private List<String> nbGossipsBetweenClassesCsv;
@@ -33,6 +37,8 @@ public class Observer implements Control {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
+        variables = Configuration.getInt(prefix + "." + PAR_VARIABLES);
+        scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
     }
@@ -154,34 +160,70 @@ public class Observer implements Control {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
 
-            // Detect inconsistency, is inconsistent when there is a 0 after a 1
-            int lastValue = 1;
-            boolean anomaly = false;
-            boolean onlyZeros = true;
             // Compute the prefix of each node, compare to the one of node's class
             long prefixCurrentNode = 0;
-            for (UCObject data: ga.getReplicatedDatas()) {
-                int currentValue = (int) data.query(null);
-                if (lastValue == 0 && currentValue != 0) {
-                    anomaly = true;
-                    break;
+
+            // Is inconsistent when there is a 0 after a 1 (e.g., [11101000]
+            if (scenario == UCAbstract.SCENARIO_1) {
+                int lastValue = 1;
+                boolean anomaly = false;
+                boolean onlyZeros = true;
+                for (UCAbstract data: ga.getReplicatedDatas()) {
+                    int currentValue = (int) data.query(null);
+                    if (lastValue == 0 && currentValue != 0) {
+                        anomaly = true;
+                        break;
+                    }
+                    if (currentValue != 0) {
+                        onlyZeros = false;
+                        prefixCurrentNode++;
+                    }
+                    lastValue = currentValue;
                 }
-                if (currentValue != 0) {
-                    onlyZeros = false;
-                    prefixCurrentNode++;
+
+                // TODO: when only zeros, consider it consistent?
+                // if (!anomaly && !onlyZeros) {
+                if (!anomaly) {
+                    // Update consistency of each class
+                    if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                            || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
+                        consistentPrimary++;
+                    } else {
+                        consistentSecondary++;
+                    }
                 }
-                lastValue = currentValue;
             }
 
-            // TODO: when only zeros, consider it consistent?
-            // if (!anomaly && !onlyZeros) {
-            if (!anomaly) {
-                // Update consistency of each class
-                if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
-                        || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
-                    consistentPrimary++;
-                } else {
-                    consistentSecondary++;
+            // Is inconsistent when currentState doesn't contain previousState
+            if (scenario == UCAbstract.SCENARIO_2) {
+                for (UCAbstract data: ga.getReplicatedDatas()) {
+                    @SuppressWarnings("unchecked")
+                    List<Object> previousList = (List<Object>) data.getPreviousState();
+                    @SuppressWarnings("unchecked")
+                    List<Object> currentList = (List<Object>) data.query(null);
+
+                    // The current state must be at least the same length as
+                    // the previous state
+                    if (currentList.size() < previousList.size()) {
+                        continue;
+                    }
+
+                    // See if the current state contains the previous one
+                    int j = 0;
+                    while(j < previousList.size()
+                            && previousList.get(j).equals(currentList.get(j))) {
+                        j++;
+                    }
+
+                    // Parsed all the list and items are equal (or list.size() == 0)
+                    if (j == previousList.size()) {
+                        if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                                || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
+                            consistentPrimary++;
+                        } else {
+                            consistentSecondary++;
+                        }
+                    }
                 }
             }
 
@@ -217,6 +259,12 @@ public class Observer implements Control {
             longestPrefixPS = longestPrefixPrimary;
         } else {
             longestPrefixPS = Math.min(longestPrefixPrimary, longestPrefixSecondary);
+        }
+
+        // For scenario 2, normalise by the number of variables
+        if (scenario == UCAbstract.SCENARIO_2) {
+            consistentPrimary /= variables;
+            consistentSecondary /= variables;
         }
 
         // Compute the consistency stats

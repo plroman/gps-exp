@@ -22,8 +22,9 @@ public class UCk extends UCAbstract {
     private boolean sent;
 
 
-    public UCk(long id, int dataIndex, GossipAbstract network, Object initialState, int k) {
-        super(id, dataIndex, network);
+    public UCk(long id, int dataIndex, GossipAbstract network, int scenario,
+            Object initialState, int k) {
+        super(id, dataIndex, network, scenario, initialState);
 
         this.k = k;
         this.rstate = initialState;

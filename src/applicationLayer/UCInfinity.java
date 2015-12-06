@@ -16,8 +16,9 @@ public class UCInfinity extends UCAbstract  {
     private boolean sorted;
 
 
-    public UCInfinity(long id, int dataIndex, GossipAbstract network, Object initialState) {
-        super(id, dataIndex, network);
+    public UCInfinity(long id, int dataIndex, GossipAbstract network,
+            int scenario, Object initialState) {
+        super(id, dataIndex, network, scenario, initialState);
 
         this.initialState = initialState;
 
@@ -52,7 +53,12 @@ public class UCInfinity extends UCAbstract  {
             MessageUpdate item = iterator.next();
             state = DataType.transition(state, item.getUpdate());
         }
-        return DataType.generation(state, input);
+        state = DataType.generation(state, input);
+
+        // Store the current state to compare it with the next one
+        setPreviousState(state);
+
+        return state;
     }
 
     @Override

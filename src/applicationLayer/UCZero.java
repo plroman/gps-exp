@@ -15,8 +15,9 @@ public class UCZero extends UCAbstract {
     private SortedSet<MessageUpdate> pendings;
 
 
-    public UCZero(long id, int dataIndex, GossipAbstract network, Object initialState) {
-        super(id, dataIndex, network);
+    public UCZero(long id, int dataIndex, GossipAbstract network, int scenario,
+            Object initialState) {
+        super(id, dataIndex, network, scenario, initialState);
 
         this.state = initialState;
 
