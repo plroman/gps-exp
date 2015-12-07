@@ -150,80 +150,7 @@ def producePlot(userArgs)
         out.puts "#{args[:wildcard]}"
     end
 
-    if args[:plotType] == 'curves' then
-        producePlotCurves(args)
-    else
-        producePlotBars(args)
-    end
-end
-
-# Called to create plots with curves
-def producePlotCurves(args)
-    # Overwrite default titles
-    titles = {}
-    $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
-    args[:titles].each { |k, v| titles[k] = v }
-
-    File.open("#{args[:output]}.plot", "a") do |out|
-        out.puts ""
-        out.puts "# Header for curves plots"
-        out.puts "set boxwidth 0.2"
-        out.puts ""
-        out.puts "plot \\"
-
-        args[:files].map { |file|
-            # The column range is not the same for simple and priority gossip
-            isPriorityGossip = false
-            range = *(2..2).step(7)
-            if $mapFilenameTitlePriority[file][1] then
-                isPriorityGossip = true
-                range = *(2..16).step(7)
-            end
-
-            range.each_with_index { |colMean, i|
-                colStd    = colMean + 1
-                colMin    = colMean + 2
-                colQ1     = colMean + 3
-                colMedian = colMean + 4
-                colQ3     = colMean + 5
-                colMax    = colMean + 6
-
-                # Add the suffix to the title if it's a priority gossip
-                title = titles[file]
-                title += $titlesPrioritySuffixes[i] if isPriorityGossip
-
-                # Line of means with symbols to differentiate them
-                out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                    " using 1:#{colMean}" +
-                    " with linespoints pointinterval #{args[:xtics]}" +
-                    " #{args[:colors].next()}" +
-                    " #{args[:dashTypes].next()}" +
-                    " #{args[:pointTypes].next()}" +
-                    " title '#{title}'" +
-                    ", \\"
-
-                if args[:withWhiskerBars] then
-                    # Box and whisker bars with min, q1, q3, max
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{colQ1}:#{colMin}:#{colMax}:#{colQ3}" +
-                        " with candlesticks" +
-                        " #{args[:colors].current()}" +
-                        " notitle" +
-                        " whiskerbars" +
-                        ", \\"
-                    # Small box just for the mean
-                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using 1:#{colMean}:#{colMean}:#{colMean}:#{colMean}" +
-                        " with candlesticks" +
-                        " #{args[:colors].current()}" +
-                        " notitle" +
-                        ", \\"
-                end
-            }
-        }
-    end
-
-    callGNuplot(args[:output])
+    producePlotBars(args)
 end
 
 # Called to create plots with bars (histogram)
@@ -284,16 +211,28 @@ def producePlotBars(args)
                 xtic = ""
                 xtic = ":xtic(1)" if plotLineCounter == 0
 
-                # Means with symbols to differentiate them
-                out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                    " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
-                    " with points" +
-                    " #{args[:colors].next()}" +
-                    " #{args[:pointTypes].next()}" +
-                    " title '#{title}'" +
-                    ", \\"
+                # Add a curve if asked, just points otherwise
+                if args[:plotType] == 'curves' then
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
+                        " with linespoints pointinterval #{args[:xtics]}" +
+                        " #{args[:colors].next()}" +
+                        " #{args[:dashTypes].next()}" +
+                        " #{args[:pointTypes].next()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                else
+                    # Means with symbols to differentiate the bars
+                    out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
+                        " with points" +
+                        " #{args[:colors].next()}" +
+                        " #{args[:pointTypes].next()}" +
+                        " title '#{title}'" +
+                        ", \\"
+                end
 
-                # Add the plot line with the given level of details
+                # Add the box and whiskers if asked
                 if args[:withWhiskerBars] then
                     # Box and whisker bars with min, q1, q3, max
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
