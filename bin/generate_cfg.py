@@ -93,6 +93,12 @@ def initArgParser():
         default = 50,
         )
     parser.add_argument(
+        "--scenario",
+        help = "scenario 1: array [11101], scenario 2: append only string",
+        type = int, metavar = "INT",
+        default = 1,
+        )
+    parser.add_argument(
         "--sources",
         help = "number of nodes that send an initial message",
         type = int, metavar = "INT",
@@ -176,6 +182,11 @@ if len(args.simulationId) == 0 or len(args.simulationId) > simulationIdMaxLength
     raise argparse.ArgumentTypeError("The given simulation id needs to have a "
         + "length between 1 and {}".format(simulationIdMaxLength))
 
+# Verify the scenario value
+if args.scenario not in [1, 2]:
+    raise argparse.ArgumentTypeError("The given scenario has an unexpected "
+        + "value: " + args.scenario)
+
 # Set the default hop thresholds
 # hopThreshold1 = ceil(log(nodes * density) / log(fanout))
 # hopThreshold2 = hopThreshold1 + 1
@@ -186,7 +197,8 @@ if args.hopThreshold2 == None:
 
 # Add 1 round to the simulation time because the stats are produced at the
 # beginning of each round and not at the end (see java code)
-args.endTime += 1
+# Add another round because the simulation finishes at endTime - 1
+args.endTime += 2
 
 # Create directory if necessary
 if not os.path.isdir(args.directory):
@@ -218,6 +230,7 @@ DB_BATCH_SIZE    {}
 SOURCES          {}
 VARIABLES        {}
 DELAY_UPDATES    {}
+SCENARIO         {}
 
 #######################
 # Parameters of gossip
@@ -231,9 +244,9 @@ DUP_SEND_S       {}
 HOP_THRESHOLD_1  {}
 HOP_THRESHOLD_2  {}
 """.format(args.nodes, args.density, args.endTime, args.latencyMin, args.latencyMax,
-    args.step, args.stepRps, args.dbBatchSize, args.sources, args.variables, args.delayUpdates,
-    args.fanout, args.rpsViewSize, args.alpha, args.beta,
-    args.dupSendP, args.dupSendS, args.hopThreshold1, args.hopThreshold2))
+    args.step, args.stepRps, args.dbBatchSize, args.sources, args.variables,
+    args.delayUpdates, args.scenario, args.fanout, args.rpsViewSize, args.alpha,
+    args.beta, args.dupSendP, args.dupSendS, args.hopThreshold1, args.hopThreshold2))
 
     # Add the common chunks of the file
     writer.write("""
@@ -257,6 +270,8 @@ control.obs.step                    STEP
 control.obs.protocol                {0}
 control.obs.density                 DENSITY
 control.obs.sources                 SOURCES
+control.obs.variables               VARIABLES
+control.obs.scenario                SCENARIO
 
 protocol.transport                  UniformRandomTransport
 protocol.transport.mindelay         LATENCY_MIN
@@ -284,6 +299,7 @@ protocol.{0}.linkableP              neighboursP
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
 protocol.{0}.variables              VARIABLES
+protocol.{0}.scenario               SCENARIO
 """.format(args.protocol))
 
     # Add the chunk common to both priority gossips
@@ -316,10 +332,11 @@ protocol.{0}.linkableP              neighboursP
 protocol.{0}.linkableS              neighboursS
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
+protocol.{0}.variables              VARIABLES
+protocol.{0}.scenario               SCENARIO
 protocol.{0}.tagsActivated          {1}
 protocol.{0}.dupSendP               DUP_SEND_P
 protocol.{0}.dupSendS               DUP_SEND_S
-protocol.{0}.variables              VARIABLES
 """.format(args.protocol, "{}".format(args.useTags).lower()))
 
     # Add the chunk specific to priority gossip using hops
@@ -332,9 +349,10 @@ protocol.{0}.linkableS              neighboursS
 protocol.{0}.linkablePS             neighboursPS
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
+protocol.{0}.variables              VARIABLES
+protocol.{0}.scenario               SCENARIO
 protocol.{0}.hopThreshold1          HOP_THRESHOLD_1
 protocol.{0}.hopThreshold2          HOP_THRESHOLD_2
-protocol.{0}.variables              VARIABLES
 """.format(args.protocol))
 
     # Add the chunck specific to the database (if asked in the options)
