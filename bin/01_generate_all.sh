@@ -57,6 +57,7 @@ commonOptions="$@"
     --scenario 2 --variables 1 --sources 10 \
     ${commonOptions}
 
+for density in 0.1 0.01 0.001; do
     "${scriptGenerateCfg}" "${pathDir}/scenario1" "duplicate" "dup_${density}d" \
         --scenario 1 --variables 10 --sources 10 \
         --density "${density}" ${commonOptions}
