@@ -65,7 +65,7 @@ class << $colors
 end
 
 # Define curves point types
-$pointTypes = [1, 2, 4, 6, 8, 12, 10, 14]
+$pointTypes = [1, 2, 4, 8, 6, 10, 12]
 class << $pointTypes
     attr_accessor :index
     def next()
@@ -78,7 +78,7 @@ class << $pointTypes
 end
 
 # Define curves point types
-$dashTypes = [1, 2, 3, 4, 5, 6, 7 ,8, 9 ,10]
+$dashTypes = [1, 2, 3, 4, 5, 6, 7]
 class << $dashTypes
     attr_accessor :index
     def next()
@@ -283,7 +283,7 @@ $commonArgs = {
         :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
         :yrange         => "[0:100]",
-        :xrange         => "[8:17]",
+        :xrange         => "[8:20]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
@@ -295,6 +295,8 @@ $commonArgs = {
         :inputExtension => ".consistencies.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Consistency",
+        :xrange         => "[:20]",
+        :yrange         => "[90:100]",
         :yFormat        => "%.3f%%",
         :xtics          => 1,
         :keyPlace       => "right bottom reverse Left",
@@ -306,6 +308,7 @@ $commonArgs = {
         :inputExtension => ".prefix.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Longest prefix",
+        :xrange         => "[:20]",
         :yrange         => "[0:]",
         :xtics          => 1,
         :yFormat        => "%.0f",
@@ -318,7 +321,7 @@ $commonArgs = {
         :xlabel         => "Node class",
         :ylabel         => "Messages latency (rounds)",
         :xrange         => "[0.5:5]",
-        :yrange         => "[0:10]",
+        :yrange         => "[0:13]",
         :ytics          => 1,
         :yFormat        => "%.0f",
     },
@@ -329,7 +332,7 @@ $commonArgs = {
         :inputExtension => ".gossips.csv",
         :xlabel         => "Number of unique messages sent",
         :ylabel         => "Number of nodes",
-        :xrange         => "[0.5:]", # TODO: find the end of the range?
+        :xrange         => "[0.5:10]", # TODO: find the end of the range?
         :yrange         => "[1:]",
         :yFormat        => "%.0f",
         :keyPlace       => "right top reverse Left",
@@ -354,23 +357,16 @@ def plotAll()
     $mapFilenameTitlePriority["simple"] = ["Simple", false]
     densities.each { |density|
         $mapFilenameTitlePriority["dup_#{density}d"] = ["GPS: d=#{density}", true]
-        $mapFilenameTitlePriority["hop_#{density}d"] = ["Hop: d=#{density}", true]
     }
 
     densities.each { |density|
         ["dissemination", "consistencies", "prefix"].each { |plot|
 
             producePlot({
-                :output => "#{plot}_sd_#{density}d",
+                :output => "#{plot}_gps_#{density}d",
                 :files => ["simple", "dup_#{density}d"],
                 }.merge($commonArgs[plot])
                 )
-
-            # producePlot({
-            #     :output => "#{plot}_sh_#{density}d",
-            #     :files => ["simple", "hop_#{density}d"],
-            #     }.merge($commonArgs[plot])
-            #     )
         }
 
         ["gossips"].each { |plot|
@@ -379,7 +375,7 @@ def plotAll()
                 $mapFilenameTitlePriority["dup_#{density}d.#{round}r"] = ["GPS: d=#{density}", true]
 
                 producePlot({
-                    :output => "#{plot}_#{density}d_#{round}r",
+                    :output => "#{plot}_gps_#{density}d_#{round}r",
                     :files => ["dup_#{density}d.#{round}r"],
                     }.merge($commonArgs[plot])
                     )
@@ -395,7 +391,7 @@ def plotAll()
         }
 
         producePlot({
-            :output => "#{plot}_sd",
+            :output => "#{plot}_gps",
             :files => $files,
             }.merge($commonArgs[plot])
             )
