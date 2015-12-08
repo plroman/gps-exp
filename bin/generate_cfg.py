@@ -90,7 +90,7 @@ def initArgParser():
         "--rpsViewSize",
         help = "number of nodes to store in the view of the Random Peer Sampling",
         type = int, metavar = "INT",
-        default = 50,
+        default = 100,
         )
     parser.add_argument(
         "--scenario",
