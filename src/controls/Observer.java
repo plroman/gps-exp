@@ -19,15 +19,20 @@ import utils.TupleRowMessageTable;
 public class Observer implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
+    private static final String PAR_NETWORK_SIZE = "networkSize";
     private static final String PAR_DENSITY = "density";
     private static final String PAR_SOURCES = "sources";
     private static final String PAR_VARIABLES = "variables";
     private static final String PAR_SCENARIO = "scenario";
     private static int protocolId;
+    private static int networkSize;
     private static double density;
     private static int sources;
     private static int variables;
     private static int scenario;
+
+    private static int numberPrimary;
+    private static int numberSecondary;
 
     // Contains the accumulated csv to output at the end
     private List<String> nbGossipsBetweenClassesCsv;
@@ -35,12 +40,16 @@ public class Observer implements Control {
 
     public Observer(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        networkSize = Configuration.getInt(prefix + "." + PAR_NETWORK_SIZE);
         density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
         sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
         variables = Configuration.getInt(prefix + "." + PAR_VARIABLES);
         scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
+
+        numberPrimary = (int) Math.round(density * Network.size());
+        numberSecondary = networkSize - numberPrimary;
     }
 
     /*
@@ -99,8 +108,6 @@ public class Observer implements Control {
         }
 
         // Gather the messages informations from the nodes
-        long primary = 0;
-        long secondary = 0;
         long messagesSentByPrimary = 0;
         long messagesSentBySecondary= 0;
         long messagesReceivedByPrimary = 0;
@@ -121,13 +128,11 @@ public class Observer implements Control {
             // Nodes in simple gossip are considered as primary
             if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
                     || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
-                primary++;
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
                 if (recv > 0) primaryWhoReceivedOneMsg++;
                 if (recvDiff == sources) primaryWhoReceivedAllMsg++;
             } else {
-                secondary++;
                 messagesSentBySecondary += sent;
                 messagesReceivedBySecondary += recv;
                 if (recv > 0) secondaryWhoReceivedOneMsg++;
@@ -141,13 +146,13 @@ public class Observer implements Control {
         double percentagePrimaryReceivedAllMsg = 0;
         double percentageSecondaryReceivedAllMsg = 0;
 
-        if (primary > 0) {
-            percentagePrimaryReceivedOneMsg = 100.0 * primaryWhoReceivedOneMsg / primary;
-            percentagePrimaryReceivedAllMsg = 100.0 * primaryWhoReceivedAllMsg / primary;
+        if (numberPrimary > 0) {
+            percentagePrimaryReceivedOneMsg = 100.0 * primaryWhoReceivedOneMsg / numberPrimary;
+            percentagePrimaryReceivedAllMsg = 100.0 * primaryWhoReceivedAllMsg / numberPrimary;
         }
-        if (secondary > 0) {
-            percentageSecondaryReceivedOneMsg = 100.0 * secondaryWhoReceivedOneMsg / secondary;
-            percentageSecondaryReceivedAllMsg = 100.0 * secondaryWhoReceivedAllMsg / secondary;
+        if (numberSecondary > 0) {
+            percentageSecondaryReceivedOneMsg = 100.0 * secondaryWhoReceivedOneMsg / numberSecondary;
+            percentageSecondaryReceivedAllMsg = 100.0 * secondaryWhoReceivedAllMsg / numberSecondary;
         }
 
         // Gather the consistency informations from the nodes
@@ -270,11 +275,11 @@ public class Observer implements Control {
         // Compute the consistency stats
         double percentagePrimaryConsistent = 0;
         double percentageSecondaryConsistent = 0;
-        if (primary > 0) {
-            percentagePrimaryConsistent = 100.0 * consistentPrimary / primary;
+        if (numberPrimary > 0) {
+            percentagePrimaryConsistent = 100.0 * consistentPrimary / numberPrimary;
         }
-        if (secondary > 0) {
-            percentageSecondaryConsistent = 100.0 *  consistentSecondary / secondary;
+        if (numberSecondary > 0) {
+            percentageSecondaryConsistent = 100.0 * consistentSecondary / numberSecondary;
         }
 
         // Compute the weighted sums
@@ -303,9 +308,9 @@ public class Observer implements Control {
                 // -1 because executed before protocol (it's actually the stats
                 // of the previous round)
 
-                primary + secondary,
-                primary,
-                secondary,
+                numberPrimary + numberSecondary,
+                numberPrimary,
+                numberSecondary,
 
                 percentageAllReceivedOneMsg,
                 percentagePrimaryReceivedOneMsg,
@@ -447,8 +452,18 @@ public class Observer implements Control {
                 }
 
                 long nbNodes = class2class.get(direction).get(nbGossips).getValue();
-                nbGossipsBetweenClassesCsv.add(Global.format("%02d,%s,%d,%d",
-                        CommonState.getTime() - 1, direction, nbGossips, nbNodes));
+
+                // Put the number of nodes in a percentage
+                double percentageNodes;
+                if (direction.equals("p2p") || direction.equals("p2s")) {
+                    percentageNodes = 100.0 * nbNodes / numberPrimary;
+                } else {
+                    percentageNodes = 100.0 * nbNodes / numberSecondary;
+                }
+
+                nbGossipsBetweenClassesCsv.add(Global.format("%02d,%s,%d,%f",
+                        CommonState.getTime() - 1, direction, nbGossips,
+                        percentageNodes));
             }
         }
     }

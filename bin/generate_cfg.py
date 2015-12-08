@@ -268,6 +268,7 @@ init.src.delay                      DELAY_UPDATES
 control.obs                         Observer
 control.obs.step                    STEP
 control.obs.protocol                {0}
+control.obs.networkSize             NETWORK_SIZE
 control.obs.density                 DENSITY
 control.obs.sources                 SOURCES
 control.obs.variables               VARIABLES
