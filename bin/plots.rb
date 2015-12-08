@@ -211,10 +211,14 @@ def producePlotBars(args)
                 xtic = ""
                 xtic = ":xtic(1)" if plotLineCounter == 0
 
-                # Add a curve if asked, just points otherwise
+                # Use the median in every plot except in the latencies plot, we use the mean
+                colMain = colMedian
+                colMain = colMean if args[:plot] == "latencies"
+
                 if args[:plotType] == 'curves' then
+                    # Curve between each points
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}" +
                         " with linespoints pointinterval #{args[:xtics]}" +
                         " #{args[:colors].next()}" +
                         " #{args[:dashTypes].next()}" +
@@ -222,11 +226,12 @@ def producePlotBars(args)
                         " title '#{title}'" +
                         ", \\"
                 else
-                    # Means with symbols to differentiate the bars
+                    # Simple points with symbols to differentiate the bars
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}" +
                         " with points" +
                         " #{args[:colors].next()}" +
+                        " #{args[:dashTypes].next()}" +
                         " #{args[:pointTypes].next()}" +
                         " title '#{title}'" +
                         ", \\"
@@ -242,12 +247,12 @@ def producePlotBars(args)
                         " notitle" +
                         " whiskerbars" +
                         ", \\"
-                    # Small box just for the mean
+                    # Small box just for the main column
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMean}:#{colMean}:#{colMean}:#{colMean}#{xtic}" +
+                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}:#{colMain}:#{colMain}:#{colMain}#{xtic}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
-                        " #{args[:dashTypes].next()}" +
+                        " #{args[:dashTypes].current()}" +
                         " notitle" +
                         " whiskerbars" +
                         ", \\"
