@@ -47,9 +47,6 @@ public class Observer implements Control {
         scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
-
-        numberPrimary = (int) Math.round(density * Network.size());
-        numberSecondary = networkSize - numberPrimary;
     }
 
     /*
@@ -106,6 +103,10 @@ public class Observer implements Control {
         if (isSimpleGossip) {
             density = 1;
         }
+
+        // Compute the number of P and S once the density has been modified for simple
+        numberPrimary = (int) Math.round(density * Network.size());
+        numberSecondary = networkSize - numberPrimary;
 
         // Gather the messages informations from the nodes
         long messagesSentByPrimary = 0;
