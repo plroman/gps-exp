@@ -61,11 +61,7 @@
       of nodes receiving all the messages stay ~same
     - by default: plots contain box and whiskers, 1M nodes, pgossiphop not used
 
-008_update_delays/00
-                  01
-                  03
-                  05
-                  10
+008_update_delays/{00,01,03,05,10}
     - 10 updates in total, 1 every "delay" rounds, see the impact on consistency
     - S nodes are more consistent than P nodes
       P and simple are equivalent
@@ -75,3 +71,42 @@
     => the more P nodes, the less P are consistent and the more S are consistent
     - for delay = 0: ~0% consistency for one round for all nodes, it arrives
       sooner for the P nodes
+
+009_rps_viewsize
+    - see difference between a view size of 50 and of 100
+    - some runs end up with 0 nodes receiving all msg, there are more with a
+      view size of 50 than that of 100
+    - from now on, default rps view size = 100
+
+010_number_updates/{01,03,20}
+    - 1 update every round for the first X rounds
+    - the consistency plots are the ones expected (same as 10 updates), and
+      the number of gossips between classes is the same from one round to
+      another
+
+011_msg_latency/{01-05,03-03}
+    - time for a message to reach its target is uniform between X and Y
+    - 01-05: plots are similar to previous ones, but with smoother curves and
+      bigger boxes and wiskers, the evolution in the gossips plots is slower,
+      the consistency is lower (60%)
+    - 03-03: similar plots too, curves are not smoother but just "larger" as
+      the points are more widely spread, consistency is even lower (40%)
+    - 03-03: warning: latencies plot is wrong, all lat must be multiplied by 3
+
+012_dup_send_s/{01,02,03,04,05,06,07,08,09,10}
+    - send to P on 1st receipt, send to S on X receipt
+    - higher X means higher latency for S
+    - I thought consistency would follow a normal law, with the highest at 05
+      but it's not exactly that. 04 and 05 are higher but 03 is lower than 02.
+      From 07 on, consistency slowly decreases to worse than the one with 02
+    - the pdf file contains the consistency for 0.1d for all values of X
+
+013_both_scenarii/scenario{1,2}
+    - scenario1: array of 10 distributed variables, iconsistency when there is
+      a 1 after a 0 (e.g., [11101])
+      scenario2: 1 distributed variable append only array, inconsistency when
+      array of round r doesn't contain array of round r-1
+    - with 10 updates from different sources, the two scenarii behave the same
+    - the gossips plots between classes are similar between each round and
+      between each density (higher variance with lower density)
+    - from now on, only scenario 2 will be done
