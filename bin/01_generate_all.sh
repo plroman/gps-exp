@@ -47,21 +47,12 @@ cd "${OLDPWD}"
 # Assign the firsts arguments
 pathDir="$1"
 shift
-commonOptions="$@"
+commonOptions="--scenario 2 --variables 1 --sources 10 $@"
 
 # Generate all the cfg
-"${scriptGenerateCfg}" "${pathDir}/scenario1" "simple" "simple" \
-    --scenario 1 --variables 10 --sources 10 \
-    ${commonOptions}
-"${scriptGenerateCfg}" "${pathDir}/scenario2" "simple" "simple" \
-    --scenario 2 --variables 1 --sources 10 \
-    ${commonOptions}
+"${scriptGenerateCfg}" "${pathDir}" "simple" "simple" ${commonOptions}
 
 for density in 0.1 0.01 0.001; do
-    "${scriptGenerateCfg}" "${pathDir}/scenario1" "duplicate" "dup_${density}d" \
-        --scenario 1 --variables 10 --sources 10 \
-        --density "${density}" ${commonOptions}
-    "${scriptGenerateCfg}" "${pathDir}/scenario2" "duplicate" "dup_${density}d" \
-        --scenario 2 --variables 1 --sources 10 \
+    "${scriptGenerateCfg}" "${pathDir}" "duplicate" "dup_${density}d" \
         --density "${density}" ${commonOptions}
 done

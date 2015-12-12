@@ -113,8 +113,8 @@ def initArgParser():
     parser.add_argument(
         "--delayUpdates",
         help = "delay between each update",
-        type = int, metavar = "INT",
-        default = 1,
+        type = float, metavar = "FLOAT",
+        default = 1.0,
         )
     parser.add_argument(
         "--alpha",
