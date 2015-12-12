@@ -106,7 +106,7 @@ def producePlot(userArgs)
         :dashTypes      => $dashTypes,
         :dashTypesStart => 0,
         :pointTypes     => $pointTypes,
-        :pointTypeStart => 0,
+        :pointTypeStart => 1,
         :xrange         => "[:]",
         :yrange         => "[:]",
         :xlabel         => "",
@@ -288,7 +288,7 @@ $commonArgs = {
         :xlabel         => "Time (rounds)",
         :ylabel         => "CDF dissemination",
         :yrange         => "[0:100]",
-        :xrange         => "[8:20]",
+        :xrange         => "[10:20]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
@@ -301,8 +301,8 @@ $commonArgs = {
         :xlabel         => "Time (rounds)",
         :ylabel         => "Consistency",
         :xrange         => "[:20]",
-        :yrange         => "[90:100]",
-        :yFormat        => "%.3f%%",
+        :yrange         => "[92:]",
+        :yFormat        => "%.0f%%",
         :xtics          => 1,
         :keyPlace       => "right bottom reverse Left",
     },
@@ -313,7 +313,7 @@ $commonArgs = {
         :inputExtension => ".prefix.csv",
         :xlabel         => "Time (rounds)",
         :ylabel         => "Longest prefix",
-        :xrange         => "[:20]",
+        :xrange         => "[:]",
         :yrange         => "[0:]",
         :xtics          => 1,
         :yFormat        => "%.0f",
@@ -326,7 +326,7 @@ $commonArgs = {
         :xlabel         => "Node class",
         :ylabel         => "Messages latency (rounds)",
         :xrange         => "[0.5:5]",
-        :yrange         => "[0:13]",
+        :yrange         => "[0:15]",
         :ytics          => 1,
         :yFormat        => "%.0f",
     },
@@ -337,11 +337,11 @@ $commonArgs = {
         :inputExtension => ".gossips.csv",
         :xlabel         => "Number of unique messages sent",
         :ylabel         => "Number of nodes",
-        :xrange         => "[0.5:10]", # TODO: find the end of the range?
+        :xrange         => "[0.5:5]", # TODO: find the end of the range?
         :yrange         => "[1:]",
-        :yFormat        => "%.0f",
+        :yFormat        => "%.0f%%",
         :keyPlace       => "right top reverse Left",
-        :wildcard       => "set logscale y"
+        # :wildcard       => "set logscale y"
     },
 }
 
@@ -355,8 +355,7 @@ end
 def plotAll()
     densities = [0.1, 0.01, 0.001]
     roundsGossips = []
-    roundsGossips.push(*(2..5))
-    roundsGossips.push(*(12..17))
+    roundsGossips.push(*(1..50))
 
     # Give a title to each file and store if it's priority gossip
     $mapFilenameTitlePriority["simple"] = ["Simple", false]
