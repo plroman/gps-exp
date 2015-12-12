@@ -22,14 +22,14 @@ public class SourceSetter implements Control {
     private static int protocolId;
     private static int numberSources;
     private static int numberVariables;
-    private static int delay;
+    private static double delay;
 
 
     public SourceSetter(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         numberSources = Configuration.getInt(prefix + "." + PAR_NUMBER_SOURCES);
         numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
-        delay = Configuration.getInt(prefix + "." + PAR_DELAY);
+        delay = Configuration.getDouble(prefix + "." + PAR_DELAY);
     }
 
     /*
@@ -54,7 +54,7 @@ public class SourceSetter implements Control {
             // round robin style (see % numberVariables)
             PriorityQueue<TupleUpdate> updates = new PriorityQueue<>();
             if (i < numberSources) {
-                int round = i * delay;
+                int round = (int) Math.floor(i * delay);
                 int index = i % numberVariables;
                 // random must be != 0
                 Integer random = CommonState.r.nextInt();
