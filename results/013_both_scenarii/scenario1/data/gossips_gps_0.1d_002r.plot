@@ -25,12 +25,12 @@ space = bw/5
 set boxwidth bw
 
 plot \
-	'dup_0.1d.002r.gossips.csv' using ($0+1.5*0*(space+bw)):6 with points linecolor rgb '#000000' dashtype 1 pointtype 1 title 'P to P', \
+	'dup_0.1d.002r.gossips.csv' using ($0+1.5*0*(space+bw)):6 with points linecolor rgb '#000000' dashtype 1 pointtype 2 title 'P to P', \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*0*(space+bw)):5:4:8:7:xtic(1) with candlesticks linecolor rgb '#000000' notitle whiskerbars, \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*0*(space+bw)):6:6:6:6:xtic(1) with candlesticks linecolor rgb '#000000' dashtype 1 notitle whiskerbars, \
-	'dup_0.1d.002r.gossips.csv' using ($0+1.5*1*(space+bw)):13 with points linecolor rgb '#F90101' dashtype 2 pointtype 2 title 'P to S', \
+	'dup_0.1d.002r.gossips.csv' using ($0+1.5*1*(space+bw)):13 with points linecolor rgb '#F90101' dashtype 2 pointtype 4 title 'P to S', \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*1*(space+bw)):12:11:15:14 with candlesticks linecolor rgb '#F90101' notitle whiskerbars, \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*1*(space+bw)):13:13:13:13 with candlesticks linecolor rgb '#F90101' dashtype 2 notitle whiskerbars, \
-	'dup_0.1d.002r.gossips.csv' using ($0+1.5*2*(space+bw)):20 with points linecolor rgb '#0266C8' dashtype 3 pointtype 4 title 'S to S', \
+	'dup_0.1d.002r.gossips.csv' using ($0+1.5*2*(space+bw)):20 with points linecolor rgb '#0266C8' dashtype 3 pointtype 8 title 'S to S', \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*2*(space+bw)):19:18:22:21 with candlesticks linecolor rgb '#0266C8' notitle whiskerbars, \
 	'dup_0.1d.002r.gossips.csv' using ($0+1.5*2*(space+bw)):20:20:20:20 with candlesticks linecolor rgb '#0266C8' dashtype 3 notitle whiskerbars, \
