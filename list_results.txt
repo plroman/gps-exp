@@ -110,3 +110,9 @@
     - the gossips plots between classes are similar between each round and
       between each density (higher variance with lower density)
     - from now on, only scenario 2 will be done
+
+014_multiple_updates_per_round/02
+    - instead of 1 update per round, do X per round for the first 10 rounds
+    - overall the consistency is lower, and the difference between P and S is
+      greater but not by a lot
+    - number of gossips between classes increases as expected
