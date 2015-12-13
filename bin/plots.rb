@@ -275,7 +275,17 @@ end
 
 # Launch a gnuplot process with the generated .plot to create the pdf
 def callGNuplot(fileName)
-    system "gnuplot < #{fileName}.plot && echo Plot ready: #{$dir}/#{fileName}.pdf"
+    command = "
+    gnuplot < #{fileName}.plot
+    if [[ $? -eq 0 ]]; then
+        echo Plot ready: #{$dir}/#{fileName}.pdf
+    else
+        # Gnuplot creates empty pdf file even if it fails
+        rm #{fileName}.pdf
+        echo Plot failed: #{$dir}/#{fileName}.pdf
+    fi
+    "
+    system command
 end
 
 
@@ -376,11 +386,18 @@ def plotAll()
         ["gossips"].each { |plot|
             roundsGossips.each { |round|
                 round = "%03d" % round
-                $mapFilenameTitlePriority["dup_#{density}d.#{round}r"] = ["GPS: d=#{density}", true]
+                file = "dup_#{density}d.#{round}r"
+
+                # Skip non existing files
+                if not File.exists?("#{file}#{$commonArgs[plot][:inputExtension]}") then
+                    next
+                end
+
+                $mapFilenameTitlePriority[file] = ["GPS: d=#{density}", true]
 
                 producePlot({
                     :output => "#{plot}_gps_#{density}d_#{round}r",
-                    :files => ["dup_#{density}d.#{round}r"],
+                    :files => [file],
                     }.merge($commonArgs[plot])
                     )
             }
