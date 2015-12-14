@@ -39,6 +39,7 @@ def splitCsvIntoDataframes(filename):
     bufferRounds    = io.StringIO('')
     bufferLatencies = io.StringIO('')
     bufferGossips   = io.StringIO('')
+    bufferDissSec   = io.StringIO('')
 
     buffer = None
     with open(filename) as file:
@@ -52,8 +53,11 @@ def splitCsvIntoDataframes(filename):
             if re.match('^========== LATENCIES', line):
                 buffer = bufferLatencies
                 continue
-            if re.match('^========== GOSSIPS', line):
+            if re.match('^========== GOSSIPS BETWEEN CLASSES', line):
                 buffer = bufferGossips
+                continue
+            if re.match('^========== DISSEMINATION SECONDARIES', line):
+                buffer = bufferDissSec
                 continue
             # Append the line to the correct buffer
             print(line, file = buffer, end = '')
@@ -62,11 +66,13 @@ def splitCsvIntoDataframes(filename):
     bufferRounds.seek(0)
     bufferLatencies.seek(0)
     bufferGossips.seek(0)
+    bufferDissSec.seek(0)
 
     # Return one dataframe per contained csv
     return (pd.read_csv(bufferRounds),
         pd.read_csv(bufferLatencies),
-        pd.read_csv(bufferGossips))
+        pd.read_csv(bufferGossips),
+        pd.read_csv(bufferDissSec))
 
 # Fill a dataframe needed for a plot from the given column names
 def fillPlotDataframe(df, dfGrouped, columsNames):
@@ -85,10 +91,10 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
 # 0,
 # 1,
 # 2,
-def disseminationCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+def disseminationCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the dissemination dataframe
     columnNames = [('recvAll', 'Simple')]
-    if isPrimaryGossip:
+    if isPriorityGossip:
         columnNames = [('recvAllP', 'P'), ('recvAllS', 'S'), ('recvAll', 'P+S')]
 
     # Create the dataframe needed for the dissemination CDF plot
@@ -104,10 +110,10 @@ def disseminationCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
 # 0,
 # 1,
 # 2,
-def consistenciesCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+def consistenciesCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the consistencies df
     columnNames = [('consist', 'Simple')]
-    if isPrimaryGossip:
+    if isPriorityGossip:
         columnNames = [('consistP', 'P'), ('consistS', 'S'), ('consist', 'P+S')]
 
     # Create the dataframe needed for the consistencies CDF plot
@@ -123,10 +129,10 @@ def consistenciesCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
 # 0,
 # 1,
 # 2,
-def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
+def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the consistencies df
     columnNames = [('prefix', 'Simple')]
-    if isPrimaryGossip:
+    if isPriorityGossip:
         columnNames = [('prefixP', 'P'), ('prefixS', 'S'), ('prefix', 'P+S')]
 
     # Create the dataframe needed for the consistencies CDF plot
@@ -143,7 +149,7 @@ def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPrimaryGossip):
 # P,
 # S,
 # P+S,
-def latenciesCsv(dfLatenciesSum, inputFilename, isPrimaryGossip):
+def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
     # Row names for the latencies store and dataframe
     latenciesIndex = ['Simple', 'P', 'S', 'P+S']
 
@@ -177,9 +183,9 @@ def latenciesCsv(dfLatenciesSum, inputFilename, isPrimaryGossip):
 # 0,
 # 1,
 # 2,
-def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPrimaryGossip):
+def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPriorityGossip):
     # There is no classes in simple gossip, so skip this csv
-    if not isPrimaryGossip:
+    if not isPriorityGossip:
         return
 
     # Aggregate the values in the grouped dataframe
@@ -215,6 +221,28 @@ def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPrimaryGossip):
     print('Generated ' + gossipsFilename
         + ' with {:03} in ' + '{}'.format(dfGossips.index.levels[0].tolist()))
 
+# round, messageId 0 recv by S, mId 1 recv by S, mId 2 recv by S, ...
+# 0,
+# 1,
+# 2,
+def dissemSecondCsv(dfDissSecGrouped, inputFilename, isPriorityGossip):
+    # There is no secondaries in simple gossip, so skip this csv
+    if not isPriorityGossip:
+        return
+
+    columnNames = []
+    for column in dfDissSecGrouped.first().columns:
+        columnNames.append((column, column))
+
+    # Create the dataframe needed for the dissemination CDF plot
+    dfDissSec = pd.DataFrame(index = dfDissSecGrouped.first().index)
+    dfDissSec = fillPlotDataframe(dfDissSec, dfDissSecGrouped, columnNames)
+
+    # Compute the output filename from the first input file and write the csv to it
+    dissSecFilename = re.sub('\.out\.[0-9]+', '.dissSecondaries.csv', inputFilename)
+    dfDissSec.to_csv(dissSecFilename)
+    print('Generated ' + dissSecFilename)
+
 
 # Read the arguments from the command line
 args = initArgParser()
@@ -233,23 +261,27 @@ gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.inputs[0])
 dfRoundsGrouped  = None
 dfLatenciesSum   = None
 dfGossipsGrouped = None
+dfDissSecGrouped = None
 for csv in args.inputs:
-    dfRounds, dfLatencies, dfGossips = splitCsvIntoDataframes(csv)
+    dfRounds, dfLatencies, dfGossips, dfDissSec = splitCsvIntoDataframes(csv)
     dfRoundsGrouped  = pd.concat([dfRoundsGrouped, dfRounds])
     dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
     dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
+    dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
 
 # Group/aggregate them
 dfRoundsGrouped = dfRoundsGrouped.groupby('round')
 dfLatenciesSum = dfLatenciesSum.groupby(['class', 'latency']).aggregate(np.sum)
 dfGossipsGrouped = dfGossipsGrouped.groupby(['round', 'class2class', 'gossips'])
+dfDissSecGrouped = dfDissSecGrouped.groupby('round')
 
 # Extract different columns if it's a simple or priority gossip
-isPrimaryGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
+isPriorityGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
 
 # Create all the csv needed for the plots
-disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
-consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
-longestPrefixCsv(dfRoundsGrouped,  args.inputs[0], isPrimaryGossip)
-latenciesCsv    (dfLatenciesSum,   args.inputs[0], isPrimaryGossip)
-gossipsRoundsCsv(dfGossipsGrouped, args.inputs[0], isPrimaryGossip)
+disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
+consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
+longestPrefixCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
+latenciesCsv    (dfLatenciesSum,   args.inputs[0], isPriorityGossip)
+gossipsRoundsCsv(dfGossipsGrouped, args.inputs[0], isPriorityGossip)
+dissemSecondCsv (dfDissSecGrouped, args.inputs[0], isPriorityGossip)
