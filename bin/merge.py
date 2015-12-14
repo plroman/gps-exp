@@ -2,7 +2,9 @@
 # Merge several simulation outputs and create a csv for each plot
 
 import argparse
+import functools
 import io
+import math
 import os
 import re
 
@@ -18,8 +20,18 @@ OPERATIONS = [
     ('q1', lambda x: np.percentile(x, 25)),
     ('q2', lambda x: np.percentile(x, 50)),
     ('q3', lambda x: np.percentile(x, 75)),
-    ('max', max)]
+    ('max', max)
+    ]
 
+OPERATIONS_SORTED_LIST = [
+    ('mean', np.mean),
+    ('std', np.std),
+    ('min', min),
+    ('q1', lambda x: percentile(x, 0.25)),
+    ('q2', lambda x: percentile(x, 0.50)),
+    ('q3', lambda x: percentile(x, 0.75)),
+    ('max', max)
+    ]
 
 # Read the arguments from the command line, use default value if none given
 def initArgParser():
@@ -32,6 +44,30 @@ def initArgParser():
         nargs   = '+',
         )
     return parser.parse_args()
+
+# percentile function with ordered list (much faster than np.percentile)
+# From https://stackoverflow.com/questions/2374640/how-do-i-calculate-percentiles-with-python-numpy
+def percentile(N, percent, key=lambda x:x):
+    """
+    Find the percentile of a list of values.
+
+    @parameter N - is a list of values. Note N MUST BE already sorted.
+    @parameter percent - a float value from 0.0 to 1.0.
+    @parameter key - optional key function to compute value from each element of N.
+
+    @return - the percentile of the values
+    """
+    if not N:
+        return None
+    k = (len(N)-1) * percent
+    f = math.floor(k)
+    c = math.ceil(k)
+    if f == c:
+        return key(N[int(k)])
+    d0 = key(N[int(f)]) * (c-k)
+    d1 = key(N[int(c)]) * (k-f)
+    return d0+d1
+
 
 # Split a .out file into three dataframes, one for each contained csv
 def splitCsvIntoDataframes(filename):
@@ -162,9 +198,13 @@ def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
         # Doing list.extend((1,) * 10) will do the same as list.append(1) 10 times
         latenciesPerClass[classe].extend((latency,) * row.nodes)
 
+    # Sort every list in the store
+    for classe in latenciesIndex:
+        latenciesPerClass[classe].sort()
+
     # Create the dataframe needed for the latencies plot
     dfLatencies = pd.DataFrame(index = latenciesIndex)
-    for column, function in OPERATIONS:
+    for column, function in OPERATIONS_SORTED_LIST:
         # Add one column to the dataframe for each operation (mean, std, ...)
         # Do not perform the operations if the class has no latencies stored for it
         dfTmp = pd.DataFrame(
