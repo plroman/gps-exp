@@ -56,7 +56,7 @@ $colors = ["#000000", "#F90101", "#0266C8", "#01A901", "#933B00", "#3B0093"]
 class << $colors
     attr_accessor :index
     def next()
-        @index += 1
+        @index = (@index + 1) % self.size
         current()
     end
     def current()
@@ -69,7 +69,7 @@ $pointTypes = [1, 2, 4, 8, 6, 10, 12]
 class << $pointTypes
     attr_accessor :index
     def next()
-        @index += 1
+        @index = (@index + 1) % self.size
         current()
     end
     def current()
@@ -78,11 +78,11 @@ class << $pointTypes
 end
 
 # Define curves point types
-$dashTypes = [1, 2, 3, 4, 5, 6, 7]
+$dashTypes = [1, 2, 3, 4, 5, 6]
 class << $dashTypes
     attr_accessor :index
     def next()
-        @index += 1
+        @index = (@index + 1) % self.size
         current()
     end
     def current()
@@ -181,6 +181,8 @@ def producePlotBars(args)
             range = nil
             if args[:plot] == "latencies" or not $mapFilenameTitlePriority[file][1] then
                 range = *(2..2).step(7)
+            elsif args[:plot] == "dissSecondaries"
+                range = *(2..65).step(7)
             else
                 range = *(2..16).step(7)
             end
@@ -197,14 +199,18 @@ def producePlotBars(args)
                 title = nil
                 if args[:plot] == "gossips"
                     # In gossips plot, title are in [PtoP, PtoS, StoS]
-                    title = $titlesGossipsClass[plotLineCounter]
+                    title = "title '#{$titlesGossipsClass[plotLineCounter]}'"
+                elsif args[:plot] == "dissSecondaries"
+                    # Too many curves in dissSecondaries, don't print titles
+                    title = "notitle"
                 else
                     # In latencies plot, title is just the density
-                    title = titles[file]
+                    title = "title '#{titles[file]}"
                     if not args[:plot] == "latencies" and $mapFilenameTitlePriority[file][1]
                         # If plot round based and priority gossip, add P/S/P+S to the title
                         title += $titlesPrioritySuffixes[i]
                     end
+                    title += "'"
                 end
 
                 # Add xtic(1) only for the first plot line
@@ -223,7 +229,7 @@ def producePlotBars(args)
                         " #{args[:colors].next()}" +
                         " #{args[:dashTypes].next()}" +
                         " #{args[:pointTypes].next()}" +
-                        " title '#{title}'" +
+                        " #{title}" +
                         ", \\"
                 else
                     # Simple points with symbols to differentiate the bars
@@ -233,7 +239,7 @@ def producePlotBars(args)
                         " #{args[:colors].next()}" +
                         " #{args[:dashTypes].next()}" +
                         " #{args[:pointTypes].next()}" +
-                        " title '#{title}'" +
+                        " #{title}" +
                         ", \\"
                 end
 
@@ -353,6 +359,19 @@ $commonArgs = {
         :keyPlace       => "right top reverse Left",
         # :wildcard       => "set logscale y"
     },
+
+    "dissSecondaries" => {
+        :plot           => "dissSecondaries",
+        :plotType       => "curves",
+        :inputExtension => ".dissSecondaries.csv",
+        :xlabel         => "Time (rounds)",
+        :ylabel         => "CDF dissemination in Secondary",
+        :yrange         => "[1:100]",
+        :xrange         => "[0:20]",
+        :xtics          => 1,
+        :ytics          => 10,
+        :yFormat        => "%.0f%%",
+    },
 }
 
 
@@ -375,10 +394,17 @@ def plotAll()
 
     densities.each { |density|
         ["dissemination", "consistencies", "prefix"].each { |plot|
-
             producePlot({
                 :output => "#{plot}_gps_#{density}d",
                 :files => ["simple", "dup_#{density}d"],
+                }.merge($commonArgs[plot])
+                )
+        }
+
+        ["dissSecondaries"].each { |plot|
+            producePlot({
+                :output => "#{plot}_gps_#{density}d",
+                :files => ["dup_#{density}d"],
                 }.merge($commonArgs[plot])
                 )
         }
