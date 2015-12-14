@@ -385,6 +385,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.classe = classe;
     }
 
+    public Map<Long, IncrementableCounter> getReceivedMessages() {
+        return receivedMessages;
+    }
+
     public long getNumberOfMessagesReceived() {
         long out = 0;
         for (IncrementableCounter v: receivedMessages.values()) {

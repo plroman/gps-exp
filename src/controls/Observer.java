@@ -1,6 +1,7 @@
 package controls;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -34,8 +35,13 @@ public class Observer implements Control {
     private static int numberPrimary;
     private static int numberSecondary;
 
-    // Contains the accumulated csv to output at the end
+    // Contains the accumulated csvs to output at the end
     private List<String> nbGossipsBetweenClassesCsv;
+    private List<String> disseminationSecondariesCsv;
+
+    // Stores the message hashes, having a list makes them stay in the same
+    // order from one round to another
+    List<Long> listMsgHashes;
 
 
     public Observer(String prefix) {
@@ -47,6 +53,8 @@ public class Observer implements Control {
         scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
+        disseminationSecondariesCsv = new ArrayList<>();
+        listMsgHashes = new ArrayList<>();
     }
 
     /*
@@ -78,11 +86,13 @@ public class Observer implements Control {
         currentRoundStats();
         insertMessagesDB();
         storeCurrentRoundNbGossipsBetweenClasses();
+        storeCurrentRoundDisseminationSecondariesPerMessage();
 
         // Last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
             aggregateLatenciesPerClass();
             printNbGossipsBetweenClassesCsv();
+            printDisseminationSecondariesPerMessageCsv();
             // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
@@ -415,8 +425,14 @@ public class Observer implements Control {
         }
     }
 
-    // Store for the current round the number of gossips made between classes
+    // For the current round, store the number of gossips made between classes
     private void storeCurrentRoundNbGossipsBetweenClasses() {
+        // If it's simple gossip, skip the function
+        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
+            return;
+        }
+
         // We need one map per direction (primary/secondary to primary/secondary)
         Map<String, Map<Long, IncrementableCounter>> class2class = new TreeMap<>();
 
@@ -469,11 +485,87 @@ public class Observer implements Control {
         }
     }
 
+    // For the current round, store the dissemination of the secondaries
+    // per message
+    private void storeCurrentRoundDisseminationSecondariesPerMessage() {
+        Map<Long, IncrementableCounter> nbNodesPerHash = new HashMap<>();
+
+        // If it's simple gossip, skip the function
+        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
+            return;
+        }
+
+        for (int i = 0; i < Network.size(); i++) {
+            GossipAbstract ga = (GossipAbstract) Network.get(i).
+                    getProtocol(protocolId);
+
+            // Ignore primary nodes
+            if (ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
+                continue;
+            }
+
+            // Parse all the received msg from each node, and increment the
+            // counter linked to each msg hash
+            for (Long msgHash: ga.getReceivedMessages().keySet()) {
+                // Add the yet unknown msg hash to the global list
+                // A list is used to preserve the order of msg from one round
+                // to another
+                if (!listMsgHashes.contains(msgHash)) {
+                    listMsgHashes.add(msgHash);
+                }
+                IncrementableCounter.incrementMap(nbNodesPerHash, msgHash);
+            }
+        }
+
+        // Always print the msg in the same order, one column per msg hash
+        // Create a csv line, append it little by little and add it to the global csv
+        String row = Global.format("%02d", CommonState.getTime() - 1);
+        int numberMsgPrinted = 0;
+        for (Long msgHash: listMsgHashes) {
+            if (!nbNodesPerHash.containsKey(msgHash)) {
+                System.out.println("----- SHOULD not happen?");
+                continue;
+            }
+
+            double percentageSecondaryReceived =
+                    100 * nbNodesPerHash.get(msgHash).getValue() / numberSecondary;
+
+            // Ignore when 0 received (rather print a comma later)
+            if (percentageSecondaryReceived == 0) {
+                continue;
+            }
+
+            row += Global.format(",%f", percentageSecondaryReceived);
+            numberMsgPrinted++;
+        }
+
+        // Append the extra empty columns for the not-yet received messages
+        for (int i = 0; i < sources - numberMsgPrinted; i++) {
+            row += ",";
+        }
+
+        disseminationSecondariesCsv.add(row);
+    }
+
     // Print the number of gossips made between classes in a csv format
     private void printNbGossipsBetweenClassesCsv() {
         System.out.println("========== GOSSIPS BETWEEN CLASSES");
         System.out.println("round,class2class,gossips,nodes");
         for (String row: nbGossipsBetweenClassesCsv) {
+            System.out.println(row);
+        }
+    }
+
+    // Print the dissemination of the secondaries per message in a csv format
+    private void printDisseminationSecondariesPerMessageCsv() {
+        System.out.println("========== DISSEMINATION SECONDARIES");
+        String header ="round";
+        for (int i = 0; i < sources; i++) {
+            header += Global.format(",mId%03d", i);
+        }
+        System.out.println(header);
+        for (String row: disseminationSecondariesCsv) {
             System.out.println(row);
         }
     }
