@@ -160,16 +160,20 @@ def producePlotBars(args)
     $mapFilenameTitlePriority.each { |k, v| titles[k] = v[0] }
     args[:titles].each { |k, v| titles[k] = v }
 
-    # Somehow the boxwidth behaves differently with whiskerbars
-    boxWidth = 1
-    boxWidth = 0.15 if args[:withWhiskerBars]
+    # Set the boxwidth and space between them, different depending on the plot
+    boxWidth = 0.2
+    boxWidth = 0.15 if args[:plot] == "latencies"
+    boxWidth = 1 if not args[:withWhiskerBars]
+    space = 0.5
+    space = 0 if args[:plot] == "dissSecondaries"
+    space = 1 if args[:plot] == "latencies"
 
     File.open("#{args[:output]}.plot", "a") do |out|
         out.puts ""
         out.puts "# Header for bars plots"
         out.puts "# Variables for the box width and spaces between them"
         out.puts "bw = #{boxWidth}"
-        out.puts "space = bw/5"
+        out.puts "space = #{space}"
         out.puts "set boxwidth bw"
         out.puts ""
         out.puts "plot \\"
@@ -201,8 +205,9 @@ def producePlotBars(args)
                     # In gossips plot, title are in [PtoP, PtoS, StoS]
                     title = "title '#{$titlesGossipsClass[plotLineCounter]}'"
                 elsif args[:plot] == "dissSecondaries"
-                    # Too many curves in dissSecondaries, don't print titles
+                    # Too many curves in dissSecondaries, print only one generic title
                     title = "notitle"
+                    title = "title 'One curve per update'" if plotLineCounter == 0
                 else
                     # In latencies plot, title is just the density
                     title = "title '#{titles[file]}"
@@ -224,7 +229,7 @@ def producePlotBars(args)
                 if args[:plotType] == 'curves' then
                     # Curve between each points
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}" +
+                        " using ($0+1.5*#{plotLineCounter}*space*bw):#{colMain}" +
                         " with linespoints pointinterval #{args[:xtics]}" +
                         " #{args[:colors].next()}" +
                         " #{args[:dashTypes].next()}" +
@@ -234,7 +239,7 @@ def producePlotBars(args)
                 else
                     # Simple points with symbols to differentiate the bars
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}" +
+                        " using ($0+1.5*#{plotLineCounter}*space*bw):#{colMain}" +
                         " with points" +
                         " #{args[:colors].next()}" +
                         " #{args[:dashTypes].next()}" +
@@ -247,7 +252,7 @@ def producePlotBars(args)
                 if args[:withWhiskerBars] then
                     # Box and whisker bars with min, q1, q3, max
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
+                        " using ($0+1.5*#{plotLineCounter}*space*bw):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
                         " notitle" +
@@ -255,7 +260,7 @@ def producePlotBars(args)
                         ", \\"
                     # Small box just for the main column
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
-                        " using ($0+1.5*#{plotLineCounter}*(space+bw)):#{colMain}:#{colMain}:#{colMain}:#{colMain}#{xtic}" +
+                        " using ($0+1.5*#{plotLineCounter}*space*bw):#{colMain}:#{colMain}:#{colMain}:#{colMain}#{xtic}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
                         " #{args[:dashTypes].current()}" +
@@ -301,8 +306,8 @@ $commonArgs = {
         :plot           => "dissemination",
         :plotType       => "curves",
         :inputExtension => ".dissemination.csv",
-        :xlabel         => "Time (rounds)",
-        :ylabel         => "CDF dissemination",
+        :xlabel         => "Rounds",
+        :ylabel         => "CDF infected nodes",
         :yrange         => "[0:100]",
         :xrange         => "[10:20]",
         :xtics          => 1,
@@ -314,8 +319,8 @@ $commonArgs = {
         :plot           => "consistencies",
         :plotType       => "curves",
         :inputExtension => ".consistencies.csv",
-        :xlabel         => "Time (rounds)",
-        :ylabel         => "Consistency",
+        :xlabel         => "Rounds",
+        :ylabel         => "Consistent nodes",
         :xrange         => "[:20]",
         :yrange         => "[92:]",
         :yFormat        => "%.0f%%",
@@ -327,7 +332,7 @@ $commonArgs = {
         :plot           => "prefix",
         :plotType       => "curves",
         :inputExtension => ".prefix.csv",
-        :xlabel         => "Time (rounds)",
+        :xlabel         => "Rounds",
         :ylabel         => "Longest prefix",
         :xrange         => "[:]",
         :yrange         => "[0:]",
@@ -340,7 +345,7 @@ $commonArgs = {
         :plotType       => "bars",
         :inputExtension => ".latencies.csv",
         :xlabel         => "Node class",
-        :ylabel         => "Messages latency (rounds)",
+        :ylabel         => "Delivered messages latency (rounds)",
         :xrange         => "[0.5:5]",
         :yrange         => "[0:15]",
         :ytics          => 1,
@@ -364,13 +369,14 @@ $commonArgs = {
         :plot           => "dissSecondaries",
         :plotType       => "curves",
         :inputExtension => ".dissSecondaries.csv",
-        :xlabel         => "Time (rounds)",
-        :ylabel         => "CDF dissemination in Secondary",
-        :yrange         => "[1:100]",
-        :xrange         => "[0:20]",
+        :xlabel         => "Rounds",
+        :ylabel         => "CDF infected Secondary nodes",
+        :yrange         => "[0:100]",
+        :xrange         => "[5:20]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
+        :keyPlace       => "right bottom reverse Left",
     },
 }
 
