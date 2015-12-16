@@ -529,7 +529,7 @@ public class Observer implements Control {
             }
 
             double percentageSecondaryReceived =
-                    100 * nbNodesPerHash.get(msgHash).getValue() / numberSecondary;
+                    100.0 * nbNodesPerHash.get(msgHash).getValue() / numberSecondary;
 
             // Ignore when 0 received (rather print a comma later)
             if (percentageSecondaryReceived == 0) {
