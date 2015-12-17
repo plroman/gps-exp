@@ -116,3 +116,9 @@
     - overall the consistency is lower, and the difference between P and S is
       greater but not by a lot
     - number of gossips between classes increases as expected
+
+015_dissemination_secondary
+    - default plots with a new one for the dissemination of S nodes to explain
+      why they are more consistent than P nodes (all S receive at once)
+    - high variations with higher densities
+    - better plot cosmetics (axis labels, space between points, ...)
