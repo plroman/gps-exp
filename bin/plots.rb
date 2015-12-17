@@ -269,7 +269,6 @@ def producePlotBars(args)
                         " #{args[:colors].current()}" +
                         " #{args[:dashTypes].current()}" +
                         " notitle" +
-                        " whiskerbars" +
                         ", \\"
                 end
 
@@ -375,20 +374,15 @@ $commonArgs = {
         :inputExtension => ".dissSecondaries.csv",
         :xlabel         => "Rounds",
         :ylabel         => "CDF infected Secondary nodes",
-        :yrange         => "[-10:100]",
-        :xrange         => "[5:19]",
+        :yrange         => "[-15:100]",
+        :xrange         => "[4:19]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",
         :keyPlace       => "right bottom reverse Left",
+        :withWhiskerBars=> false,
     },
 }
-
-
-def plotDebug()
-
-end
-# plotDebug()
 
 
 def plotAll()
