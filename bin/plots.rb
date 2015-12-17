@@ -186,18 +186,22 @@ def producePlotBars(args)
             if args[:plot] == "latencies" or not $mapFilenameTitlePriority[file][1] then
                 range = *(2..2).step(7)
             elsif args[:plot] == "dissSecondaries"
-                range = *(2..65).step(7)
+                # 10 groups of columns, first one at 2, last one at 2+9*(10-1) = 83
+                range = *(2..(2+9*(10-1))).step(9)
             else
-                range = *(2..16).step(7)
+                # 3 groups of columns, first one at 2, last one at 2+9*(3-1) = 20
+                range = *(2..(2+9*(3-1))).step(9)
             end
 
             range.each_with_index { |colMean, i|
                 colStd    = colMean + 1
                 colMin    = colMean + 2
-                colQ1     = colMean + 3
-                colMedian = colMean + 4
-                colQ3     = colMean + 5
-                colMax    = colMean + 6
+                col5th    = colMean + 3
+                colQ1     = colMean + 4
+                colMedian = colMean + 5
+                colQ3     = colMean + 6
+                col95th   = colMean + 7
+                colMax    = colMean + 8
 
                 # Choose the title
                 title = nil
@@ -371,8 +375,8 @@ $commonArgs = {
         :inputExtension => ".dissSecondaries.csv",
         :xlabel         => "Rounds",
         :ylabel         => "CDF infected Secondary nodes",
-        :yrange         => "[0:100]",
-        :xrange         => "[5:20]",
+        :yrange         => "[-10:100]",
+        :xrange         => "[5:19]",
         :xtics          => 1,
         :ytics          => 10,
         :yFormat        => "%.0f%%",

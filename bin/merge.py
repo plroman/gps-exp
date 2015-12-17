@@ -18,18 +18,22 @@ OPERATIONS = [
     ('mean', lambda x: np.mean(x)           if len(x) > 0 else np.nan),
     ('std',  lambda x: np.std(x)            if len(x) > 0 else np.nan),
     ('min',  lambda x: min(x)               if len(x) > 0 else np.nan),
+    ('05th', lambda x: np.percentile(x,  5) if len(x) > 0 else np.nan),
     ('25th', lambda x: np.percentile(x, 25) if len(x) > 0 else np.nan),
     ('50th', lambda x: np.percentile(x, 50) if len(x) > 0 else np.nan),
     ('75th', lambda x: np.percentile(x, 75) if len(x) > 0 else np.nan),
+    ('95th', lambda x: np.percentile(x, 95) if len(x) > 0 else np.nan),
     ('max',  lambda x: max(x)               if len(x) > 0 else np.nan)
     ]
 OPERATIONS_SORTED_LIST = [
     ('mean', lambda x: sum([v for v in x]) / len(x) if len(x) > 0 else np.nan),
     ('std',  lambda x: np.std(x)                    if len(x) > 0 else np.nan),
     ('min',  lambda x: x[0]                         if len(x) > 0 else np.nan),
+    ('05th', lambda x: percentile(x, 0.05)          if len(x) > 0 else np.nan),
     ('25th', lambda x: percentile(x, 0.25)          if len(x) > 0 else np.nan),
     ('50th', lambda x: percentile(x, 0.50)          if len(x) > 0 else np.nan),
     ('75th', lambda x: percentile(x, 0.75)          if len(x) > 0 else np.nan),
+    ('95th', lambda x: percentile(x, 0.95)          if len(x) > 0 else np.nan),
     ('max',  lambda x: x[len(x) - 1]                if len(x) > 0 else np.nan)
     ]
 
