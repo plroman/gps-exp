@@ -164,7 +164,7 @@ def producePlotBars(args)
     boxWidth = 0.2
     boxWidth = 0.15 if args[:plot] == "latencies"
     boxWidth = 1 if not args[:withWhiskerBars]
-    space = 0.5
+    space = 0.25
     space = 0 if args[:plot] == "dissSecondaries"
     space = 1 if args[:plot] == "latencies"
 
@@ -254,11 +254,29 @@ def producePlotBars(args)
 
                 # Add the box and whiskers if asked
                 if args[:withWhiskerBars] then
+                    dash = ''
+
+                    # For the latencies, box is q1, q3 and whiskers are 5th, 95th
+                    # The min max whiskers will be dashed
+                    if args[:plot] == "latencies" then
+                        dash = 'dashtype 4'
+
+                        out.puts "\t'#{file}#{args[:inputExtension]}'" +
+                            " using ($0+1.5*#{plotLineCounter}*space*bw):#{colQ1}:#{col5th}:#{col95th}:#{colQ3}#{xtic}" +
+                            " with candlesticks" +
+                            " #{args[:colors].current()}" +
+                            " notitle" +
+                            " whiskerbars" +
+                            ", \\"
+                    end
+
                     # Box and whisker bars with min, q1, q3, max
+                    # This box is dashed for the latencies plot
                     out.puts "\t'#{file}#{args[:inputExtension]}'" +
                         " using ($0+1.5*#{plotLineCounter}*space*bw):#{colQ1}:#{colMin}:#{colMax}:#{colQ3}#{xtic}" +
                         " with candlesticks" +
                         " #{args[:colors].current()}" +
+                        " #{dash}" +
                         " notitle" +
                         " whiskerbars" +
                         ", \\"
