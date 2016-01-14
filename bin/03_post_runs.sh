@@ -39,7 +39,7 @@ fi
 # Find the absolute path of the scripts
 cd "$(dirname $0)"
 scriptMerge="${PWD}/merge.py"
-scriptPlots="${PWD}/plots.rb"
+scriptPlots="${PWD}/plots.py"
 cd "${OLDPWD}"
 
 # Assign the firsts arguments
