@@ -5,6 +5,7 @@
 import argparse
 import math
 import os
+import sys
 
 
 # Read the arguments from the command line, use default value if none given
@@ -237,20 +238,14 @@ plot \\
                 if args["plotType"] == "curves":
                     # Curve between each points
                     writer.write(
-"""\"{}{}\" \\
-    using ($0+1.5*space*bw*{}):{} \\
-    with linespoints pointinterval {} {} {} {} \\
-    {}, \\
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{} with linespoints pointinterval {} {} {} {} {}, \\
 """                     .format(file, args["inputExtension"], plotLineCounter,
                             colMain, args["xtics"], args["colors"].next(),
                             args["dashTypes"].next(), args["pointTypes"].next(), title))
                 else:
                     # Simple points with symbols to differentiate the bars
                     writer.write(
-"""\"{}{}\" \\
-    using ($0+1.5*space*bw*{}):{} \\
-    with points {} {} {} \\
-    {}, \\
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{} with points {} {} {} {}, \\
 """                     .format(file, args["inputExtension"],
                             plotLineCounter, colMain, args["colors"].next(),
                             args["dashTypes"].next(), args["pointTypes"].next(), title))
@@ -264,10 +259,7 @@ plot \\
                     if args["plot"] == "latencies":
                         dash = "dashtype 4"
                         writer.write(
-"""\"{}{}\" \\
-    using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} \\
-    with candlesticks {} \\
-    notitle whiskerbars, \\
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} notitle whiskerbars, \\
 """                         .format(file, args["inputExtension"], plotLineCounter,
                                 colQ1, col5th, col95th, colQ3, xtic,
                                 args["colors"].current(), title))
@@ -275,20 +267,14 @@ plot \\
                     # Box and whisker bars with min, q1, q3, max
                     # This box is dashed for the latencies plot
                     writer.write(
-"""\"{}{}\" \\
-    using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} \\
-    with candlesticks {} {} \\
-    notitle whiskerbars, \\
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} {} notitle whiskerbars, \\
 """                     .format(file, args["inputExtension"], plotLineCounter,
                             colQ1, colMin, colMax, colQ3, xtic,
                             args["colors"].current(), dash))
 
                     # Small box just for the main column
                     writer.write(
-"""\"{}{}\" \\
-    using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} \\
-    with candlesticks {} {} \\
-    notitle, \\
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} {} notitle, \\
 """                     .format(file, args["inputExtension"], plotLineCounter,
                             colMain, colMain, colMain, colMain, xtic,
                             args["colors"].current(), args["dashTypes"].current()))
