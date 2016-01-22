@@ -324,7 +324,7 @@ commonArgs = {
         "plotType"       : "curves",
         "inputExtension" : ".dissemination.csv",
         "xlabel"         : "Rounds",
-        "ylabel"         : "CDF infected nodes",
+        "ylabel"         : "CDF fully infected nodes",
         "yrange"         : "[0:100]",
         "xrange"         : "[10:20]",
         "xtics"          : 1,

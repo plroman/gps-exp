@@ -11,7 +11,7 @@ set output   'dissemination_gps_0.01d.pdf'
 set key      left top reverse Left
 set format y '%.0f%%'
 set xlabel   'Rounds'
-set ylabel   'CDF infected nodes'
+set ylabel   'CDF fully infected nodes'
 set xrange   [10:20]
 set yrange   [0:100]
 set xtics    1
