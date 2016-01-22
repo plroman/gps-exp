@@ -105,8 +105,8 @@ args = initArgParser()
 for cfg in args.cfgs:
     if not os.path.isfile(cfg):
         raise Exception("File doesn't exist: " + cfg)
-    if not re.match('^.*\.cfg$', cfg):
-        raise Exception("File doesn't end by \'.cfg\': " + cfg)
+    if not re.match("^.*\.cfg$", cfg):
+        raise Exception("File doesn't end by \".cfg\": " + cfg)
 
 # Get the absolute path of the bin directory
 dirBin = os.path.abspath(os.path.dirname(__file__))
@@ -125,14 +125,14 @@ poule = Pool(args.cores)
 for cfg in args.cfgs:
     for i in range(args.first, args.first+args.runs):
         # Filename taken from the cfg file + run number
-        logOut = re.sub('.cfg$', '.out.{:03}'.format(i), cfg)
-        logErr = re.sub('.cfg$', '.err.{:03}'.format(i), cfg)
+        logOut = re.sub(".cfg$", ".out.{:03}".format(i), cfg)
+        logErr = re.sub(".cfg$", ".err.{:03}".format(i), cfg)
 
         # If the simulations produce databases, then we need to create
         # a cfg file per run
         if args.database:
-            cfgRun = re.sub('.cfg$', '.in.{:03}'.format(i), cfg)
-            db     = re.sub('.cfg$', '.db.{:03}'.format(i), cfg)
+            cfgRun = re.sub(".cfg$", ".in.{:03}".format(i), cfg)
+            db     = re.sub(".cfg$", ".db.{:03}".format(i), cfg)
             createCfgRun(cfg, cfgRun, db)
         else:
             cfgRun = cfg

@@ -45,7 +45,7 @@ class ClassColors:
         out = self.current()
         return out
     def current(self):
-        return "linecolor rgb \'{}\'".format(self.values[self.index - 1])
+        return "linecolor rgb \"{}\"".format(self.values[self.index - 1])
 colors = ClassColors()
 
 class ClassDashTypes:

@@ -15,37 +15,37 @@ import pandas as pd
 # List of operations to perform on each distribution
 # One works on any list, the other is faster but only works on sorted lists
 OPERATIONS = [
-    ('mean', lambda x: np.mean(x)           if len(x) > 0 else np.nan),
-    ('std',  lambda x: np.std(x)            if len(x) > 0 else np.nan),
-    ('min',  lambda x: min(x)               if len(x) > 0 else np.nan),
-    ('05th', lambda x: np.percentile(x,  5) if len(x) > 0 else np.nan),
-    ('25th', lambda x: np.percentile(x, 25) if len(x) > 0 else np.nan),
-    ('50th', lambda x: np.percentile(x, 50) if len(x) > 0 else np.nan),
-    ('75th', lambda x: np.percentile(x, 75) if len(x) > 0 else np.nan),
-    ('95th', lambda x: np.percentile(x, 95) if len(x) > 0 else np.nan),
-    ('max',  lambda x: max(x)               if len(x) > 0 else np.nan)
+    ("mean", lambda x: np.mean(x)           if len(x) > 0 else np.nan),
+    ("std",  lambda x: np.std(x)            if len(x) > 0 else np.nan),
+    ("min",  lambda x: min(x)               if len(x) > 0 else np.nan),
+    ("05th", lambda x: np.percentile(x,  5) if len(x) > 0 else np.nan),
+    ("25th", lambda x: np.percentile(x, 25) if len(x) > 0 else np.nan),
+    ("50th", lambda x: np.percentile(x, 50) if len(x) > 0 else np.nan),
+    ("75th", lambda x: np.percentile(x, 75) if len(x) > 0 else np.nan),
+    ("95th", lambda x: np.percentile(x, 95) if len(x) > 0 else np.nan),
+    ("max",  lambda x: max(x)               if len(x) > 0 else np.nan)
     ]
 OPERATIONS_SORTED_LIST = [
-    ('mean', lambda x: sum([v for v in x]) / len(x) if len(x) > 0 else np.nan),
-    ('std',  lambda x: np.std(x)                    if len(x) > 0 else np.nan),
-    ('min',  lambda x: x[0]                         if len(x) > 0 else np.nan),
-    ('05th', lambda x: percentile(x, 0.05)          if len(x) > 0 else np.nan),
-    ('25th', lambda x: percentile(x, 0.25)          if len(x) > 0 else np.nan),
-    ('50th', lambda x: percentile(x, 0.50)          if len(x) > 0 else np.nan),
-    ('75th', lambda x: percentile(x, 0.75)          if len(x) > 0 else np.nan),
-    ('95th', lambda x: percentile(x, 0.95)          if len(x) > 0 else np.nan),
-    ('max',  lambda x: x[len(x) - 1]                if len(x) > 0 else np.nan)
+    ("mean", lambda x: sum([v for v in x]) / len(x) if len(x) > 0 else np.nan),
+    ("std",  lambda x: np.std(x)                    if len(x) > 0 else np.nan),
+    ("min",  lambda x: x[0]                         if len(x) > 0 else np.nan),
+    ("05th", lambda x: percentile(x, 0.05)          if len(x) > 0 else np.nan),
+    ("25th", lambda x: percentile(x, 0.25)          if len(x) > 0 else np.nan),
+    ("50th", lambda x: percentile(x, 0.50)          if len(x) > 0 else np.nan),
+    ("75th", lambda x: percentile(x, 0.75)          if len(x) > 0 else np.nan),
+    ("95th", lambda x: percentile(x, 0.95)          if len(x) > 0 else np.nan),
+    ("max",  lambda x: x[len(x) - 1]                if len(x) > 0 else np.nan)
     ]
 
 # Read the arguments from the command line, use default value if none given
 def initArgParser():
     parser = argparse.ArgumentParser(
-        description = 'Merge several simulation outputs and create a csv for each plot')
+        description = "Merge several simulation outputs and create a csv for each plot")
     parser.add_argument(
-        'inputs',
-        metavar = '.out file',
-        help    = 'list of .out csv files to merge (ex: simulationId.out.*)',
-        nargs   = '+',
+        "inputs",
+        metavar = ".out file",
+        help    = "list of .out csv files to merge (ex: simulationId.out.*)",
+        nargs   = "+",
         )
     return parser.parse_args()
 
@@ -76,31 +76,31 @@ def percentile(N, percent, key=lambda x:x):
 # Split a .out file into three dataframes, one for each contained csv
 def splitCsvIntoDataframes(filename):
     # One buffer per contained csv
-    bufferRounds    = io.StringIO('')
-    bufferLatencies = io.StringIO('')
-    bufferGossips   = io.StringIO('')
-    bufferDissSec   = io.StringIO('')
+    bufferRounds    = io.StringIO("")
+    bufferLatencies = io.StringIO("")
+    bufferGossips   = io.StringIO("")
+    bufferDissSec   = io.StringIO("")
 
     buffer = None
     with open(filename) as file:
         for line in file:
             # Skip every matched lines, and direct towards the right buffer
-            if re.match('^$', line):
+            if re.match("^$", line):
                 continue
-            if re.match('^========== ROUNDS', line):
+            if re.match("^========== ROUNDS", line):
                 buffer = bufferRounds
                 continue
-            if re.match('^========== LATENCIES', line):
+            if re.match("^========== LATENCIES", line):
                 buffer = bufferLatencies
                 continue
-            if re.match('^========== GOSSIPS BETWEEN CLASSES', line):
+            if re.match("^========== GOSSIPS BETWEEN CLASSES", line):
                 buffer = bufferGossips
                 continue
-            if re.match('^========== DISSEMINATION SECONDARIES', line):
+            if re.match("^========== DISSEMINATION SECONDARIES", line):
                 buffer = bufferDissSec
                 continue
             # Append the line to the correct buffer
-            print(line, file = buffer, end = '')
+            print(line, file = buffer, end = "")
 
     # Repositionate the cursor of each buffer
     bufferRounds.seek(0)
@@ -123,7 +123,7 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
         # Add one column to the dataframe for each operation (mean, std, ...)
         for suffix, function in OPERATIONS:
             agg = dfGrouped.aggregate(function).loc[:, column]
-            agg.name = name + ' ' + suffix
+            agg.name = name + " " + suffix
             df = df.join(agg)
     return df
 
@@ -133,18 +133,18 @@ def fillPlotDataframe(df, dfGrouped, columsNames):
 # 2,
 def disseminationCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the dissemination dataframe
-    columnNames = [('recvAll', 'Simple')]
+    columnNames = [("recvAll", "Simple")]
     if isPriorityGossip:
-        columnNames = [('recvAllP', 'P'), ('recvAllS', 'S'), ('recvAll', 'P+S')]
+        columnNames = [("recvAllP", "P"), ("recvAllS", "S"), ("recvAll", "P+S")]
 
     # Create the dataframe needed for the dissemination CDF plot
     dfDissemination = pd.DataFrame(index = dfRoundsGrouped.first().index)
     dfDissemination = fillPlotDataframe(dfDissemination, dfRoundsGrouped, columnNames)
 
     # Compute the output filename from the first input file and write the csv to it
-    disseminationFilename = re.sub('\.out\.[0-9]+', '.dissemination.csv', inputFilename)
+    disseminationFilename = re.sub("\.out\.[0-9]+", ".dissemination.csv", inputFilename)
     dfDissemination.to_csv(disseminationFilename)
-    print('Generated ' + disseminationFilename)
+    print("Generated " + disseminationFilename)
 
 # round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
 # 0,
@@ -152,18 +152,18 @@ def disseminationCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
 # 2,
 def consistenciesCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the consistencies df
-    columnNames = [('consist', 'Simple')]
+    columnNames = [("consist", "Simple")]
     if isPriorityGossip:
-        columnNames = [('consistP', 'P'), ('consistS', 'S'), ('consist', 'P+S')]
+        columnNames = [("consistP", "P"), ("consistS", "S"), ("consist", "P+S")]
 
     # Create the dataframe needed for the consistencies CDF plot
     dfConsistencies = pd.DataFrame(index = dfRoundsGrouped.first().index)
     dfConsistencies = fillPlotDataframe(dfConsistencies, dfRoundsGrouped, columnNames)
 
     # Compute the output filename from the first input file and write the csv to it
-    consistenciesFilename = re.sub('\.out\.[0-9]+', '.consistencies.csv', inputFilename)
+    consistenciesFilename = re.sub("\.out\.[0-9]+", ".consistencies.csv", inputFilename)
     dfConsistencies.to_csv(consistenciesFilename)
-    print('Generated ' + consistenciesFilename)
+    print("Generated " + consistenciesFilename)
 
 # round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
 # 0,
@@ -171,18 +171,18 @@ def consistenciesCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
 # 2,
 def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     # Column names for the consistencies df
-    columnNames = [('prefix', 'Simple')]
+    columnNames = [("prefix", "Simple")]
     if isPriorityGossip:
-        columnNames = [('prefixP', 'P'), ('prefixS', 'S'), ('prefix', 'P+S')]
+        columnNames = [("prefixP", "P"), ("prefixS", "S"), ("prefix", "P+S")]
 
     # Create the dataframe needed for the consistencies CDF plot
     dfPrefix = pd.DataFrame(index = dfRoundsGrouped.first().index)
     dfPrefix = fillPlotDataframe(dfPrefix, dfRoundsGrouped, columnNames)
 
     # Compute the output filename from the first input file and write the csv to it
-    prefixFilename = re.sub('\.out\.[0-9]+', '.prefix.csv', inputFilename)
+    prefixFilename = re.sub("\.out\.[0-9]+", ".prefix.csv", inputFilename)
     dfPrefix.to_csv(prefixFilename)
-    print('Generated ' + prefixFilename)
+    print("Generated " + prefixFilename)
 
 # class, mean, std, ...
 # Simple,
@@ -191,7 +191,7 @@ def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
 # P+S,
 def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
     # Row names for the latencies store and dataframe
-    latenciesIndex = ['Simple', 'P', 'S', 'P+S']
+    latenciesIndex = ["Simple", "P", "S", "P+S"]
 
     # Initialise the latencies store
     latenciesPerClass = {}
@@ -219,9 +219,9 @@ def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
         dfLatencies = dfLatencies.join(dfTmp)
 
     # Compute the output filename from the first input file and write the csv to it
-    latenciesFilename = re.sub('\.out\.[0-9]+', '.latencies.csv', inputFilename)
+    latenciesFilename = re.sub("\.out\.[0-9]+", ".latencies.csv", inputFilename)
     dfLatencies.to_csv(latenciesFilename)
-    print('Generated ' + latenciesFilename)
+    print("Generated " + latenciesFilename)
 
 # gossips, p2p mean, p2p std, ..., p2s mean, p2s std, ..., s2s mean, s2s std, ...
 # 0,
@@ -234,7 +234,7 @@ def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPriorityGossip):
 
     # Aggregate the values in the grouped dataframe
     dfGossips = pd.DataFrame(index = dfGossipsGrouped.first().index)
-    dfGossips = fillPlotDataframe(dfGossips, dfGossipsGrouped, [('nodes', '')])
+    dfGossips = fillPlotDataframe(dfGossips, dfGossipsGrouped, [("nodes", "")])
 
     dfGossipsPerRound = []
     # For each round in the dataframe, create a distinct dataframe and append
@@ -258,12 +258,12 @@ def gossipsRoundsCsv(dfGossipsGrouped, inputFilename, isPriorityGossip):
         dfGossipsPerRound.append(dfGossipsOneRound)
 
     # Compute the output filename from the first input file and write the csv to it
-    gossipsFilename = re.sub('\.out\.[0-9]+', '.{:03}r.gossips.csv', inputFilename)
+    gossipsFilename = re.sub("\.out\.[0-9]+", ".{:03}r.gossips.csv", inputFilename)
     for i, df in enumerate(dfGossipsPerRound):
         filename = gossipsFilename.format(i)
         df.to_csv(filename)
-    print('Generated ' + gossipsFilename
-        + ' with {:03} in ' + '{}'.format(dfGossips.index.levels[0].tolist()))
+    print("Generated " + gossipsFilename
+        + " with {:03} in " + "{}".format(dfGossips.index.levels[0].tolist()))
 
 # round, messageId 0 recv by S, mId 1 recv by S, mId 2 recv by S, ...
 # 0,
@@ -283,9 +283,9 @@ def dissemSecondCsv(dfDissSecGrouped, inputFilename, isPriorityGossip):
     dfDissSec = fillPlotDataframe(dfDissSec, dfDissSecGrouped, columnNames)
 
     # Compute the output filename from the first input file and write the csv to it
-    dissSecFilename = re.sub('\.out\.[0-9]+', '.dissSecondaries.csv', inputFilename)
+    dissSecFilename = re.sub("\.out\.[0-9]+", ".dissSecondaries.csv", inputFilename)
     dfDissSec.to_csv(dissSecFilename)
-    print('Generated ' + dissSecFilename)
+    print("Generated " + dissSecFilename)
 
 
 # Read the arguments from the command line
@@ -294,12 +294,12 @@ args = initArgParser()
 # Check if all the given files exist and have the good name format (*.out.*)
 for csv in args.inputs:
     if not os.path.isfile(csv):
-        raise Exception('File doesn\'t exist: ' + csv)
-    if not re.match('^.*\.out\.[0-9]+$', csv):
-        raise Exception('File doesn\'t contain \'.out.\' in its name: ' + csv)
+        raise Exception("File doesn\'t exist: " + csv)
+    if not re.match("^.*\.out\.[0-9]+$", csv):
+        raise Exception("File doesn\'t contain \".out.\" in its name: " + csv)
 
 # Compute the output filename from the first input file
-gossipsFilename = re.sub('\.out\.[0-9]+', '.gossips.{:03}.csv', args.inputs[0])
+gossipsFilename = re.sub("\.out\.[0-9]+", ".gossips.{:03}.csv", args.inputs[0])
 
 # Concatenate all the dataframes of each output file, one dataframe per csv type
 dfRoundsGrouped  = None
@@ -314,13 +314,13 @@ for csv in args.inputs:
     dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
 
 # Group/aggregate them
-dfRoundsGrouped = dfRoundsGrouped.groupby('round')
-dfLatenciesSum = dfLatenciesSum.groupby(['class', 'latency']).aggregate(np.sum)
-dfGossipsGrouped = dfGossipsGrouped.groupby(['round', 'class2class', 'gossips'])
-dfDissSecGrouped = dfDissSecGrouped.groupby('round')
+dfRoundsGrouped = dfRoundsGrouped.groupby("round")
+dfLatenciesSum = dfLatenciesSum.groupby(["class", "latency"]).aggregate(np.sum)
+dfGossipsGrouped = dfGossipsGrouped.groupby(["round", "class2class", "gossips"])
+dfDissSecGrouped = dfDissSecGrouped.groupby("round")
 
 # Extract different columns if it's a simple or priority gossip
-isPriorityGossip = (dfRoundsGrouped.first().loc[0, 'nodesS'] != 0)
+isPriorityGossip = (dfRoundsGrouped.first().loc[0, "nodesS"] != 0)
 
 # Create all the csv needed for the plots
 disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
