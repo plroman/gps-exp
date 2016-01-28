@@ -78,7 +78,7 @@ def runCommand(command, logOut = None, logErr = None):
 
         res = subprocess.call(command, stdout = logOutFile, stderr = logErrFile)
         if res != 0:
-            raise Exception("command {} returned result {}".format(command, res))
+            raise Exception("ERROR: see file {}".format(logErrFile.name))
 
     finally:
         if logOutFile != None:
@@ -95,7 +95,10 @@ def runPeersim(cfg, logOut, logErr):
 def callback(result):
     runsDone.value += 1
     doneLocal = runsDone.value
-    print("{:03}/{:03} runs done".format(doneLocal, runsMax))
+    appendedString = ""
+    if isinstance(result, Exception):
+        appendedString = " {}".format(result)
+    print("{:03}/{:03} runs done".format(doneLocal, runsMax) + appendedString)
 
 
 # Read the arguments from the command line
@@ -137,7 +140,8 @@ for cfg in args.cfgs:
         else:
             cfgRun = cfg
 
-        poule.apply_async(runPeersim, args = (cfgRun, logOut, logErr), callback = callback)
+        poule.apply_async(runPeersim, args = (cfgRun, logOut, logErr),
+            callback = callback, error_callback = callback)
 
 # Close the pool and wait for it to finish
 poule.close()
