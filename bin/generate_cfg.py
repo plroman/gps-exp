@@ -96,7 +96,7 @@ def initArgParser():
         "--scenario",
         help = "scenario 1: array [11101], scenario 2: append only string",
         type = int, metavar = "INT",
-        default = 1,
+        default = 2,
         )
     parser.add_argument(
         "--sources",
