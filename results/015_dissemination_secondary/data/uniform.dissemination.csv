@@ -1,4 +1,4 @@
-round,Simple mean,Simple std,Simple min,Simple 05th,Simple 25th,Simple 50th,Simple 75th,Simple 95th,Simple max
+round,Uniform mean,Uniform std,Uniform min,Uniform 05th,Uniform 25th,Uniform 50th,Uniform 75th,Uniform 95th,Uniform max
 0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
