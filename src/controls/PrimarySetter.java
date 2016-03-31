@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import gossip.GossipAbstract;
-import gossip.SimpleGossip;
+import gossip.UniformGossip;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
 import peersim.core.Control;
@@ -30,8 +30,8 @@ public class PrimarySetter implements Control {
 
     @Override
     public boolean execute() {
-        // No need to put primary and secondary nodes in the simple gossip
-        if (Network.get(0).getProtocol(protocolId) instanceof SimpleGossip) {
+        // No need to put primary and secondary nodes in the uniform gossip
+        if (Network.get(0).getProtocol(protocolId) instanceof UniformGossip) {
             // Continue the simulation
             return false;
         }

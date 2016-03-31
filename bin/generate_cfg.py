@@ -20,7 +20,7 @@ def initArgParser():
         )
     parser.add_argument(
         "protocol",
-        help = "possible values: s|simple, d|dup|duplicate, h|hop",
+        help = "possible values: u|uniform, d|dup|duplicate, h|hop",
         )
     parser.add_argument(
         "simulationId",
@@ -167,8 +167,8 @@ def initArgParser():
 args = initArgParser()
 
 # Verify the protocol value and rename it to fill the peersim cfg file
-if args.protocol in ["s", "simple"]:
-    args.protocol = "sgossip"
+if args.protocol in ["u", "uniform"]:
+    args.protocol = "ugossip"
 elif args.protocol in ["d", "dup", "duplicate"]:
     args.protocol = "pgossipdup"
 elif args.protocol in ["h", "hop"]:
@@ -251,7 +251,7 @@ HOP_THRESHOLD_2  {}
     # Add the common chunks of the file
     writer.write("""
 #######################################
-# Common to simple and priority gossip
+# Common to uniform and priority gossip
 #######################################
 simulation.endtime                  END_TIME
 network.size                        NETWORK_SIZE
@@ -283,18 +283,18 @@ protocol.neighboursS                NeighboursLinkable
 protocol.neighboursPS               NeighboursLinkable
 """.format(args.protocol))
 
-    # Add the chunk specific to simple gossip
-    if args.protocol == "sgossip":
+    # Add the chunk specific to uniform gossip
+    if args.protocol == "ugossip":
         writer.write("""
 ################
-# Simple gossip
+# Uniform gossip
 ################
-control.srps                        SimpleRandomPeerSampler
+control.srps                        UniformRandomPeerSampler
 control.srps.step                   STEP_RPS
 control.srps.viewSize               RPS_VIEW_SIZE
 control.srps.linkableP              neighboursP
 
-protocol.{0}                        SimpleGossip
+protocol.{0}                        UniformGossip
 protocol.{0}.step                   STEP
 protocol.{0}.linkableP              neighboursP
 protocol.{0}.transport              transport

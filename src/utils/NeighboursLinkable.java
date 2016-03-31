@@ -13,7 +13,7 @@ public class NeighboursLinkable implements Protocol, Linkable {
     // Diversity goes in pair with (alpha, beta), it means there are some
     // neighbours that are not part of the same class as the majority
     public static final int TYPE_NONE = 0; // For temporary usage
-    public static final int TYPE_SIMPLE = 1;
+    public static final int TYPE_UNIFORM = 1;
     public static final int TYPE_PRIMARY = 2;
     public static final int TYPE_SECONDARY = 3;
     public static final int TYPE_PRIMARY_WITH_DIVERSITY = 4;

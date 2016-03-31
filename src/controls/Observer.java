@@ -107,14 +107,14 @@ public class Observer implements Control {
 
     // Compute and print the stats of the current round
     private void currentRoundStats() {
-        // If it's simple gossip, nullify the weight of the secondary nodes
-        boolean isSimpleGossip = ((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_SIMPLE;
-        if (isSimpleGossip) {
+        // If it's uniform gossip, nullify the weight of the secondary nodes
+        boolean isUniformGossip = ((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_UNIFORM;
+        if (isUniformGossip) {
             density = 1;
         }
 
-        // Compute the number of P and S once the density has been modified for simple
+        // Compute the number of P and S once the density has been modified for uniform
         numberPrimary = (int) Math.round(density * Network.size());
         numberSecondary = networkSize - numberPrimary;
 
@@ -136,8 +136,8 @@ public class Observer implements Control {
                     - ga.getNumberOfMessagesSentAsSource();
             long recvDiff = ga.getNumberOfDifferentMessagesReceived();
 
-            // Nodes in simple gossip are considered as primary
-            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+            // Nodes in uniform gossip are considered as primary
+            if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                     || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 messagesSentByPrimary += sent;
                 messagesReceivedByPrimary += recv;
@@ -201,7 +201,7 @@ public class Observer implements Control {
                 // if (!anomaly && !onlyZeros) {
                 if (!anomaly) {
                     // Update consistency of each class
-                    if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                    if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                             || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                         consistentPrimary++;
                     } else {
@@ -233,7 +233,7 @@ public class Observer implements Control {
 
                     // Parsed all the list and items are equal (or list.size() == 0)
                     if (j == previousList.size()) {
-                        if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+                        if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                                 || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                             consistentPrimary++;
                         } else {
@@ -249,7 +249,7 @@ public class Observer implements Control {
             }
 
             // Update prefix of each class
-            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+            if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                     || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 if (prefixCurrentNode < longestPrefixPrimary) {
                     longestPrefixPrimary = prefixCurrentNode;
@@ -269,9 +269,9 @@ public class Observer implements Control {
         if (longestPrefixSecondary == Long.MAX_VALUE) {
             longestPrefixSecondary = 0;
         }
-        // Compute the prefix for P+S differently for simple gossip
+        // Compute the prefix for P+S differently than for uniform gossip
         long longestPrefixPS;
-        if (isSimpleGossip) {
+        if (isUniformGossip) {
             longestPrefixPS = longestPrefixPrimary;
         } else {
             longestPrefixPS = Math.min(longestPrefixPrimary, longestPrefixSecondary);
@@ -380,8 +380,8 @@ public class Observer implements Control {
                     getProtocol(protocolId);
             Map<Long, IncrementableCounter> latencies;
 
-            // Nodes in simple gossip are considered as primary
-            if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+            // Nodes in uniform gossip are considered as primary
+            if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                     || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
                 latencies = latenciesP;
             } else {
@@ -409,8 +409,8 @@ public class Observer implements Control {
         System.out.println("========== LATENCIES");
         System.out.println("class,latency,nodes");
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
-            printCountersMap(latenciesP, "Simple");
+                .getClasse() == GossipAbstract.CLASS_UNIFORM) {
+            printCountersMap(latenciesP, "Uniform");
         } else {
             printCountersMap(latenciesP, "P");
             printCountersMap(latenciesS, "S");
@@ -427,9 +427,9 @@ public class Observer implements Control {
 
     // For the current round, store the number of gossips made between classes
     private void storeCurrentRoundNbGossipsBetweenClasses() {
-        // If it's simple gossip, skip the function
+        // No "between classes" in uniform gossips
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
+                .getClasse() == GossipAbstract.CLASS_UNIFORM) {
             return;
         }
 
@@ -490,9 +490,9 @@ public class Observer implements Control {
     private void storeCurrentRoundDisseminationSecondariesPerMessage() {
         Map<Long, IncrementableCounter> nbNodesPerHash = new HashMap<>();
 
-        // If it's simple gossip, skip the function
+        // No secondaries in uniform gossip
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_SIMPLE) {
+                .getClasse() == GossipAbstract.CLASS_UNIFORM) {
             return;
         }
 

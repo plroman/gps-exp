@@ -30,9 +30,9 @@ import utils.TupleUpdate;
 public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     // Possible node class
     private static final String classes[] =
-        {"CLASS_NONE", "CLASS_SIMPLE", "CLASS_PRIMARY", "CLASS_SECONDARY"};
+        {"CLASS_NONE", "CLASS_UNIFORM", "CLASS_PRIMARY", "CLASS_SECONDARY"};
     public static final int CLASS_NONE = 0; // For temporary usage
-    public static final int CLASS_SIMPLE = 1;
+    public static final int CLASS_UNIFORM = 1;
     public static final int CLASS_PRIMARY = 2;
     public static final int CLASS_SECONDARY = 3;
 
@@ -336,14 +336,14 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         boolean senderPrimary = false;
         boolean receiverPrimary = false;
 
-        // Nodes in simple gossip are considered as primary
-        if (getClasse() == GossipAbstract.CLASS_SIMPLE
+        // Nodes in uniform gossip are considered as primary
+        if (getClasse() == GossipAbstract.CLASS_UNIFORM
                 || getClasse() == GossipAbstract.CLASS_PRIMARY) {
             senderPrimary = true;
         }
 
         GossipAbstract ga = (GossipAbstract) receiver.getProtocol(protocolId);
-        if (ga.getClasse() == GossipAbstract.CLASS_SIMPLE
+        if (ga.getClasse() == GossipAbstract.CLASS_UNIFORM
                 || ga.getClasse() == GossipAbstract.CLASS_PRIMARY) {
             receiverPrimary = true;
         }

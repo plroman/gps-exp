@@ -9,7 +9,7 @@ import peersim.core.Control;
 import peersim.core.Network;
 import utils.NeighboursLinkable;
 
-public class SimpleRandomPeerSampler implements Control {
+public class UniformRandomPeerSampler implements Control {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_VIEW_SIZE = "viewSize";
@@ -17,7 +17,7 @@ public class SimpleRandomPeerSampler implements Control {
     private static int viewSize;
 
 
-    public SimpleRandomPeerSampler(String prefix) {
+    public UniformRandomPeerSampler(String prefix) {
         linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
         viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
     }
@@ -48,7 +48,7 @@ public class SimpleRandomPeerSampler implements Control {
             checkNeigboursSize(neighboursP);
 
             // Set the type of each neighbourhood
-            neighboursP.setType(NeighboursLinkable.TYPE_SIMPLE);
+            neighboursP.setType(NeighboursLinkable.TYPE_UNIFORM);
         }
 
         // Continue the simulation

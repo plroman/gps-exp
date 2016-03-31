@@ -50,7 +50,7 @@ shift
 commonOptions="--scenario 2 --variables 1 --sources 10 $@"
 
 # Generate all the cfg
-"${scriptGenerateCfg}" "${pathDir}" "simple" "simple" ${commonOptions}
+"${scriptGenerateCfg}" "${pathDir}" "uniform" "uniform" ${commonOptions}
 
 for density in 0.1 0.01 0.001; do
     "${scriptGenerateCfg}" "${pathDir}" "duplicate" "dup_${density}d" \

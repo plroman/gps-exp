@@ -186,7 +186,7 @@ plot \\
         plotLineCounter = 0
 
         for file in args["files"]:
-            # Different ranges for the latencies/simple gossip and the other plots
+            # Different ranges for the latencies/uniform gossip and the other plots
             columnRange = None
             if args["plot"] == "latencies" or not mapFilenameTitlePriority[file][1]:
                 columnRange = [2]
@@ -282,7 +282,7 @@ plot \\
                 # Increment counter once a plot line has been added
                 plotLineCounter += 1
 
-                # Reset plot counter if it's the simple gossip file so that
+                # Reset plot counter if it's the uniform gossip file so that
                 # the columns [P, S, P+S] are displayed too
                 if args["plot"] == "latencies" and not mapFilenameTitlePriority[file][1]:
                     plotLineCounter = 0
@@ -390,7 +390,7 @@ roundsGossips = []
 roundsGossips.extend(range(1, 50))
 
 # Give a title to each file and store if it's priority gossip
-mapFilenameTitlePriority["simple"] = ["Simple", False]
+mapFilenameTitlePriority["uniform"] = ["Uniform", False]
 for density in densities:
     mapFilenameTitlePriority["dup_{}d".format(density)] = ["GPS: d={}".format(density), True]
 
@@ -398,7 +398,7 @@ for density in densities:
     for plot in ["dissemination", "consistencies", "prefix"]:
         producePlot({**commonArgs[plot], **{
             "output" : "{}_gps_{}d".format(plot, density),
-            "files" : ["simple", "dup_{}d".format(density)],
+            "files" : ["uniform", "dup_{}d".format(density)],
             }})
 
     for plot in ["dissSecondaries"]:
@@ -424,8 +424,8 @@ for density in densities:
                 }})
 
 for plot in ["latencies"]:
-    # Compare simple vs all the densities versions
-    files = ["simple"]
+    # Compare uniform vs all the densities versions
+    files = ["uniform"]
     for density in densities:
         files.append("dup_{}d".format(density))
 

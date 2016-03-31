@@ -12,7 +12,7 @@ import peersim.core.Network;
 import peersim.core.Node;
 import utils.NeighboursLinkable;
 
-public class PriorityRandomPeerSampler extends SimpleRandomPeerSampler {
+public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_LINKABLE_ID_S = "linkableS";

@@ -3,22 +3,22 @@ package gossip;
 import peersim.core.Node;
 import utils.NetworkMessage;
 
-public class SimpleGossip extends GossipAbstract {
+public class UniformGossip extends GossipAbstract {
 
-    public SimpleGossip(String prefix) {
+    public UniformGossip(String prefix) {
         super(prefix);
-        setClasse(GossipAbstract.CLASS_SIMPLE);
+        setClasse(GossipAbstract.CLASS_UNIFORM);
     }
 
     // Constructor by copy
-    public SimpleGossip(SimpleGossip dolly) {
+    public UniformGossip(UniformGossip dolly) {
         super(dolly);
     }
 
     // Redefine clone() to have proper collection cloning and no exception
     @Override
     public Object clone() {
-        return new SimpleGossip(this);
+        return new UniformGossip(this);
     }
 
     /*
