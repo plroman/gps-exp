@@ -348,7 +348,7 @@ commonArgs = {
         "plotType"       : "bars",
         "inputExtension" : ".latencies.csv",
         "xlabel"         : "Node class",
-        "ylabel"         : "Delivered messages latency (rounds)",
+        "ylabel"         : "Message latency (rounds)",
         "xrange"         : "[0.5:5]",
         "yrange"         : "[0:15]",
         "ytics"          : 1,

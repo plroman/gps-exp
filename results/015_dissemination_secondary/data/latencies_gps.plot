@@ -11,32 +11,28 @@ set output   "latencies_gps.pdf"
 set key      left top reverse Left
 set format y "%.0f"
 set xlabel   "Node class"
-set ylabel   "Delivered messages latency (rounds)"
+set ylabel   "Message latency (rounds)"
 set xrange   [0.5:5]
-set yrange   [0:15]
+set yrange   [1:10]
 set xtics    
 set ytics    1
 
 # Headers for bar plots
+set style data histograms
+set style histogram cluster
+
 # Variables for the box width and spaces between them"
 bw = 0.15
 space = 1
 set boxwidth bw
 
+
 plot \
-"uniform.latencies.csv" using ($0+1.5*space*bw*0):2 with points linecolor rgb "#000000" dashtype 1 pointtype 2 title "Uniform", \
-"uniform.latencies.csv" using ($0+1.5*space*bw*0):6:5:9:8:xtic(1) with candlesticks linecolor rgb "#000000" notitle whiskerbars, \
-"uniform.latencies.csv" using ($0+1.5*space*bw*0):6:4:10:8:xtic(1) with candlesticks linecolor rgb "#000000" dashtype 4 notitle whiskerbars, \
-"uniform.latencies.csv" using ($0+1.5*space*bw*0):2:2:2:2:xtic(1) with candlesticks linecolor rgb "#000000" dashtype 1 notitle, \
-"dup_0.1d.latencies.csv" using ($0+1.5*space*bw*0):2 with points linecolor rgb "#F90101" dashtype 2 pointtype 4 title "GPS: d=0.1", \
-"dup_0.1d.latencies.csv" using ($0+1.5*space*bw*0):6:5:9:8:xtic(1) with candlesticks linecolor rgb "#F90101" notitle whiskerbars, \
-"dup_0.1d.latencies.csv" using ($0+1.5*space*bw*0):6:4:10:8:xtic(1) with candlesticks linecolor rgb "#F90101" dashtype 4 notitle whiskerbars, \
-"dup_0.1d.latencies.csv" using ($0+1.5*space*bw*0):2:2:2:2:xtic(1) with candlesticks linecolor rgb "#F90101" dashtype 2 notitle, \
-"dup_0.01d.latencies.csv" using ($0+1.5*space*bw*1):2 with points linecolor rgb "#0266C8" dashtype 3 pointtype 8 title "GPS: d=0.01", \
-"dup_0.01d.latencies.csv" using ($0+1.5*space*bw*1):6:5:9:8 with candlesticks linecolor rgb "#0266C8" notitle whiskerbars, \
-"dup_0.01d.latencies.csv" using ($0+1.5*space*bw*1):6:4:10:8 with candlesticks linecolor rgb "#0266C8" dashtype 4 notitle whiskerbars, \
-"dup_0.01d.latencies.csv" using ($0+1.5*space*bw*1):2:2:2:2 with candlesticks linecolor rgb "#0266C8" dashtype 3 notitle, \
-"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):2 with points linecolor rgb "#01A901" dashtype 4 pointtype 6 title "GPS: d=0.001", \
-"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):6:5:9:8 with candlesticks linecolor rgb "#01A901" notitle whiskerbars, \
-"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):6:4:10:8 with candlesticks linecolor rgb "#01A901" dashtype 4 notitle whiskerbars, \
-"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):2:2:2:2 with candlesticks linecolor rgb "#01A901" dashtype 4 notitle, \
+"uniform.latencies.csv"    using ($0+1.5*space*bw*0):2:xtic(1) with boxes linecolor rgb "#CCCCCC" fillstyle pattern 3 notitle, \
+"dup_0.1d.latencies.csv"   using ($0+1.5*space*bw*0):2         with boxes linecolor rgb "#FD4D4D" fillstyle pattern 3 notitle, \
+"dup_0.01d.latencies.csv"  using ($0+1.5*space*bw*1):2         with boxes linecolor rgb "#4F9DEA" fillstyle pattern 3 notitle, \
+"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):2         with boxes linecolor rgb "#58C658" fillstyle pattern 3 notitle, \
+"uniform.latencies.csv"    using ($0+1.5*space*bw*0):2:5:9 with yerrorbars linecolor rgb "#000000" pointtype 2 title "Uniform", \
+"dup_0.1d.latencies.csv"   using ($0+1.5*space*bw*0):2:5:9 with yerrorbars linecolor rgb "#000000" pointtype 4 title "GPS: d=0.1", \
+"dup_0.01d.latencies.csv"  using ($0+1.5*space*bw*1):2:5:9 with yerrorbars linecolor rgb "#000000" pointtype 6 title "GPS: d=0.01", \
+"dup_0.001d.latencies.csv" using ($0+1.5*space*bw*2):2:5:9 with yerrorbars linecolor rgb "#000000" pointtype 8 title "GPS: d=0.001", \
