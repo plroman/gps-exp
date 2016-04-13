@@ -191,11 +191,11 @@ def longestPrefixCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
 # P+S,
 def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
     # Row names for the latencies store and dataframe
-    latenciesIndex = ["Uniform", "P", "S", "P+S"]
+    index = ["Uniform", "P", "S", "P+S"]
 
     # Initialise the latencies store
     latenciesPerClass = {}
-    for classe in latenciesIndex:
+    for classe in index:
         latenciesPerClass[classe] = []
     # Fill the store
     for (classe, latency), row in dfLatenciesSum.iterrows():
@@ -203,25 +203,73 @@ def latenciesCsv(dfLatenciesSum, inputFilename, isPriorityGossip):
         latenciesPerClass[classe].extend((latency,) * row.nodes)
 
     # Sort every list in the store
-    for classe in latenciesIndex:
+    for classe in index:
         latenciesPerClass[classe].sort()
 
     # Create the dataframe needed for the latencies plot
-    dfLatencies = pd.DataFrame(index = latenciesIndex)
+    dfLatencies = pd.DataFrame(index = index)
     for column, function in OPERATIONS_SORTED_LIST:
         # Add one column to the dataframe for each operation (mean, std, ...)
         # Do not perform the operations if the class has no latencies stored for it
         dfTmp = pd.DataFrame(
             {column: [function(latenciesPerClass[classe])
             if len(latenciesPerClass[classe]) > 0 else np.nan
-            for classe in latenciesIndex]},
-            index = latenciesIndex)
+            for classe in index]},
+            index = index)
         dfLatencies = dfLatencies.join(dfTmp)
 
     # Compute the output filename from the first input file and write the csv to it
     latenciesFilename = re.sub("\.out\.[0-9]+", ".latencies.csv", inputFilename)
     dfLatencies.to_csv(latenciesFilename)
     print("Generated " + latenciesFilename)
+
+# class, mean, std, ...
+# Uniform,
+# P,
+# S,
+# P+S,
+def minConsistenciesCsv(dfRoundsList, inputFilename, isPriorityGossip):
+    if len(dfRoundsList) == 0:
+        return
+
+    # Row names for the dataframe
+    index = ["Uniform", "P", "S", "P+S"]
+
+    # Column names for the consistencies store
+    columnNames = [("consist", "Uniform")]
+    if isPriorityGossip:
+        columnNames = [("consistP", "P"), ("consistS", "S"), ("consist", "P+S")]
+
+    # Initialise the latencies store (array per class with all the min consist per run)
+    minConsistPerClass = {}
+    for classe in index:
+        minConsistPerClass[classe] = []
+
+    # Fill the store with the min consist for each class for each run
+    for dfRound in dfRoundsList:
+        for column, classe in columnNames:
+            minConsistPerClass[classe].append(min(dfRound.loc[:, column]))
+
+    # Sort every list in the store
+    for classe in index:
+        minConsistPerClass[classe].sort()
+
+    # Create the dataframe needed for the latencies plot
+    dfminConsistencies = pd.DataFrame(index = index)
+    for column, function in OPERATIONS_SORTED_LIST:
+        # Add one column to the dataframe for each operation (mean, std, ...)
+        # Do not perform the operations if the class has no latencies stored for it
+        dfTmp = pd.DataFrame(
+            {column: [function(minConsistPerClass[classe])
+            if len(minConsistPerClass[classe]) > 0 else np.nan
+            for classe in index]},
+            index = index)
+        dfminConsistencies = dfminConsistencies.join(dfTmp)
+
+    # Compute the output filename from the first input file and write the csv to it
+    minConsistenciesFilename = re.sub("\.out\.[0-9]+", ".minConsistencies.csv", inputFilename)
+    dfminConsistencies.to_csv(minConsistenciesFilename)
+    print("Generated " + minConsistenciesFilename)
 
 # gossips, p2p mean, p2p std, ..., p2s mean, p2s std, ..., s2s mean, s2s std, ...
 # 0,
@@ -302,19 +350,19 @@ for csv in args.inputs:
 gossipsFilename = re.sub("\.out\.[0-9]+", ".gossips.{:03}.csv", args.inputs[0])
 
 # Concatenate all the dataframes of each output file, one dataframe per csv type
-dfRoundsGrouped  = None
+dfRoundsList     = []
 dfLatenciesSum   = None
 dfGossipsGrouped = None
 dfDissSecGrouped = None
 for csv in args.inputs:
     dfRounds, dfLatencies, dfGossips, dfDissSec = splitCsvIntoDataframes(csv)
-    dfRoundsGrouped  = pd.concat([dfRoundsGrouped, dfRounds])
+    dfRoundsList.append(dfRounds)
     dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
     dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
     dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
 
 # Group/aggregate them
-dfRoundsGrouped = dfRoundsGrouped.groupby("round")
+dfRoundsGrouped = pd.concat(dfRoundsList).groupby("round")
 dfLatenciesSum = dfLatenciesSum.groupby(["class", "latency"]).aggregate(np.sum)
 dfGossipsGrouped = dfGossipsGrouped.groupby(["round", "class2class", "gossips"])
 dfDissSecGrouped = dfDissSecGrouped.groupby("round")
@@ -327,5 +375,6 @@ disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
 consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
 longestPrefixCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
 latenciesCsv    (dfLatenciesSum,   args.inputs[0], isPriorityGossip)
+minConsistenciesCsv(dfRoundsList,  args.inputs[0], isPriorityGossip)
 gossipsRoundsCsv(dfGossipsGrouped, args.inputs[0], isPriorityGossip)
 dissemSecondCsv (dfDissSecGrouped, args.inputs[0], isPriorityGossip)
