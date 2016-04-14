@@ -323,7 +323,7 @@ commonArgs = {
         "plotType"       : "curves",
         "inputExtension" : ".consistencies.csv",
         "xlabel"         : "Rounds",
-        "ylabel"         : "Consistent nodes",
+        "ylabel"         : "Number of consistent nodes",
         "xrange"         : "[:20]",
         "yrange"         : "[92:]",
         "yFormat"        : "%.0f%%",

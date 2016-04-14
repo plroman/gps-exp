@@ -11,7 +11,7 @@ set output   "consistencies_gps_0.01d.pdf"
 set key      right bottom reverse Left
 set format y "%.0f%%"
 set xlabel   "Rounds"
-set ylabel   "Consistent nodes"
+set ylabel   "Number of consistent nodes"
 set xrange   [:20]
 set yrange   [92:]
 set xtics    1

@@ -11,7 +11,7 @@ set output   "minConsistencies_gps.pdf"
 set key      left top reverse Left
 set format y "%.0f%%"
 set xlabel   "Node class"
-set ylabel   "Minimum number of inconsistent nodes"
+set ylabel   "Minimum number of consistent nodes"
 set xrange   [0.5:5]
 set yrange   [90:100]
 set xtics    
