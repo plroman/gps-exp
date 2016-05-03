@@ -37,43 +37,23 @@ titlesGossipsClass = ["P to P", "P to S", "S to S"]
 # Map filename -> [title, isPriority]
 mapFilenameTitlePriority = {}
 
-class ClassColors:
-    values = ["#000000", "#F90101", "#0266C8", "#01A901", "#933B00", "#3B0093"]
-    def __init__(self):
+class ClassIncrementor:
+    def __init__(self, template, values):
         self.index = -1
+        self.template = template
+        self.values = values
     def next(self):
         self.index = (self.index + 1) % len(self.values)
         out = self.current()
         return out
     def current(self):
-        return "linecolor rgb \"{}\"".format(self.values[self.index - 1])
-colors = ClassColors()
+        return self.template.format(self.values[self.index - 1])
 
-class ClassDashTypes:
-    values = [1, 2, 3, 4, 5, 6]
-    def __init__(self):
-        self.index = -1
-    def next(self):
-        self.index = (self.index + 1) % len(self.values)
-        out = self.current()
-        return out
-    def current(self):
-        return "dashtype {}".format(self.values[self.index - 1])
-dashTypes = ClassDashTypes()
+colorsCurves = ClassIncrementor("linecolor rgb \"{}\"", ["#000000", "#FD4D4D", "#4F9DEA", "#58C658", "#933B00", "#3B0093"])
+colorsBars = ClassIncrementor("linecolor rgb \"{}\"", ["#CCCCCC", "#FD4D4D", "#4F9DEA", "#58C658"])
+dashTypes = ClassIncrementor("dashtype {}", [1, 2, 3, 4, 5, 6])
+pointTypes = ClassIncrementor("pointtype {}", [1, 2, 4, 6, 8, 10, 12])
 
-class ClassPointTypes:
-    values = [1, 2, 4, 8, 6, 10, 12]
-    def __init__(self):
-        self.index = -1
-    def next(self):
-        self.index = (self.index + 1) % len(self.values)
-        out = self.current()
-        return out
-    def current(self):
-        return "pointtype {}".format(self.values[self.index - 1])
-pointTypes = ClassPointTypes()
-
-# Common code to both other functions, parse the args and ouputs common headers
 def producePlot(userArgs):
     # Default values for args
     args = {
@@ -84,7 +64,7 @@ def producePlot(userArgs):
         "keyPlace"        : "left top reverse Left",
         "files"           : [],
         "titles"          : {},
-        "colors"          : colors,
+        "colors"          : None,
         "colorStart"      : 0,
         "dashTypes"       : dashTypes,
         "dashTypesStart"  : 0,
@@ -102,11 +82,6 @@ def producePlot(userArgs):
     # Overwrite default arguments
     args.update(userArgs)
 
-    # Reset the counters
-    args["colors"].index = args["colorStart"]
-    args["dashTypes"].index = args["dashTypesStart"]
-    args["pointTypes"].index = args["pointTypeStart"]
-
     # If one of the file doesn"t exist, abort the production of this plot
     for file in args["files"]:
         filename = file + args["inputExtension"]
@@ -116,6 +91,22 @@ def producePlot(userArgs):
             print("", file = sys.stderr)
             return
 
+    # Pick the color and reset the counters
+    if args["plotType"] == "curves":
+        args["colors"] = colorsCurves
+    if args["plotType"] == "bars":
+        args["colors"] = colorsBars
+    args["colors"].index = args["colorStart"]
+    args["dashTypes"].index = args["dashTypesStart"]
+    args["pointTypes"].index = args["pointTypeStart"]
+
+    # Overwrite default titles
+    titles = {}
+    for k, v in mapFilenameTitlePriority.items():
+        titles[k] = v[0]
+    for k, v in args["titles"].items():
+        titles[k] = v
+
     # Add the common header to the.plot file
     with open(args["output"] + ".plot", "w") as writer:
         writer.write(
@@ -123,7 +114,6 @@ def producePlot(userArgs):
 # Common headers for all the plots
 set terminal pdf linewidth 2 size 6,4 font \",18\"
 set datafile separator \",\"
-set pointsize 1
 set border linewidth 0.1
 set grid linetype 1 linewidth 0.6 linecolor rgb \"#bbbbbb\"
 """)
@@ -146,36 +136,38 @@ set ytics    {}
 
         writer.write(args["wildcard"])
 
-    producePlotBars(args)
-
-# Called to create plots with bars (histogram)
-def producePlotBars(args):
-    # Overwrite default titles
-    titles = {}
-    for k, v in mapFilenameTitlePriority.items():
-        titles[k] = v[0]
-    for k, v in args["titles"].items():
-        titles[k] = v
-
-    # Set the boxwidth and space between them, different depending on the plot
-    boxwidth = 0.2
-    if args["plot"] == "latencies":
-        boxwidth = 0.15
-    elif not args["withWhiskerBars"]:
-        boxwidth = 1
-
-    space = 0.25
-    if args["plot"] == "dissSecondaries":
-        space = 0
-    elif args["plot"] == "latencies":
-        space = 1
-
     with open(args["output"] + ".plot", "a") as writer:
-        # Header for bars producePlotBars
-        writer.write(
+        # Headers for curves plots
+        if args["plotType"] == "curves":
+            writer.write(
+"""
+# Headers for curves plots
+set pointsize 1
+""")
+
+        # Headers for bar plots
+        if args["plotType"] == "bars":
+            writer.write(
 """
 # Headers for bar plots
-# Variables for the box width and spaces between them"
+# Variables for the box width and space between them"
+set style data histograms
+set style histogram cluster
+set pointsize 1.5
+""")
+
+        # Set the boxwidth and space between them, different depending on the plot
+        boxwidth = 0.2
+        space = 0.25
+        if args["plotType"] == "bars":
+            boxwidth = 0.15
+            space = 1
+        if args["plot"] == "dissSecondaries":
+            space = 0
+
+        writer.write(
+"""
+# Variables for the box width and space between boxes/points"
 bw = {}
 space = {}
 set boxwidth bw
@@ -183,12 +175,16 @@ set boxwidth bw
 plot \\
 """         .format(boxwidth, space))
 
+        # End of header, start the plot lines
         plotLineCounter = 0
 
+        # Add xtic(1) only for the first plot line
+        xtic = ":xtic(1)"
+
         for file in args["files"]:
-            # Different ranges for the latencies/uniform gossip and the other plots
+            # Different ranges for the bars/uniform gossip and the other plots
             columnRange = None
-            if args["plot"] == "latencies" or not mapFilenameTitlePriority[file][1]:
+            if args["plotType"] == "bars" or not mapFilenameTitlePriority[file][1]:
                 columnRange = [2]
             elif args["plot"] == "dissSecondaries":
                 # 10 groups of columns, first one at 2, last one at 2+9*(10-1) = 83
@@ -218,22 +214,15 @@ plot \\
                     if plotLineCounter == 0:
                         title = "title \"One curve per update\""
                 else:
-                    # In latencies plot, title is just the density
+                    # In bars plot, title is just the density
                     title = "title \"{}".format(titles[file])
-                    if not args["plot"] == "latencies" and mapFilenameTitlePriority[file][1]:
+                    if not args["plotType"] == "bars" and mapFilenameTitlePriority[file][1]:
                         # If plot round based and priority gossip, add P/S/P+S to the title
                         title += titlesPrioritySuffixes[i]
                     title += "\""
 
-                # Add xtic(1) only for the first plot line
-                xtic = ""
-                if plotLineCounter == 0:
-                    xtic = ":xtic(1)"
-
-                # Use the median in every plot except in the latencies plot, we use the mean
-                colMain = colMedian
-                if args["plot"] == "latencies":
-                    colMain = colMean
+                # Use the mean in every plot
+                colMain = colMean
 
                 if args["plotType"] == "curves":
                     # Curve between each points
@@ -242,52 +231,54 @@ plot \\
 """                     .format(file, args["inputExtension"], plotLineCounter,
                             colMain, args["xtics"], args["colors"].next(),
                             args["dashTypes"].next(), args["pointTypes"].next(), title))
-                else:
-                    # Simple points with symbols to differentiate the bars
-                    writer.write(
-"""\"{}{}\" using ($0+1.5*space*bw*{}):{} with points {} {} {} {}, \\
-"""                     .format(file, args["inputExtension"],
-                            plotLineCounter, colMain, args["colors"].next(),
-                            args["dashTypes"].next(), args["pointTypes"].next(), title))
 
-                # Add the box and whiskers if asked
-                if args["withWhiskerBars"]:
-                    dash = ""
-
-                    # For the latencies, add box and whiskers with 5th, 95th
-                    # The min max whiskers will be dashed
-                    if args["plot"] == "latencies":
-                        dash = "dashtype 4"
+                    if args["withWhiskerBars"]:
+                        # Box and whisker bars with min, q1, q3, max
                         writer.write(
 """\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} notitle whiskerbars, \\
 """                         .format(file, args["inputExtension"], plotLineCounter,
-                                colQ1, col5th, col95th, colQ3, xtic,
-                                args["colors"].current(), title))
+                                colQ1, colMin, colMax, colQ3, xtic,
+                                args["colors"].current()))
 
-                    # Box and whisker bars with min, q1, q3, max
-                    # This box is dashed for the latencies plot
-                    writer.write(
-"""\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} {} notitle whiskerbars, \\
-"""                     .format(file, args["inputExtension"], plotLineCounter,
-                            colQ1, colMin, colMax, colQ3, xtic,
-                            args["colors"].current(), dash))
-
-                    # Small box just for the main column
-                    writer.write(
+                        # Small box just for the main column (= horizontal dash)
+                        writer.write(
 """\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{}:{}{} with candlesticks {} {} notitle, \\
-"""                     .format(file, args["inputExtension"], plotLineCounter,
-                            colMain, colMain, colMain, colMain, xtic,
-                            args["colors"].current(), args["dashTypes"].current()))
+"""                         .format(file, args["inputExtension"], plotLineCounter,
+                                colMain, colMain, colMain, colMain, xtic,
+                                args["colors"].current(), args["dashTypes"].current()))
 
-                # Increment counter once a plot line has been added
+                if args["plotType"] == "bars":
+                    # Boxes of different colors, with different points for the mean
+                    writer.write(
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{}{} with boxes {} fillstyle pattern 3 notitle, \\
+"""                     .format(file, args["inputExtension"],
+                            plotLineCounter, colMain, xtic, args["colors"].next()))
+
+                    # Add the error bars if asked, points otherwise
+                    if args["withWhiskerBars"]:
+                        writer.write(
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{}:{}:{} with yerrorbars linecolor rgb "#000000" {} {}, \\
+"""                         .format(file, args["inputExtension"],
+                                plotLineCounter, colMain, col5th, col95th,
+                                args["pointTypes"].next(), title))
+                    else:
+                        writer.write(
+"""\"{}{}\" using ($0+1.5*space*bw*{}):{} with points linecolor rgb "#000000" {} {}, \\
+"""                         .format(file, args["inputExtension"],
+                                plotLineCounter, colMain, args["colors"].next(),
+                                args["pointTypes"].next(), title))
+
+                # Increment plot counter to have a shift, stop printing xtic
                 plotLineCounter += 1
+                xtic = ""
 
                 # Reset plot counter if it's the uniform gossip file so that
-                # the columns [P, S, P+S] are displayed too
-                if args["plot"] == "latencies" and not mapFilenameTitlePriority[file][1]:
+                # the columns [P, S, P+S] are not shifted in bar plots
+                if args["plotType"] == "bars" and not mapFilenameTitlePriority[file][1]:
                     plotLineCounter = 0
 
     callGNuplot(args["output"])
+
 
 # Launch a gnuplot process with the generated .plot to create the pdf
 def callGNuplot(filename):
@@ -323,12 +314,12 @@ commonArgs = {
         "plotType"       : "curves",
         "inputExtension" : ".consistencies.csv",
         "xlabel"         : "Rounds",
-        "ylabel"         : "Number of consistent nodes",
+        "ylabel"         : "Percentage of inconsistent nodes",
         "xrange"         : "[:20]",
-        "yrange"         : "[92:]",
+        "yrange"         : "[0:8]",
         "yFormat"        : "%.0f%%",
         "xtics"          : 1,
-        "keyPlace"       : "right bottom reverse Left",
+        "keyPlace"       : "left top reverse Left",
     },
 
     "prefix" : {
@@ -350,9 +341,21 @@ commonArgs = {
         "xlabel"         : "Node class",
         "ylabel"         : "Message latency (rounds)",
         "xrange"         : "[0.5:5]",
-        "yrange"         : "[0:15]",
+        "yrange"         : "[1:10]",
         "ytics"          : 1,
         "yFormat"        : "%.0f",
+    },
+
+    "minConsistencies" : {
+        "plot"           : "minConsistencies",
+        "plotType"       : "bars",
+        "inputExtension" : ".minConsistencies.csv",
+        "xlabel"         : "Node class",
+        "ylabel"         : "Maximum percentage of inconsistent nodes",
+        "xrange"         : "[0.5:5]",
+        "yrange"         : "[0:10]",
+        "ytics"          : 1,
+        "yFormat"        : "%.0f%%",
     },
 
     "gossips" : {
@@ -360,7 +363,7 @@ commonArgs = {
         "plotType"       : "bars",
         "inputExtension" : ".gossips.csv",
         "xlabel"         : "Number of unique messages sent",
-        "ylabel"         : "Number of nodes",
+        "ylabel"         : "Percentage of nodes",
         "xrange"         : "[0.5:5]", # TODO: find the end of the range?
         "yrange"         : "[1:]",
         "yFormat"        : "%.0f%%",
@@ -380,7 +383,7 @@ commonArgs = {
         "ytics"          : 10,
         "yFormat"        : "%.0f%%",
         "keyPlace"       : "right bottom reverse Left",
-        "withWhiskerBar" : False,
+        "withWhiskerBars": False,
     },
 }
 
@@ -392,10 +395,11 @@ roundsGossips.extend(range(1, 50))
 # Give a title to each file and store if it's priority gossip
 mapFilenameTitlePriority["uniform"] = ["Uniform", False]
 for density in densities:
-    mapFilenameTitlePriority["dup_{}d".format(density)] = ["GPS: d={}".format(density), True]
+    mapFilenameTitlePriority["dup_{}d".format(density)] = ["UPS: d={}".format(density), True]
 
 for density in densities:
-    for plot in ["dissemination", "consistencies", "prefix"]:
+    # for plot in ["dissemination", "consistencies", "prefix"]:
+    for plot in ["dissemination", "consistencies"]:
         producePlot({**commonArgs[plot], **{
             "output" : "{}_gps_{}d".format(plot, density),
             "files" : ["uniform", "dup_{}d".format(density)],
@@ -407,23 +411,23 @@ for density in densities:
             "files" : ["dup_{}d".format(density)],
             }})
 
-    for plot in ["gossips"]: 
-        for ronde in roundsGossips:
-            ronde = "{:03}".format(ronde)
-            file = "dup_{}d.{}r".format(density, ronde)
+    # for plot in ["gossips"]:
+    #     for ronde in roundsGossips:
+    #         ronde = "{:03}".format(ronde)
+    #         file = "dup_{}d.{}r".format(density, ronde)
 
-            # Skip non existing files
-            if not os.path.isfile(file + commonArgs[plot]["inputExtension"]):
-                continue
+    #         # Skip non existing files
+    #         if not os.path.isfile(file + commonArgs[plot]["inputExtension"]):
+    #             continue
 
-            mapFilenameTitlePriority[file] = ["GPS: d={}".format(density), True]
+    #         mapFilenameTitlePriority[file] = ["UPS: d={}".format(density), True]
 
-            producePlot({**commonArgs[plot], **{
-                "output" : "{}_gps_{}d_{}r".format(plot, density, ronde),
-                "files" : [file],
-                }})
+    #         producePlot({**commonArgs[plot], **{
+    #             "output" : "{}_gps_{}d_{}r".format(plot, density, ronde),
+    #             "files" : [file],
+    #             }})
 
-for plot in ["latencies"]:
+for plot in ["latencies", "minConsistencies"]:
     # Compare uniform vs all the densities versions
     files = ["uniform"]
     for density in densities:
