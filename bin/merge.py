@@ -72,6 +72,11 @@ def percentile(N, percent, key=lambda x:x):
     d1 = key(N[int(c)]) * (k-f)
     return d0+d1
 
+# Apply 100-v to all consistencies measures to make them inconsistency measures
+def transformDataframeForInconsistencies(df):
+    for column in ["consist", "consistP", "consistS"]:
+        df[column] = df[column].apply(lambda x: 100.0 - x if x > 0.0 else 0.0)
+    return df
 
 # Split a .out file into three dataframes, one for each contained csv
 def splitCsvIntoDataframes(filename):
@@ -114,7 +119,7 @@ def splitCsvIntoDataframes(filename):
         pd.read_csv(bufferGossips),
         pd.read_csv(bufferDissSec))
 
-# Fill a dataframe needed for a plot from the given column names
+# Create a dataframe with rounds as rows, and different stats as columns
 def fillPlotDataframe(df, dfGrouped, columsNames):
     # Dataframe contains: mean, std, min, 1st guarter, median, 3rd quarter, max
     # mean, std: for errorbars (assuming gaussian distribution)
@@ -245,10 +250,10 @@ def minConsistenciesCsv(dfRoundsList, inputFilename, isPriorityGossip):
     for classe in index:
         minConsistPerClass[classe] = []
 
-    # Fill the store with the min consist for each class for each run
+    # Fill the store with the max inconsist for each class for each run
     for dfRound in dfRoundsList:
         for column, classe in columnNames:
-            minConsistPerClass[classe].append(min(dfRound.loc[:, column]))
+            minConsistPerClass[classe].append(max(dfRound.loc[:, column]))
 
     # Sort every list in the store
     for classe in index:
@@ -346,17 +351,15 @@ for csv in args.inputs:
     if not re.match("^.*\.out\.[0-9]+$", csv):
         raise Exception("File doesn\'t contain \".out.\" in its name: " + csv)
 
-# Compute the output filename from the first input file
-gossipsFilename = re.sub("\.out\.[0-9]+", ".gossips.{:03}.csv", args.inputs[0])
-
 # Concatenate all the dataframes of each output file, one dataframe per csv type
 dfRoundsList     = []
 dfLatenciesSum   = None
 dfGossipsGrouped = None
 dfDissSecGrouped = None
 for csv in args.inputs:
-    dfRounds, dfLatencies, dfGossips, dfDissSec = splitCsvIntoDataframes(csv)
-    dfRoundsList.append(dfRounds)
+    dfRound, dfLatencies, dfGossips, dfDissSec = splitCsvIntoDataframes(csv)
+    dfRound = transformDataframeForInconsistencies(dfRound)
+    dfRoundsList.append(dfRound)
     dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
     dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
     dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
