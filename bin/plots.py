@@ -341,7 +341,7 @@ commonArgs = {
         "xlabel"         : "Node class",
         "ylabel"         : "Message latency (rounds)",
         "xrange"         : "[0.5:5]",
-        "yrange"         : "[1:10]",
+        "yrange"         : "[0:10]",
         "ytics"          : 1,
         "yFormat"        : "%.0f",
     },

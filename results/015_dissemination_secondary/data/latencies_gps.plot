@@ -12,7 +12,7 @@ set format y "%.0f"
 set xlabel   "Node class"
 set ylabel   "Message latency (rounds)"
 set xrange   [0.5:5]
-set yrange   [1:10]
+set yrange   [0:10]
 set xtics    
 set ytics    1
 
