@@ -1,5 +1,5 @@
 #! /bin/bash
-# Run the simulator with the given configuration file
+# Run a simulation with the given configuration file
 
 # Verify the number of arguments
 if [[ $# -lt 1 ]]; then

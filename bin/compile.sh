@@ -1,5 +1,5 @@
 #! /bin/bash
-# Compile the simulator
+# Compile the sources
 
 # Find the project directory absolute path
 cd "$(dirname $0)"/..
