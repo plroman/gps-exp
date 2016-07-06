@@ -122,4 +122,4 @@
       why they are more consistent than P nodes (all S receive at once)
     - high variations with higher densities
     - better plot cosmetics (axis labels, space between points, ...)
-    - NOTE: plots used for ICDCS 2016 submission
+    - NOTE: plots used for SRDS 2016
