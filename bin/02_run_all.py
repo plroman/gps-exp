@@ -27,8 +27,8 @@ def initArgParser():
         default = False,
         )
     parser.add_argument(
-        "--cores",
-        help    = "number of cores to use",
+        "--threads",
+        help    = "number of threads to use",
         type    = int, metavar = "INT",
         default = cpu_count(),
         )
@@ -124,7 +124,7 @@ runsDone = Value("i", 0)
 runsMax = len(args.cfgs) * args.runs
 
 # Create the thread pool and fill it
-poule = Pool(args.cores)
+poule = Pool(args.threads)
 for cfg in args.cfgs:
     for i in range(args.first, args.first+args.runs):
         # Filename taken from the cfg file + run number

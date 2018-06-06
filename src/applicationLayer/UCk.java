@@ -121,7 +121,7 @@ public class UCk extends UCAbstract {
             }
         }
         if (!clocksEqual && !clocksGreater && !clocksSmaller) {
-            System.err.println("==== UCk: no comparison possible between clocks"); // TODO
+            System.err.println("==== UCk: no comparison possible between clocks"); // The state will be updated later
         }
 
         if (clocksSmaller || (clocksEqual && j < leader)) {
@@ -141,7 +141,7 @@ public class UCk extends UCAbstract {
                 }
 
                 if (shouldUpdate && rclocks[i] < clocks[i]) {
-                    System.err.println("==== UCk: should not update"); // TODO
+                    System.err.println("==== UCk: should not update");
                 }
             }
             if (shouldUpdate) {
@@ -165,7 +165,7 @@ public class UCk extends UCAbstract {
             broadcast(new MessageCorrect2(rclocks, rvtime, getSelf(), rstate));
             sent = true;
         } else {
-            System.err.println("==== UCK: end else"); // TODO
+            System.err.println("==== UCK: end else");
         }
     }
 
