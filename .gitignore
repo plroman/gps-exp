@@ -4,3 +4,4 @@
 .metadata
 .DS_Store
 results/**/trash/
+results/**/raw_data/

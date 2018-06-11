@@ -60,16 +60,16 @@ done
 "${scriptPlots}" "${pathDir}"
 
 # Clean the directory by only letting the pdfs in it, move the rest to subdirs
-# Output of the runs (*.out.*, *.err.*) -> trash
+# Output of the runs (*.out.*, *.err.*) -> raw_data
 # Everything else but the .pdf (.cfg, .csv, .plot) -> data
 pathData="${pathDir}/data"
-pathTrash="${pathDir}/trash"
+pathRawData="${pathDir}/raw_data"
 mkdir -p "${pathData}"   || error "Could not create ${pathData}"
-mkdir -p "${pathTrash}"  || error "Could not create ${pathTrash}"
+mkdir -p "${pathRawData}"  || error "Could not create ${pathRawData}"
 
 mv "${pathDir}"/*.{cfg,csv,plot} "${pathData}"/
-mv "${pathDir}"/*.{out,err}.*    "${pathTrash}"/
+mv "${pathDir}"/*.{out,err}.*    "${pathRawData}"/
 
 echo "=="
-echo "${pathData} contains *.cfg, *.csv, *.plot"
-echo "${pathTrash} contains *.out.*, *.err.*"
+echo "*.cfg, *.csv, *.plot moved to ${pathData}"
+echo "*.out.*, *.err.* moved to ${pathRawData}"
