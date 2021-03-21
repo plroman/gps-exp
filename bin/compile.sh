@@ -6,4 +6,13 @@ cd "$(dirname $0)"/..
 dirProject="${PWD}"
 cd "${OLDPWD}"
 
-javac -extdirs "${dirProject}"/lib $(find "${dirProject}"/src -name '*.java')
+# Add the simulator directory to the classpath
+export CLASSPATH="${CLASSPATH}:${dirProject}/src"
+
+# Add the necessary libraries to the classpath
+for jar in "${dirProject}"/lib/*.jar; do
+    echo "${CLASSPATH}" | grep -q "${jar}"
+    [[ $? -ne 0 ]] && export CLASSPATH="${CLASSPATH}:${jar}"
+done
+
+javac --release 8 $(find "${dirProject}"/src -name '*.java')
