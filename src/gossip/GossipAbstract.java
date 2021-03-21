@@ -446,4 +446,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         this.updates = updates;
     }
 
+    public void addUpdate(TupleUpdate update) {
+        this.updates.add(update);
+    }
 }

@@ -99,6 +99,12 @@ def initArgParser():
         default = 2,
         )
     parser.add_argument(
+        "--sourceClass",
+        help = "class of node that send an initial message, possible values: all, p (primaries), s (secondaries)",
+        metavar = "STR",
+        default = "all",
+        )
+    parser.add_argument(
         "--sources",
         help = "number of nodes that send an initial message",
         type = int, metavar = "INT",
@@ -264,6 +270,7 @@ init.src.protocol                   {0}
 init.src.sources                    SOURCES
 init.src.variables                  VARIABLES
 init.src.delay                      DELAY_UPDATES
+init.src.sourceClass                {1}
 
 control.obs                         Observer
 control.obs.step                    STEP
@@ -276,7 +283,7 @@ protocol.transport.maxdelay         LATENCY_MAX
 protocol.neighboursP                NeighboursLinkable
 protocol.neighboursS                NeighboursLinkable
 protocol.neighboursPS               NeighboursLinkable
-""".format(args.protocol))
+""".format(args.protocol, args.sourceClass))
 
     # Add the chunk specific to uniform gossip
     if args.protocol == "ugossip":
