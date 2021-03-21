@@ -39,6 +39,9 @@ public class Observer implements Control {
     // order from one round to another
     private List<Long> listMsgHashes;
 
+    // To avoid running the whole computation if nothing happened, just print the previous stats
+    private static boolean somethingHappened;
+    private String statsLine;
 
     public Observer(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
@@ -46,6 +49,8 @@ public class Observer implements Control {
         nbGossipsBetweenClassesCsv = new ArrayList<>();
         disseminationSecondariesCsv = new ArrayList<>();
         listMsgHashes = new ArrayList<>();
+        somethingHappened = false;
+        statsLine = "";
     }
 
     /*
@@ -76,9 +81,12 @@ public class Observer implements Control {
 
         // Any round
         currentRoundStats();
-        insertMessagesDB();
-        storeCurrentRoundNbGossipsBetweenClasses();
-        storeCurrentRoundDisseminationSecondariesPerMessage();
+        // Only run these lengthy computation if there has been some action on the network
+        if (somethingHappened) {
+            insertMessagesDB();
+            storeCurrentRoundNbGossipsBetweenClasses();
+            storeCurrentRoundDisseminationSecondariesPerMessage();
+        }
 
         // Last round
         if (CommonState.getIntTime() == CommonState.getEndTime() - 1) {
@@ -88,6 +96,9 @@ public class Observer implements Control {
             // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
+
+        // Reset the computation trigger
+        somethingHappened = false;
 
         // Continue the simulation
         return false;
@@ -115,6 +126,13 @@ public class Observer implements Control {
 
     // Compute and print the stats of the current round
     private void currentRoundStats() {
+        // Avoid long computation if there has been no action on the network
+        if (!somethingHappened) {
+            // -1 because executed before protocol (it's actually the stats
+            // of the previous round)
+            System.out.println(Global.format("%02d," + statsLine, CommonState.getIntTime() - 1));
+            return;
+        }
 
         // Gather the messages informations from the nodes
         long messagesSentByPrimary = 0;
@@ -305,7 +323,7 @@ public class Observer implements Control {
                 + percentageSecondaryConsistent * (1 - density);
 
         // Print the round data as a csv line
-        System.out.println(Global.format("%02d,"
+        statsLine = Global.format(""
                 + "%d,%d,%d,"
                 + "%f,%f,%f,"
                 + "%f,%f,%f,"
@@ -313,9 +331,6 @@ public class Observer implements Control {
                 + "%d,%d,%d,"
                 + "%f,%f,%f,"
                 + "%d,%d,%d",
-                CommonState.getIntTime() - 1,
-                // -1 because executed before protocol (it's actually the stats
-                // of the previous round)
 
                 numberPrimary + numberSecondary,
                 numberPrimary,
@@ -344,7 +359,11 @@ public class Observer implements Control {
                 longestPrefixPS,
                 longestPrefixPrimary,
                 longestPrefixSecondary
-                ));
+                );
+
+        // -1 because executed before protocol (it's actually the stats
+        // of the previous round)
+        System.out.println(Global.format("%02d," + statsLine, CommonState.getIntTime() - 1));
 
         // NOTE: update code for database insertion
         // DatabaseHandler.insertRound();
@@ -565,5 +584,12 @@ public class Observer implements Control {
         for (String row: disseminationSecondariesCsv) {
             System.out.println(row);
         }
+    }
+
+    /*
+     * Getters & setters
+     */
+    public static void thereIsAction() {
+        somethingHappened = true;
     }
 }

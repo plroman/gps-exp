@@ -15,6 +15,7 @@ import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCAbstract;
 import applicationLayer.UCInfinity;
 import controls.DatabaseHandler;
+import controls.Observer;
 import controls.SourceSetter;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
@@ -284,6 +285,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
             if (type == NeighboursLinkable.TYPE_PRIMARY)   map.get("s2p").increment();
             if (type == NeighboursLinkable.TYPE_SECONDARY) map.get("s2s").increment();
         }
+
+        // Make sure the observer works next round
+        Observer.thereIsAction();
     }
 
     // Send the given message to "fanout" nodes in the given neighbours with default tag
@@ -314,6 +318,9 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
         // Store the latency of the delivered messages
         latenciesDeliveredMessages.add(msg.getHop());
+
+        // Make sure the observer works next round
+        Observer.thereIsAction();
 
         // NOTE: comment to debug
         if (true) return;
