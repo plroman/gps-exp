@@ -24,7 +24,7 @@ public class SourceSetter implements Control {
     private static String sourceClass;
     private static int numberSources;
     private static int numberVariables;
-    private static double delay;
+    private static int delay;
 
 
     public SourceSetter(String prefix) {
@@ -32,7 +32,8 @@ public class SourceSetter implements Control {
         sourceClass = Configuration.getString(prefix + "." + PAR_SOURCE_CLASS);
         numberSources = Configuration.getInt(prefix + "." + PAR_NUMBER_SOURCES);
         numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
-        delay = Configuration.getDouble(prefix + "." + PAR_DELAY);
+        // Optional parameter, for the PMF-based dataset read from a csv file
+        delay = Configuration.getInt(prefix + "." + PAR_DELAY, 1);
 
         sourceClass = sourceClass.toLowerCase();
         switch (sourceClass) {
