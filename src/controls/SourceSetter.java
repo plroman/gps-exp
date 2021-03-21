@@ -70,4 +70,15 @@ public class SourceSetter implements Control {
         return false;
     }
 
+    /*
+     * Getters & setters
+     */
+
+    public static int getNumberSources() {
+        return numberSources;
+    }
+
+    public static int getNumberVariables() {
+        return numberVariables;
+    }
 }

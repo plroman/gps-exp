@@ -26,8 +26,8 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
     private static int beta;
 
     private boolean init;
-    private List<Node> primaryNodes;
-    private List<Node> secondaryNodes;
+    private static List<Node> primaryNodes;
+    private static List<Node> secondaryNodes;
 
 
     public PriorityRandomPeerSampler(String prefix) {
@@ -42,8 +42,8 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
 
         // Local variables
         this.init = true;
-        this.primaryNodes = new ArrayList<>();
-        this.secondaryNodes = new ArrayList<>();
+        primaryNodes = new ArrayList<>();
+        secondaryNodes = new ArrayList<>();
     }
 
     /*
@@ -167,5 +167,13 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
 
     protected int getLinkableIdPS() {
         return linkableIdPS;
+    }
+
+    protected List<Node> getPrimaryNodes() {
+        return primaryNodes;
+    }
+
+    protected List<Node> getSecondaryNodes() {
+        return secondaryNodes;
     }
 }

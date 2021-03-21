@@ -15,6 +15,7 @@ import applicationLayer.PairAppMessageIndex;
 import applicationLayer.UCAbstract;
 import applicationLayer.UCInfinity;
 import controls.DatabaseHandler;
+import controls.SourceSetter;
 import peersim.cdsim.CDProtocol;
 import peersim.config.Configuration;
 import peersim.core.CommonState;
@@ -40,12 +41,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     private static final String PAR_TRANSPORT_ID = "transport";
     private static final String PAR_LINKABLE_ID_P = "linkableP";
     private static final String PAR_FANOUT = "fanout";
-    private static final String PAR_NUMBER_VARIABLES = "variables";
     private static final String PAR_SCENARIO = "scenario";
     private static int transportId;
     private static int linkableIdP;
     private static int fanout;
-    private static int numberVariables;
     private static int scenario;
 
     // Variables for the algorithm and statistics
@@ -79,7 +78,6 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         transportId = Configuration.getPid(prefix + "." + PAR_TRANSPORT_ID);
         linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
         fanout = Configuration.getInt(prefix + "." + PAR_FANOUT);
-        numberVariables = Configuration.getInt(prefix + "." + PAR_NUMBER_VARIABLES);
         scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         // Local variables
@@ -237,7 +235,7 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
 
         // Initialize the UC-variables on each node
         replicatedDatas = new ArrayList<>();
-        for (int i = 0; i < numberVariables; i++) {
+        for (int i = 0; i < SourceSetter.getNumberVariables(); i++) {
             UCAbstract data;
             data = new UCInfinity(self.getID(), i, this, scenario, initialState);
             // data = new UCZero(self.getID(), i, this, scenario, initialState); // TODO
@@ -359,6 +357,10 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
     /*
      * Getters & setters
      */
+
+    public static int getScenario() {
+        return scenario;
+    }
 
     protected int getTransportId() {
         return transportId;

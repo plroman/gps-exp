@@ -88,7 +88,7 @@ public class DatabaseHandler implements Control {
     // Create the database tables and the statements to prepare for insertions
     public static void createTablesAndStatements() {
         // Avoid errors if the database is not used
-        if (!instantiated) {
+        if (!isInstantiated()) {
             return;
         }
 
@@ -160,7 +160,7 @@ public class DatabaseHandler implements Control {
             double consist, double consistP, double consistS
             ) {
         // Avoid errors if the database is not used
-        if (!instantiated) {
+        if (!isInstantiated()) {
             return;
         }
 
@@ -204,7 +204,7 @@ public class DatabaseHandler implements Control {
     // Inserts the data of one message
     public static void insertMessage(TupleRowMessageTable row) {
         // Avoid errors if the database is not used
-        if (!instantiated) {
+        if (!isInstantiated()) {
             return;
         }
 
@@ -237,7 +237,7 @@ public class DatabaseHandler implements Control {
     // Commits the last modifications and close the connection to the database
     public static void closeConnection() {
         // Avoid errors if the database is not used
-        if (!instantiated) {
+        if (!isInstantiated()) {
             return;
         }
 
@@ -257,5 +257,4 @@ public class DatabaseHandler implements Control {
             }
         }
     }
-
 }

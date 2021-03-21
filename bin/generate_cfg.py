@@ -268,11 +268,6 @@ init.src.delay                      DELAY_UPDATES
 control.obs                         Observer
 control.obs.step                    STEP
 control.obs.protocol                {0}
-control.obs.networkSize             NETWORK_SIZE
-control.obs.density                 DENSITY
-control.obs.sources                 SOURCES
-control.obs.variables               VARIABLES
-control.obs.scenario                SCENARIO
 
 protocol.transport                  UniformRandomTransport
 protocol.transport.mindelay         LATENCY_MIN
@@ -299,7 +294,6 @@ protocol.{0}.step                   STEP
 protocol.{0}.linkableP              neighboursP
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
-protocol.{0}.variables              VARIABLES
 protocol.{0}.scenario               SCENARIO
 """.format(args.protocol))
 
@@ -333,7 +327,6 @@ protocol.{0}.linkableP              neighboursP
 protocol.{0}.linkableS              neighboursS
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
-protocol.{0}.variables              VARIABLES
 protocol.{0}.scenario               SCENARIO
 protocol.{0}.tagsActivated          {1}
 protocol.{0}.dupSendP               DUP_SEND_P
@@ -350,7 +343,6 @@ protocol.{0}.linkableS              neighboursS
 protocol.{0}.linkablePS             neighboursPS
 protocol.{0}.transport              transport
 protocol.{0}.fanout                 FANOUT
-protocol.{0}.variables              VARIABLES
 protocol.{0}.scenario               SCENARIO
 protocol.{0}.hopThreshold1          HOP_THRESHOLD_1
 protocol.{0}.hopThreshold2          HOP_THRESHOLD_2

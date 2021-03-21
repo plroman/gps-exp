@@ -16,12 +16,14 @@ public class PrimarySetter implements Control {
     private static final String PAR_PROTOCOL_ID = "protocol";
     private static final String PAR_DENSITY = "density";
     private static int protocolId;
-    private static double density;
+    private static int nbPrimaries;
 
 
     public PrimarySetter(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
+        double density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
+        nbPrimaries = (int) Math.round(density * Network.size());
+        System.err.println(this.getClass().getSimpleName() + ": number of primary nodes: " + nbPrimaries);
     }
 
     /*
@@ -43,15 +45,14 @@ public class PrimarySetter implements Control {
         }
         Collections.shuffle(indexList, CommonState.r);
 
-        // Set the first ratioP nodes of the shuffled index list as primary and
+        // Set the first nodes of the shuffled index list as primary and
         // the remaining as secondary
-        int ratioP = (int) Math.round(density * Network.size());
-        for (int j = 0; j < ratioP; j++) {
+        for (int j = 0; j < nbPrimaries; j++) {
             GossipAbstract ga = (GossipAbstract)
                     Network.get(indexList.get(j)).getProtocol(protocolId);
             ga.setClasse(GossipAbstract.CLASS_PRIMARY);
         }
-        for (int j = ratioP; j < Network.size(); j++) {
+        for (int j = nbPrimaries; j < Network.size(); j++) {
             GossipAbstract ga = (GossipAbstract)
                     Network.get(indexList.get(j)).getProtocol(protocolId);
             ga.setClasse(GossipAbstract.CLASS_SECONDARY);
@@ -61,4 +62,12 @@ public class PrimarySetter implements Control {
         return false;
     }
 
+
+    /*
+     * Getters & setters
+     */
+
+    public static int getNbPrimaries() {
+        return nbPrimaries;
+    }
 }

@@ -20,20 +20,16 @@ import utils.TupleRowMessageTable;
 public class Observer implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
-    private static final String PAR_NETWORK_SIZE = "networkSize";
-    private static final String PAR_DENSITY = "density";
-    private static final String PAR_SOURCES = "sources";
-    private static final String PAR_VARIABLES = "variables";
-    private static final String PAR_SCENARIO = "scenario";
     private static int protocolId;
-    private static int networkSize;
-    private static double density;
-    private static int sources;
-    private static int variables;
     private static int scenario;
 
-    private static int numberPrimary;
-    private static int numberSecondary;
+    private int sources;
+    private int variables;
+
+    private boolean isUniformGossip;
+    private double density;
+    private int numberPrimary;
+    private int numberSecondary;
 
     // Contains the accumulated csvs to output at the end
     private List<String> nbGossipsBetweenClassesCsv;
@@ -41,16 +37,11 @@ public class Observer implements Control {
 
     // Stores the message hashes, having a list makes them stay in the same
     // order from one round to another
-    List<Long> listMsgHashes;
+    private List<Long> listMsgHashes;
 
 
     public Observer(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
-        networkSize = Configuration.getInt(prefix + "." + PAR_NETWORK_SIZE);
-        density = Configuration.getDouble(prefix + "." + PAR_DENSITY);
-        sources = Configuration.getInt(prefix + "." + PAR_SOURCES);
-        variables = Configuration.getInt(prefix + "." + PAR_VARIABLES);
-        scenario = Configuration.getInt(prefix + "." + PAR_SCENARIO);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
         disseminationSecondariesCsv = new ArrayList<>();
@@ -65,6 +56,7 @@ public class Observer implements Control {
     public boolean execute() {
         // First round
         if (CommonState.getIntTime() == 0) {
+            initVars();
             // Print the rounds csv header
             System.out.println("========== ROUNDS");
             System.out.println("round,"
@@ -105,18 +97,24 @@ public class Observer implements Control {
      * Private/Protected methods
      */
 
+    private void initVars() {
+        scenario = GossipAbstract.getScenario();
+        sources = SourceSetter.getNumberSources();
+        variables = SourceSetter.getNumberVariables();
+
+        // If it's uniform gossip, nullify the weight of the secondary nodes
+        isUniformGossip = ((GossipAbstract) Network.get(0).getProtocol(protocolId))
+                .getClasse() == GossipAbstract.CLASS_UNIFORM;
+        numberPrimary = Network.size();
+        if (!isUniformGossip) {
+            numberPrimary = PrimarySetter.getNbPrimaries();
+        }
+        numberSecondary = Network.size() - numberPrimary;
+        density = numberPrimary / Network.size();
+    }
+
     // Compute and print the stats of the current round
     private void currentRoundStats() {
-        // If it's uniform gossip, nullify the weight of the secondary nodes
-        boolean isUniformGossip = ((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_UNIFORM;
-        if (isUniformGossip) {
-            density = 1;
-        }
-
-        // Compute the number of P and S once the density has been modified for uniform
-        numberPrimary = (int) Math.round(density * Network.size());
-        numberSecondary = networkSize - numberPrimary;
 
         // Gather the messages informations from the nodes
         long messagesSentByPrimary = 0;
@@ -488,14 +486,13 @@ public class Observer implements Control {
     // For the current round, store the dissemination of the secondaries
     // per message
     private void storeCurrentRoundDisseminationSecondariesPerMessage() {
-        Map<Long, IncrementableCounter> nbNodesPerHash = new HashMap<>();
-
         // No secondaries in uniform gossip
         if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
                 .getClasse() == GossipAbstract.CLASS_UNIFORM) {
             return;
         }
 
+        Map<Long, IncrementableCounter> nbNodesPerHash = new HashMap<>();
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
