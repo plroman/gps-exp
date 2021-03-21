@@ -1,13 +1,10 @@
 package controls;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import gossip.GossipAbstract;
 import peersim.config.Configuration;
-import peersim.core.CommonState;
 import peersim.core.Network;
 import peersim.core.Node;
 import utils.NeighboursLinkable;
@@ -21,11 +18,11 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
     private static final String PAR_BETA = "beta";
     private static int protocolId;
     private static int linkableIdS;
+    // = -1 if not set in config file, not needed for duplicate-based gossip
     private static int linkableIdPS;
     private static int alpha;
     private static int beta;
 
-    private boolean init;
     private static List<Node> primaryNodes;
     private static List<Node> secondaryNodes;
 
@@ -36,12 +33,9 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
         // Static variables
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
         linkableIdS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_S);
-        linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS);
-        alpha = Configuration.getInt(prefix + "." + PAR_ALPHA);
-        beta = Configuration.getInt(prefix + "." + PAR_BETA);
-
-        // Local variables
-        this.init = true;
+        linkableIdPS = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_PS, -1);
+        alpha = Configuration.getInt(prefix + "." + PAR_ALPHA, 0);
+        beta = Configuration.getInt(prefix + "." + PAR_BETA, 0);
         primaryNodes = new ArrayList<>();
         secondaryNodes = new ArrayList<>();
     }
@@ -52,17 +46,7 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
 
     @Override
     public boolean execute() {
-        // Fill the primary/secondary nodes collections at init time
-        if (init) {
-            init = false;
-            fillNodesCollections();
-        }
-
-        // Fill neighboursP, neighboursS and neighboursPS
-        fillAllNeighbourhoods();
-
-        // Continue the simulation
-        return false;
+        return super.execute();
     }
 
     /*
@@ -70,91 +54,54 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
      */
 
     // Fill the primary/secondary nodes collections (to know which nodes are P or S)
-    private void fillNodesCollections() {
+    protected void fillNodesCollections() {
         for (int i = 0; i < Network.size(); i++) {
             Node node = Network.get(i);
             int classe = ((GossipAbstract) node.getProtocol(protocolId)).getClasse();
 
             if (classe == GossipAbstract.CLASS_PRIMARY) {
-                primaryNodes.add(node);
+                getPrimaryNodes().add(node);
             } else {
-                secondaryNodes.add(node);
+                getSecondaryNodes().add(node);
             }
         }
     }
 
     // Fill neighboursP, neighboursS and neighboursPS with random nodes
     // Take alpha and beta into account
-    private void fillAllNeighbourhoods() {
-        // If the view size is an odd number, round up the number of P nodes in
-        // neighboursPS
-        int ratioP = (getViewSize() + 1) / 2;
-        int ratioS = getViewSize() / 2;
-
+    protected void fillAllNeighbourhoods() {
         for (int i = 0; i < Network.size(); i++) {
-            // Get the linkables from the ids
+            int type;
+            // Fill neighboursP with (viewSize - alpha) P nodes and alpha S nodes
             NeighboursLinkable neighboursP = (NeighboursLinkable)
                     Network.get(i).getProtocol(getLinkableIdP());
+            type = NeighboursLinkable.TYPE_PRIMARY;
+            if (alpha != 0) type = NeighboursLinkable.TYPE_PRIMARY_WITH_DIVERSITY;
+            fillOneMixedNeighbourhood(neighboursP, type, getViewSize(), alpha);
+
+            // Fill neighboursS with beta P nodes and (viewSize - beta) S nodes
             NeighboursLinkable neighboursS = (NeighboursLinkable)
                     Network.get(i).getProtocol(getLinkableIdS());
-            NeighboursLinkable neighboursPS = (NeighboursLinkable)
-                    Network.get(i).getProtocol(getLinkableIdPS());
-
-            // Fill neighboursP with (viewSize - alpha) P nodes and alpha S nodes
-            fillOneNeighbourhood(neighboursP, alpha);
-            // Fill neighboursS with beta P nodes and (viewSize - beta) S nodes
-            fillOneNeighbourhood(neighboursS, getViewSize() - beta);
+            type = NeighboursLinkable.TYPE_SECONDARY;
+            if (beta != 0) type = NeighboursLinkable.TYPE_SECONDARY_WITH_DIVERSITY;
+            fillOneMixedNeighbourhood(neighboursS, type, getViewSize(), getViewSize() - beta);
 
             // Fill neighboursPS (half P, half S)
-            neighboursPS.resetNeighbours();
-            for (int j = 0; j < ratioP && j < neighboursP.getSize(); j++) {
-                neighboursPS.addNeighbor(neighboursP.getNeighbor(j));
+            if (linkableIdPS != -1) {
+                NeighboursLinkable neighboursPS = (NeighboursLinkable)
+                        Network.get(i).getProtocol(getLinkableIdPS());
+                type = NeighboursLinkable.TYPE_PRIMARY_SECONDARY;
+                fillOneMixedNeighbourhood(neighboursPS, type, getViewSize(), getViewSize() / 2);
             }
-            for (int j = 0; j < ratioS && j < neighboursS.getSize(); j++) {
-                neighboursPS.addNeighbor(neighboursS.getNeighbor(j));
-            }
-            checkNeigboursSize(neighboursPS);
-
-            // Set the type of each neighbourhood
-            // TODO: keep the tags "with diversity"?
-            if (alpha == 0) neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY);
-            else            neighboursP.setType(NeighboursLinkable.TYPE_PRIMARY_WITH_DIVERSITY);
-            if (beta == 0)  neighboursS.setType(NeighboursLinkable.TYPE_SECONDARY);
-            else            neighboursS.setType(NeighboursLinkable.TYPE_SECONDARY_WITH_DIVERSITY);
-            neighboursPS.setType(NeighboursLinkable.TYPE_PRIMARY_SECONDARY);
         }
     }
 
     // Fill the given neighbours with random P nodes and sNodes random S nodes
-    private void fillOneNeighbourhood(NeighboursLinkable neighbours, int sNodes) {
-        // The indexSet is used because it has a fast contains()
-        Set<Integer> indexSet;
-        neighbours.resetNeighbours();
-
-        // Add (viewSize - sNodes) P nodes in neighbours
-        indexSet = new HashSet<>();
-        for (int i = 0; i < (getViewSize() - sNodes) && i < primaryNodes.size(); i++) {
-            int random;
-            do {
-                random = CommonState.r.nextInt(primaryNodes.size());
-            } while (indexSet.contains(random));
-            indexSet.add(random);
-            neighbours.addNeighbor(primaryNodes.get(random));
-        }
-
-        // Add (sNodes) S nodes in neighbours
-        indexSet = new HashSet<>();
-        for (int i = 0; i < sNodes && i < secondaryNodes.size(); i++) {
-            int random;
-            do {
-                random = CommonState.r.nextInt(secondaryNodes.size());
-            } while (indexSet.contains(random));
-            indexSet.add(random);
-            neighbours.addNeighbor(secondaryNodes.get(random));
-        }
-
-        // Make sure we didn't put too many in it
-        checkNeigboursSize(neighbours);
+    protected void fillOneMixedNeighbourhood(NeighboursLinkable neighbours, int type, int nbNeighbours, int nbSecondaries) {
+        preprocessing(neighbours);
+        addNeighbours(neighbours, nbNeighbours - nbSecondaries, getPrimaryNodes());
+        addNeighbours(neighbours, nbSecondaries, getSecondaryNodes());
+        postprocessing(neighbours, nbNeighbours);
     }
 
     /*
