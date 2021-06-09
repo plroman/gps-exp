@@ -17,6 +17,7 @@ def describe(df):
 
 def saveFig(filename):
     plt.savefig(filename, format="pdf", bbox_inches='tight', pad_inches=0.01)
+    plt.close()
     print("Created figure {}".format(filename))
 
 
@@ -56,6 +57,7 @@ def etherscanBlockTime(fileIn, fileOut):
     # df = df["Value"]
     # df = df["2020-01-01":"2020-12-31"]["Value"]
     df = df.apply(lambda x: round(1000*x)) # s -> ms
+    df['Value'] = pd.to_numeric(df['Value'], downcast='integer') # force integer
     print("===== RAW")
     describe(df)
     df = df.sort_values(by="Value")
@@ -99,13 +101,13 @@ def kitBitcoinLatency(fileIn, fileOut):
     pmf['PMF'] = pmf['PMF'].apply(pd.to_numeric, downcast='float').fillna(0)
     print("== Original CDF vs CDF inferred from extracted PMF, check equal?")
     print(cdf['CDF'].equals(pmf['PMF'].cumsum()))
-    # describe(pmf)
+    describe(pmf)
 
     pmf.plot(**PLOT_PARAMS, logx=True)
     saveFig(fileOut + ".pdf")
 
     csvOut = fileOut + ".csv"
-    pmf.to_csv(csvOut, float_format="%.12f")
+    pmf.to_csv(csvOut, float_format="%.12f",index_label="latency-in-ms")
     print("Usable dataset exported to " + csvOut)
 
 
