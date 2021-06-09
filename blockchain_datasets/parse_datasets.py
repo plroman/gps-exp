@@ -111,6 +111,28 @@ def kitBitcoinLatency(fileIn, fileOut):
     print("Usable dataset exported to " + csvOut)
 
 
+### FC21 ethereum ping-pong latency points -> PMF
+def kifferEthereumLatency(fileIn, fileOut):
+    print("==== Parsing Kiffer ethereum latency")
+    df = pd.read_json(DIR_IN + fileIn, lines=True)
+    df = df.drop(["peer", "minimum"], 1)
+    df['median'] = df['median'].apply(lambda x: round(1000*x)) # s -> ms
+    df['median'] = pd.to_numeric(df['median'], downcast='integer')
+    df = df.sort_values(by='median')
+    describe(df)
+
+    pmf = df.value_counts(normalize=True, sort=False).sort_index().rename("PMF").to_frame()
+    pmf = pmf.rename_axis(index={"median": "latency-in-ms"})
+    print(pmf)
+
+    pmf.plot(**PLOT_PARAMS) #logx=True
+    saveFig(fileOut + ".pdf")
+
+    csvOut = fileOut + ".csv"
+    pmf.to_csv(csvOut, float_format="%.12f")
+    print("Usable dataset exported to " + csvOut)
+
+
 ### FC21 ethereum miner CDF -> PMF
 def kifferEthereumMiner(fileIn, fileOut):
     print("==== Parsing Kiffer ethereum miner power")
@@ -157,9 +179,10 @@ def txprobeDegree(fileIn, fileOut):
 #####
 
 if __name__ == "__main__":
-    # etherscanBlockSize("etherscan_block_size.csv")
+    etherscanBlockSize("etherscan_block_size.csv")
     etherscanBlockTime("etherscan_block_time.csv", "block_delay_pmf")
     # ethstatsLatency("ethstats_block_propagation.csv", "ethstats_propagation.pdf")
-    kitBitcoinLatency("kit_latency_icmp_ping_2021-03-05.csv", "kit_latency_pmf")
+    # kitBitcoinLatency("kit_latency_icmp_ping_2021-03-05.csv", "kit_latency_pmf")
+    kifferEthereumLatency("fc21_kiffer_latency.jsonl", "kiffer_latency_pmf")
     kifferEthereumMiner("fc21_kiffer_ethereum_fig1a.tsv", "miners_pmf")
     txprobeDegree("fc19_txprobe_fig6a_manual.tsv", "outdegree_pmf")
