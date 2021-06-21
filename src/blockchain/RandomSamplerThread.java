@@ -5,6 +5,8 @@ import java.util.Map.Entry;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 
+import peersim.core.CommonState;
+
 public class RandomSamplerThread implements Runnable {
     private List<Entry<Integer, Double>> pmf;
     private double totalWeight;
@@ -45,7 +47,7 @@ public class RandomSamplerThread implements Runnable {
                     System.err.println("  " + ratio + "% values generated");
                 }
             }
-            index = (index + 1) % pmf.size();
+            index = r.nextInt(pmf.size());
         }
     }
 }

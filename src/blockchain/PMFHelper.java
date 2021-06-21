@@ -143,7 +143,7 @@ public class PMFHelper implements Control {
                     System.err.println("  " + ratio + "% values generated");
                 }
             }
-            index = (index + 1) % pmf.size();
+            index = CommonState.r.nextInt(pmf.size());
         }
         return generated;
     }
