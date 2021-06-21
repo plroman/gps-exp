@@ -362,15 +362,15 @@ if __name__ == "__main__":
         dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
         dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
 
-    # Group/aggregate them
+    # Extract different columns if it's a uniform or priority gossip
+    isPriorityGossip = (dfRoundsList[0]["nodesS"][0] != 0)
+
+    # Group/aggregate outputs
     print("Grouping dataframes")
     dfRoundsGrouped = pd.concat(dfRoundsList).groupby("round")
     dfLatenciesSum = dfLatenciesSum.groupby(["class", "latency"]).aggregate(np.sum)
     dfGossipsGrouped = dfGossipsGrouped.groupby(["round", "class2class", "gossips"])
     dfDissSecGrouped = dfDissSecGrouped.groupby("round")
-
-    # Extract different columns if it's a uniform or priority gossip
-    isPriorityGossip = (dfRoundsGrouped.first().loc[0, "nodesS"] != 0)
 
     # Create all the csv needed for the plots
     print("Generating file for dissemination")
