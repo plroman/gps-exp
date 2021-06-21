@@ -20,8 +20,8 @@ cfgFile="$(basename $1)"
 classPath=$(find -L "${dirProject}/lib/" -name "*.jar" | tr [:space:] :)
 classPath="${dirProject}/src:${classPath}"
 
-# Heapsize of 20G max and GC single threaded so that a run takes only 1 thread
-jvm="-Xms1G -Xmx20G -XX:+UseSerialGC"
+# Heapsize of 60G max and GC single threaded so that a run takes only 1 thread
+jvm="-Xms1G -Xmx60G -XX:+UseSerialGC"
 
 #prof="-Xprof"
 #prof="-agentlib:hprof=file=cpu.txt,cpu=samples,depth=200,interval=10"
