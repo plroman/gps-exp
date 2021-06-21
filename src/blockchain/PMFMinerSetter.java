@@ -11,8 +11,10 @@ public class PMFMinerSetter extends SourceSetter {
     // Parameters from config file
     private static final String PAR_MINER_FILE = "minerFile";
     private static final String PAR_DELAY_FILE = "delayFile";
+    private static final String PAR_DELAY_MULT = "delayMultiplier";
     private static String minerFile;
     private static String delayFile;
+    private static double delayMultiplier;
 
     private static List<Integer> generatedDelays;
     private static List<Integer> generatedSources;
@@ -21,6 +23,7 @@ public class PMFMinerSetter extends SourceSetter {
         super(prefix);
         minerFile = Configuration.getString(prefix + "." + PAR_MINER_FILE);
         delayFile = Configuration.getString(prefix + "." + PAR_DELAY_FILE);
+        delayMultiplier = Configuration.getDouble(prefix + "." + PAR_DELAY_MULT, 1.0);
     }
 
     /*
@@ -30,8 +33,9 @@ public class PMFMinerSetter extends SourceSetter {
     // Only executed at init time
     @Override
     public boolean execute() {
-        generatedDelays = PMFHelper.sampleFromPMFFile("PMF delays", delayFile, getNumberSources(), false);
         generatedSources = PMFHelper.sampleFromPMFFile("PMF sources", minerFile, getNumberSources(), false);
+        generatedDelays = PMFHelper.sampleFromPMFFile("PMF delays", delayFile, getNumberSources(), false);
+        modifyDelays();
         boolean result = super.execute();
         generatedDelays = null; // force garbage collection
         generatedSources = null; // force garbage collection
@@ -47,7 +51,8 @@ public class PMFMinerSetter extends SourceSetter {
     protected List<GossipAbstract> selectSources(List<GossipAbstract> sourcePool) {
         List<GossipAbstract> sources = new ArrayList<>();
         for (int s = 0; s < getNumberSources(); s++) {
-            int r = generatedSources.get(s);
+            int r = generatedSources.get(s) - 1; // miner id starts at 1 in the dataset file
+            // TODO: maybe scale out the miner id? Right now it only works if the size of the source pool = number of miners in the dataset but I don't know how to scale out properly, it's tricky
             sources.add(sourcePool.get(r));
         }
         return sources;
@@ -63,5 +68,14 @@ public class PMFMinerSetter extends SourceSetter {
             r += generatedDelays.get(s);
         }
         return rounds;
+    }
+
+    private void modifyDelays() {
+        List<Integer> newDelays = new ArrayList<Integer>();
+        for (Integer v: generatedDelays) {
+            newDelays.add((int) (v * delayMultiplier));
+        }
+        generatedDelays = newDelays;
+        System.err.println("PMF delays: applied multiplier " + delayMultiplier);
     }
 }
