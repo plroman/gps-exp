@@ -15,6 +15,7 @@ import utils.NeighboursLinkable;
 public class UniformRandomPeerSampler implements Control {
     // Parameters from config file
     private static final String PAR_LINKABLE_ID_P = "linkableP";
+    // = -1 if not set in config file, not always needed by the PMF-based degree setter
     private static final String PAR_VIEW_SIZE = "viewSize";
     private static int linkableIdP;
     private static int viewSize;
@@ -25,7 +26,7 @@ public class UniformRandomPeerSampler implements Control {
 
     public UniformRandomPeerSampler(String prefix) {
         linkableIdP = Configuration.getPid(prefix + "." + PAR_LINKABLE_ID_P);
-        viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE);
+        viewSize = Configuration.getInt(prefix + "." + PAR_VIEW_SIZE, -1);
         init = true;
         allNodes = new ArrayList<>();
     }
