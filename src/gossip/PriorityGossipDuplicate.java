@@ -21,8 +21,8 @@ public class PriorityGossipDuplicate extends PriorityGossipAbstract {
 
         // Static variables
         tagsActivated = Configuration.getBoolean(prefix + "." + PAR_TAGS_ACTIVATED);
-        numberDupsToSendToP = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_P);
-        numberDupsToSendToS = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_S);
+        numberDupsToSendToP = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_P, 1);
+        numberDupsToSendToS = Configuration.getInt(prefix + "." + PAR_DUP_SEND_TO_S, 2);
         maxDup = Math.max(numberDupsToSendToP, numberDupsToSendToS);
     }
 
