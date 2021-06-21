@@ -20,9 +20,11 @@ import utils.TupleRowMessageTable;
 public class Observer implements Control {
     // Parameters from config file
     private static final String PAR_PROTOCOL_ID = "protocol";
+    private static final String PAR_MANUAL_STEP_ID = "stepManual";
     private static int protocolId;
-    private static int scenario;
+    private static int step;
 
+    private static int scenario;
     private int sources;
     private int variables;
 
@@ -45,6 +47,7 @@ public class Observer implements Control {
 
     public Observer(String prefix) {
         protocolId = Configuration.getPid(prefix + "." + PAR_PROTOCOL_ID);
+        step = Configuration.getInt(prefix + "." + PAR_MANUAL_STEP_ID);
 
         nbGossipsBetweenClassesCsv = new ArrayList<>();
         disseminationSecondariesCsv = new ArrayList<>();
@@ -79,13 +82,17 @@ public class Observer implements Control {
             return false;
         }
 
-        // Any round
-        currentRoundStats();
-        // Only run these lengthy computation if there has been some action on the network
-        if (somethingHappened) {
-            insertMessagesDB();
-            storeCurrentRoundNbGossipsBetweenClasses();
-            storeCurrentRoundDisseminationSecondariesPerMessage();
+        // Need to handle the step manually otherwise last round computations are not always run
+        // time() - 1 because observer executed before protocol
+        if ((CommonState.getIntTime() - 1) % step == 0) {
+            currentRoundStats();
+            // Only run these lengthy computation if there has been some action on the network
+            // or if the observer is not called every round
+            if (somethingHappened || step != 1) {
+                insertMessagesDB();
+                storeCurrentRoundNbGossipsBetweenClasses();
+                storeCurrentRoundDisseminationSecondariesPerMessage();
+            }
         }
 
         // Last round
@@ -127,9 +134,8 @@ public class Observer implements Control {
     // Compute and print the stats of the current round
     private void currentRoundStats() {
         // Avoid long computation if there has been no action on the network
-        if (!somethingHappened) {
-            // -1 because executed before protocol (it's actually the stats
-            // of the previous round)
+        if (step == 1 && !somethingHappened && !statsLine.equals("")) {
+            // -1 because executed before protocol (=> print stats of the previous round)
             System.out.println(Global.format("%02d," + statsLine, CommonState.getIntTime() - 1));
             return;
         }
