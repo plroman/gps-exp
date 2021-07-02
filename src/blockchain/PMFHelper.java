@@ -232,11 +232,11 @@ public class PMFHelper implements Control {
             stddev += Math.pow(v - mean, 2);
         }
         stddev = Math.sqrt( stddev / (dataset.size() - 1) );
-        System.err.println("  mean:\t" + mean);
+        System.err.println("  mean: \t" + mean);
         System.err.println("  stdev:\t" + stddev);
-        System.err.println("  mode:\t" + mode);
-        System.err.println("  50th:\t" + dataset.get((int) Math.ceil(0.50 * dataset.size())));
-        System.err.println("  90th:\t" + dataset.get((int) Math.ceil(0.90 * dataset.size())));
+        System.err.println("  mode: \t" + mode);
+        System.err.println("  50th: \t" + dataset.get((int) Math.ceil(0.50 * dataset.size()) - 1));
+        System.err.println("  90th: \t" + dataset.get((int) Math.ceil(0.90 * (dataset.size())) - 1));
 
         //        System.out.println("values and the #occurences/value: ");
         //        currentvalue = -1;
