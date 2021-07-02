@@ -336,6 +336,32 @@ def dissemSecondCsv(dfDissSecGrouped, inputFilename, isPriorityGossip):
     dfDissSec.to_csv(dissSecFilename)
     print("Generated " + dissSecFilename)
 
+# Compute nb gossips per node class, for the network overhead table in the paper
+def numberGossipsCsv(dfGossipsList, inputFilename):
+    dfGrouped = None
+    column = "nbGossips"
+    for df in dfGossipsList:
+        # Sum "nodes" values between all rounds
+        df = df.groupby(["class2class", "gossips"]).sum()
+        # Flatten index, compute weighted number of gossips
+        df = df.reset_index()
+        df[column] = df["gossips"] * df["nodes"]
+        df = df.groupby("class2class").sum()
+        # Cleanup for output
+        df = df.drop(["round", "gossips", "nodes"], axis=1)
+        # print(df)
+        dfGrouped = pd.concat([dfGrouped, df])
+
+    # Compute some group & variability metrics between the runs
+    dfGrouped = dfGrouped.groupby(["class2class"])
+    df = pd.DataFrame(index = dfGrouped.first().index)
+    df = fillPlotDataframe(df, dfGrouped, [(column, "")])
+
+    # Compute the output filename from the first input file and write the csv to it
+    gossipsFilename = re.sub("\.out\.[0-9]+", ".nbGossips.csv", inputFilename)
+    df.to_csv(gossipsFilename)
+    print("Generated " + gossipsFilename)
+
 
 if __name__ == "__main__":
     # Read the arguments from the command line
@@ -350,6 +376,7 @@ if __name__ == "__main__":
 
     # Concatenate all the dataframes of each output file, one dataframe per csv type
     dfRoundsList     = []
+    dfGossipsList    = []
     dfLatenciesSum   = None
     dfGossipsGrouped = None
     dfDissSecGrouped = None
@@ -358,6 +385,7 @@ if __name__ == "__main__":
         dfRound, dfLatencies, dfGossips, dfDissSec = splitCsvIntoDataframes(csv)
         dfRound = transformDataframeForInconsistencies(dfRound)
         dfRoundsList.append(dfRound)
+        dfGossipsList.append(dfGossips)
         dfLatenciesSum   = pd.concat([dfLatenciesSum, dfLatencies])
         dfGossipsGrouped = pd.concat([dfGossipsGrouped, dfGossips])
         dfDissSecGrouped = pd.concat([dfDissSecGrouped, dfDissSec])
@@ -387,3 +415,5 @@ if __name__ == "__main__":
     # gossipsRoundsCsv(dfGossipsGrouped, args.inputs[0], isPriorityGossip)
     print("Generating file for dissemination among secondary nodes")
     dissemSecondCsv (dfDissSecGrouped, args.inputs[0], isPriorityGossip)
+    print("Generating file for nb of gossip broadcasts per node class")
+    numberGossipsCsv(dfGossipsList, args.inputs[0])
