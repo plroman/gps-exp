@@ -107,6 +107,7 @@ public class PriorityRandomPeerSampler extends UniformRandomPeerSampler {
         addNeighbours(neighbours, nbNeighbours - nbSecondaries, getPrimaryNodes());
         addNeighbours(neighbours, nbSecondaries, getSecondaryNodes());
         postprocessing(neighbours, nbNeighbours);
+        neighbours.setType(type);
     }
 
     /*

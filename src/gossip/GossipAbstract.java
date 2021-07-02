@@ -280,10 +280,12 @@ public abstract class GossipAbstract implements CDProtocol, EDProtocol {
         if (getClasse() == GossipAbstract.CLASS_PRIMARY) {
             if (type == NeighboursLinkable.TYPE_PRIMARY)   map.get("p2p").increment();
             if (type == NeighboursLinkable.TYPE_SECONDARY) map.get("p2s").increment();
-        }
-        if (getClasse() == GossipAbstract.CLASS_SECONDARY) {
+        } else if (getClasse() == GossipAbstract.CLASS_SECONDARY) {
             if (type == NeighboursLinkable.TYPE_PRIMARY)   map.get("s2p").increment();
             if (type == NeighboursLinkable.TYPE_SECONDARY) map.get("s2s").increment();
+        }
+        else if (getClasse() == GossipAbstract.CLASS_UNIFORM) {
+            map.get("p2p").increment();
         }
 
         // Make sure the observer works next round

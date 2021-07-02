@@ -448,12 +448,6 @@ public class Observer implements Control {
 
     // For the current round, store the number of gossips made between classes
     private void storeCurrentRoundNbGossipsBetweenClasses() {
-        // No "between classes" in uniform gossips
-        if (((GossipAbstract) Network.get(0).getProtocol(protocolId))
-                .getClasse() == GossipAbstract.CLASS_UNIFORM) {
-            return;
-        }
-
         // We need one map per direction (primary/secondary to primary/secondary)
         Map<String, Map<Long, IncrementableCounter>> class2class = new TreeMap<>();
 
@@ -461,14 +455,13 @@ public class Observer implements Control {
         class2class.put("p2p", new TreeMap<Long, IncrementableCounter>());
         class2class.put("p2s", new TreeMap<Long, IncrementableCounter>());
         class2class.put("s2s", new TreeMap<Long, IncrementableCounter>());
-        // NOTE: don't print gossips from secondaries to primaries (= only sources)
-        // class2class.put("s2p", new TreeMap<Long, IncrementableCounter>());
+        class2class.put("s2p", new TreeMap<Long, IncrementableCounter>());
 
         for (int i = 0; i < Network.size(); i++) {
             GossipAbstract ga = (GossipAbstract) Network.get(i).
                     getProtocol(protocolId);
 
-            // <direction (p2p, p2s, s2s), number of gossips>
+            // <direction (p2p, p2s, ...), number of gossips>
             Map<String, IncrementableCounter> map = ga.getNumberGossipsPerClass();
 
             // Transfer from the node to local maps
@@ -490,18 +483,9 @@ public class Observer implements Control {
                 }
 
                 long nbNodes = class2class.get(direction).get(nbGossips).getValue();
-
-                // Put the number of nodes in a percentage
-                double percentageNodes;
-                if (direction.equals("p2p") || direction.equals("p2s")) {
-                    percentageNodes = 100.0 * nbNodes / numberPrimary;
-                } else {
-                    percentageNodes = 100.0 * nbNodes / numberSecondary;
-                }
-
-                nbGossipsBetweenClassesCsv.add(Global.format("%02d,%s,%d,%f",
+                nbGossipsBetweenClassesCsv.add(Global.format("%02d,%s,%d,%d",
                         CommonState.getTime() - 1, direction, nbGossips,
-                        percentageNodes));
+                        nbNodes));
             }
         }
     }
