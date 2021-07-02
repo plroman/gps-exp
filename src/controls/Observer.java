@@ -87,11 +87,12 @@ public class Observer implements Control {
         if ((CommonState.getIntTime() - 1) % step == 0) {
             currentRoundStats();
             // Only run these lengthy computation if there has been some action on the network
-            // or if the observer is not called every round
-            if (somethingHappened || step != 1) {
+            if (somethingHappened) {
                 insertMessagesDB();
                 storeCurrentRoundNbGossipsBetweenClasses();
                 storeCurrentRoundDisseminationSecondariesPerMessage();
+                // Reset the computation trigger
+                somethingHappened = false;
             }
         }
 
@@ -103,9 +104,6 @@ public class Observer implements Control {
             // Close database connection on last round
             DatabaseHandler.closeConnection();
         }
-
-        // Reset the computation trigger
-        somethingHappened = false;
 
         // Continue the simulation
         return false;
