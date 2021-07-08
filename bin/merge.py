@@ -174,6 +174,7 @@ def consistenciesCsv(dfRoundsGrouped, inputFilename, isPriorityGossip):
     consistenciesFilename = re.sub("\.out\.[0-9]+", ".consistencies.csv", inputFilename)
     dfConsistencies.to_csv(consistenciesFilename)
     print("Generated " + consistenciesFilename)
+    return dfConsistencies
 
 # round, P mean, P std, ..., S mean, S std, ..., P+S mean, P+S std, ...
 # 0,
@@ -372,6 +373,19 @@ def numberGossipsCsv(dfGossipsList, inputFilename):
     print("Generated " + gossipsFilename)
 
 
+# Display stats on non-zero values in inconsistencies results, used to compare blockchain results
+def computeBlockchainEvalStats(dfConsistencies):
+    # threshold = 1.9  # delay = 0.005
+    # threshold = 0.19 # delay = 0.01
+    threshold = 0    # delay = 0.05
+
+    # Only keep values above the threshold in the mean columns
+    s = dfConsistencies.filter(regex='mean$', axis=1)
+    s = s[s >= threshold]
+    print("Considering inconsistency values above threshold {}".format(threshold))
+    print(s.describe())
+
+
 if __name__ == "__main__":
     # Read the arguments from the command line
     args = initArgParser()
@@ -413,7 +427,7 @@ if __name__ == "__main__":
     print("Generating file for dissemination")
     disseminationCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
     print("Generating file for consistencies")
-    consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
+    dfConsistencies = consistenciesCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
     print("Generating file for longest prefix")
     longestPrefixCsv(dfRoundsGrouped,  args.inputs[0], isPriorityGossip)
     print("Generating file for latencies")
@@ -426,3 +440,5 @@ if __name__ == "__main__":
     dissemSecondCsv (dfDissSecGrouped, args.inputs[0], isPriorityGossip)
     print("Generating file for nb of gossip broadcasts per node class")
     numberGossipsCsv(dfGossipsList, args.inputs[0])
+    print("Printing inconsistency numbers for blockchain runs")
+    computeBlockchainEvalStats(dfConsistencies)
