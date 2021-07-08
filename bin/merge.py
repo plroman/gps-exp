@@ -10,23 +10,32 @@ import re
 
 import numpy as np
 import pandas as pd
+import scipy.stats as st
 
 
 # List of operations to perform on each distribution
-OPERATIONS_DATAFRAME = [
-    ("mean", lambda df: df.mean()        ),
-    ("std",  lambda df: df.std()         ),
-    ("min",  lambda df: df.min()         ),
-    ("05th", lambda df: df.quantile(0.05)),
-    ("25th", lambda df: df.quantile(0.25)),
-    ("50th", lambda df: df.quantile(0.50)),
-    ("75th", lambda df: df.quantile(0.75)),
-    ("95th", lambda df: df.quantile(0.95)),
-    ("max",  lambda df: df.max()         ),
+OPERATIONS_SERIES = [
+    ("mean", lambda s: s.mean()        ),
+    ("std",  lambda s: s.std()         ),
+    ("sem",  lambda s: s.sem()         ),
+    ### Do the CI level multiplication in the graph script for genericity (CI 95, 99, etc)
+    ### https://stackoverflow.com/questions/53519823/confidence-interval-in-python-dataframe/53522680#53522680
+    ("cistd",lambda s: s.std() / np.sqrt(s.count())), #(1 + 0.95) *
+    ("cisem",lambda s: s.sem() / np.sqrt(s.count())), #(1 + 0.95) *
+    ("min",  lambda s: s.min()         ),
+    ("05th", lambda s: s.quantile(0.05)),
+    ("25th", lambda s: s.quantile(0.25)),
+    ("50th", lambda s: s.quantile(0.50)),
+    ("75th", lambda s: s.quantile(0.75)),
+    ("95th", lambda s: s.quantile(0.95)),
+    ("max",  lambda s: s.max()         ),
     ]
 OPERATIONS_SORTED_LIST = [
     ("mean", lambda x: sum([v for v in x]) / len(x) if len(x) > 0 else np.nan),
     ("std",  lambda x: np.std(x)                    if len(x) > 0 else np.nan),
+    ("sem",  lambda x: st.sem(x)                    if len(x) > 0 else np.nan),
+    ("cistd",lambda x: np.std(x) / np.sqrt(len(x))  if len(x) > 0 else np.nan),
+    ("cisem",lambda x: st.sem(x) / np.sqrt(len(x))  if len(x) > 0 else np.nan),
     ("min",  lambda x: x[0]                         if len(x) > 0 else np.nan),
     ("05th", lambda x: quantile(x, 0.05)            if len(x) > 0 else np.nan),
     ("25th", lambda x: quantile(x, 0.25)            if len(x) > 0 else np.nan),
@@ -122,7 +131,7 @@ def splitCsvIntoDataframes(filename):
 def fillPlotDataframe(df, dfGrouped, columsNames):
     for column, name in columsNames:
         # Dataframe contains on column per operation (mean, std, ..)
-        for suffix, function in OPERATIONS_DATAFRAME:
+        for suffix, function in OPERATIONS_SERIES:
             agg = function(dfGrouped[column])
             agg.name = name + " " + suffix
             df = df.join(agg)
