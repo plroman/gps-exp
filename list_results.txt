@@ -123,3 +123,11 @@
     - high variations with higher densities
     - better plot cosmetics (axis labels, space between points, ...)
     - NOTE: plots used for SRDS 2016
+
+016_reruns_new_stats
+    - reruns of 015 configurations with new statistical functions (e.g., CI)
+
+017_blockchain_frequencies
+    - uses the blockchain datasets
+    - varies block creation frequencies, parameter is the directory name
+    - used frequencies: 0.1 (x10) 0.01 (x100) 0.005 (x200)

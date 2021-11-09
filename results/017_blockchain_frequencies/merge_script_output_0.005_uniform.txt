@@ -1,0 +1,48 @@
+Parsing input 0.005/old_data/3_uniform_real-topo.out.001
+Parsing input 0.005/old_data/3_uniform_real-topo.out.002
+Parsing input 0.005/old_data/3_uniform_real-topo.out.003
+Parsing input 0.005/old_data/3_uniform_real-topo.out.004
+Parsing input 0.005/old_data/3_uniform_real-topo.out.005
+Parsing input 0.005/old_data/3_uniform_real-topo.out.006
+Parsing input 0.005/old_data/3_uniform_real-topo.out.007
+Parsing input 0.005/old_data/3_uniform_real-topo.out.008
+Parsing input 0.005/old_data/3_uniform_real-topo.out.009
+Parsing input 0.005/old_data/3_uniform_real-topo.out.010
+Parsing input 0.005/old_data/3_uniform_real-topo.out.011
+Parsing input 0.005/old_data/3_uniform_real-topo.out.012
+Parsing input 0.005/old_data/3_uniform_real-topo.out.013
+Parsing input 0.005/old_data/3_uniform_real-topo.out.014
+Parsing input 0.005/old_data/3_uniform_real-topo.out.015
+Parsing input 0.005/old_data/3_uniform_real-topo.out.016
+Parsing input 0.005/old_data/3_uniform_real-topo.out.017
+Parsing input 0.005/old_data/3_uniform_real-topo.out.018
+Parsing input 0.005/old_data/3_uniform_real-topo.out.019
+Parsing input 0.005/old_data/3_uniform_real-topo.out.020
+Parsing input 0.005/old_data/3_uniform_real-topo.out.021
+Parsing input 0.005/old_data/3_uniform_real-topo.out.022
+Parsing input 0.005/old_data/3_uniform_real-topo.out.023
+Parsing input 0.005/old_data/3_uniform_real-topo.out.024
+Parsing input 0.005/old_data/3_uniform_real-topo.out.025
+Grouping dataframes
+Generating file for dissemination
+Generated 0.005/old_data/3_uniform_real-topo.dissemination.csv
+Generating file for consistencies
+Generated 0.005/old_data/3_uniform_real-topo.consistencies.csv
+Generating file for longest prefix
+Generated 0.005/old_data/3_uniform_real-topo.prefix.csv
+Generating file for latencies
+Generated 0.005/old_data/3_uniform_real-topo.latencies.csv
+Generating file for minimum consistencies
+Generated 0.005/old_data/3_uniform_real-topo.minConsistencies.csv
+Generating file for dissemination among secondary nodes
+Printing inconsistency numbers for blockchain runs
+Considering inconsistency values above threshold 1.9
+       Uniform mean
+count     61.000000
+mean       2.723908
+std        0.396539
+min        1.975633
+25%        2.363589
+50%        2.872161
+75%        3.029327
+max        3.285354
