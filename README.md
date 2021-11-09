@@ -1,14 +1,12 @@
 # GPS/UPS simulation code
 
 ### Description
-This repository contains the code, the helper scripts and the results used in the [Gossip Primary-Secondary paper](https://hal.inria.fr/hal-01344138).
+This repository contains the [PeerSim](http://peersim.sourceforge.net/) code, the helper scripts and the results used in the Gossip Primary-Secondary paper published at SRDS 2016 [[git tag]](https://gitlab.inria.fr/WIDE/gps-exp/-/tags/srds_2016_camera_ready) [[doi]](https://doi.org/10.1109/SRDS.2016.032) [[hal]](https://hal.inria.fr/hal-01344138).
 
-The code relies on the [PeerSim](http://peersim.sourceforge.net/) Peer-to-Peer simulator.
 
-### Installation
-The java libraries for PeerSim 1.0.5 are in `lib/` (I know I shouldn't have pushed them but too late, feel free to verify the checksums).
-
-The helper scripts written in python3 need the [pandas](http://pandas.pydata.org/pandas-docs/stable/install.html#installing-pandas) library to aggregate the results, please follow its [installation guide](https://pandas.pydata.org/pandas-docs/stable/install.html).
+### Preparation
+The java libraries for PeerSim 1.0.5 are in `lib/`.
+The helper scripts written in python3 need the [pandas](http://pandas.pydata.org/pandas-docs/stable/install.html#installing-pandas) library to aggregate the results.
 
 ### Execution
 Generating all the plots used in the papers can be done by running the helper scripts, with their default parameters, in the given order:
@@ -30,11 +28,11 @@ bin/compile.sh && bin/run.sh debug.cfg
 ### Files
 * `bin/` contains the helper scripts written in bash and python3 that can compile the code, run the simulator in parallel, aggregate the results and generate the plots
 * `lib/` contains the jar used by PeerSim (alongside a now unused sqlite library)
-* `results/` contains all the plots obtained throughout this project life
+* `results/` contains the results and plots obtained throughout this project life
 * `src/` contains the code run on the PeerSim framework
 
 ### Figures
-A copy of the plots used for the published paper is stored in this repository:
+A copy of the plots used for the SRDS 2016 paper is stored in this repository:
 
 * Fig 5a: obtained from the points in Fig 5b and 5c
 * Fig 5b: `results/015_dissemination_secondary/minConsistencies_gps.pdf`
